@@ -1,10 +1,7 @@
 /* ==========================================================================
-   MCME Medical Courses - Controlador Bento Interactivo (Inicio)
+   MCME Medical Courses - Controlador Bento Interactivo (Inicio Alumno)
    Archivo: inicio/inicio.js
-   Versión: v0.6.2
-   Propósito: Alimentar las tarjetas Bento con información real manteniendo la
-              vista limpia (mostrando resumen inmediato + botón "Ver más" para
-              detalles adicionales) y avisos suaves de módulos pendientes.
+   Versión: v0.7.0
    ========================================================================== */
 
 (function initDashboardModule() {
@@ -66,7 +63,6 @@
         if (!hubToast) return;
         hubToast.className = `alert-banner hub-toast is-visible alert-banner--${type}`;
         hubToast.textContent = message;
-
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
             hubToast.className = "alert-banner hub-toast";
@@ -79,17 +75,13 @@
         }
     });
 
-    /**
-     * Tarjeta suave estilo Apple/Google cuando un bloque aún espera que
-     * construyamos su módulo alimentador en el código.
-     */
     function buildSoftPendingBox(featureLabel, targetModuleInCode) {
         return `
             <div class="soft-pending-box">
                 <span class="soft-pending-box__title">Sin ${featureLabel.toLowerCase()} activos</span>
                 <p class="soft-pending-box__note">
-                    Para que se muestre ${featureLabel} aquí, se tiene que trabajar
-                    <span class="soft-pending-box__route">${targetModuleInCode}</span> en el código.
+                    Para que se muestre ${featureLabel} aquí, solicita acceso en
+                    <a href="../cursos/cursos.html" class="soft-pending-box__route">${targetModuleInCode}</a>.
                 </p>
             </div>
         `;
@@ -97,10 +89,7 @@
 
     function getTodayDateString() {
         const now = new Date();
-        const year = now.getFullYear();
-        const month = String(now.getMonth() + 1).padStart(2, "0");
-        const day = String(now.getDate()).padStart(2, "0");
-        return `${year}-${month}-${day}`;
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     }
 
     function diffDays(dateStrA, dateStrB) {
@@ -109,9 +98,6 @@
         return Math.round((b - a) / (1000 * 60 * 60 * 24));
     }
 
-    /* ==========================================================================
-       1. MOTOR DE RACHA DIARIA REAL
-       ========================================================================== */
     function getStreakState() {
         try {
             const raw = localStorage.getItem(STREAK_STORAGE_KEY + userKeySuffix);
@@ -161,37 +147,36 @@
         }
     }
 
-    /* ==========================================================================
-       2. CURSO ACTUAL + APUNTES RÁPIDOS CON "VER MÁS"
-       ========================================================================== */
     function renderCurrentCourse() {
         if (!currentCourseBody) return;
-        const activeCourse = store ? store.getActiveCourseForStudent() : null;
+        const activeCourse = store ? store.getActiveCourseForStudent(activeSession.email) : null;
 
         if (!activeCourse) {
             currentCourseBody.innerHTML = `
                 <div style="margin-bottom: 14px;">
-                    <span class="dash-card__eyebrow">Curso en Progreso · Código ${activeSession.courseCode || "Activo"}</span>
-                    <h2 class="current-course__title">Tu próximo curso médico</h2>
+                    <span class="dash-card__eyebrow">Curso en Progreso</span>
+                    <h2 class="current-course__title">Explora e inscríbete a un curso</h2>
                 </div>
-                ${buildSoftPendingBox("el Curso Actual y avance de módulos", "Creación de Curso y Módulos (/cursos/)")}
+                ${buildSoftPendingBox("tu Curso Actual", "Cursos y Módulos (/cursos/cursos.html)")}
             `;
             return;
         }
 
-        const totalModules = Array.isArray(activeCourse.modules) ? activeCourse.modules.length : 0;
-        const prog = store.getStudentProgressByEmail(activeSession.email);
-        const completed = Math.min(prog.completedModules, totalModules);
-        const percent = totalModules > 0 ? Math.round((completed / totalModules) * 100) : 0;
+        const stats = store.getStudentProgressForCourse(activeCourse, activeSession.email);
+        const percent = stats.totalModules > 0 ? Math.round((stats.completedModules / stats.totalModules) * 100) : 0;
 
         currentCourseBody.innerHTML = `
             <div style="margin-bottom: 14px;">
-                <span class="dash-card__eyebrow">${activeCourse.specialty || "Curso Activo"}</span>
-                <h2 class="current-course__title">${activeCourse.title}</h2>
+                <span class="dash-card__eyebrow">${activeCourse.kind.toUpperCase()} · ${activeCourse.modality}</span>
+                <h2 class="current-course__title">
+                    <a href="../cursos/cursos.html?course=${encodeURIComponent(activeCourse.id)}" style="color:inherit; text-decoration:none;">
+                        ${activeCourse.title} →
+                    </a>
+                </h2>
             </div>
             <div class="course-progress-clean">
                 <div class="course-progress-clean__stats">
-                    <span class="course-metrics__modules">${completed} de ${totalModules} módulos completados</span>
+                    <span class="course-metrics__modules">${stats.completedModules} de ${stats.totalModules} módulos completados</span>
                     <span class="course-metrics__percent">${percent}%</span>
                 </div>
                 <div class="progress-bar">
@@ -215,9 +200,7 @@
         const notes = getQuickNotes();
         if (notesCountHint) {
             notesCountHint.textContent =
-                notes.length === 0
-                    ? "Sin apuntes rápidos aún"
-                    : `${notes.length} ${notes.length === 1 ? "apunte guardado" : "apuntes guardados"}`;
+                notes.length === 0 ? "Sin apuntes rápidos aún" : `${notes.length} apunte(s) guardado(s)`;
         }
 
         if (toggleNotesMoreBtn && notesMorePanel) {
@@ -228,16 +211,7 @@
                 toggleNotesMoreBtn.style.display = "inline-flex";
                 notesMorePanel.innerHTML = `
                     <ul class="gpa-Grades-compact">
-                        ${notes
-                            .map(
-                                (n) => `
-                            <li class="gpa-grade-row">
-                                <span>${n.text}</span>
-                                <span style="font-size: 0.72rem; color: var(--text-muted);">${n.dateLabel}</span>
-                            </li>
-                        `
-                            )
-                            .join("")}
+                        ${notes.map((n) => `<li class="gpa-grade-row"><span>${n.text}</span><span style="font-size:0.72rem; color:var(--text-muted);">${n.dateLabel}</span></li>`).join("")}
                     </ul>
                 `;
             }
@@ -256,15 +230,9 @@
             event.preventDefault();
             const noteText = quickNoteInput.value.trim();
             if (!noteText) return;
-
             const notes = getQuickNotes();
-            notes.unshift({
-                id: "note-" + Date.now(),
-                text: noteText,
-                dateLabel: new Date().toLocaleDateString("es-MX")
-            });
+            notes.unshift({ id: "note-" + Date.now(), text: noteText, dateLabel: new Date().toLocaleDateString("es-MX") });
             localStorage.setItem(QUICK_NOTES_STORAGE_KEY + userKeySuffix, JSON.stringify(notes));
-
             quickNoteInput.value = "";
             registerStudyActivity("Apunte rápido guardado");
             renderQuickNotes();
@@ -272,63 +240,37 @@
         });
     }
 
-    /* ==========================================================================
-       3. TUS MATERIAS (Muestra máximo 2 y botón "Ver más" si hay más)
-       ========================================================================== */
     function renderSubjectsCard() {
         if (!subjectsVisibleArea) return;
-        const courses = store ? store.getCourses() : [];
+        const myCourses = store ? store.getActiveCoursesForUser(activeSession) : [];
 
-        if (courses.length === 0) {
+        if (myCourses.length === 0) {
             if (subjectsSeeMoreBtn) subjectsSeeMoreBtn.style.display = "none";
             subjectsVisibleArea.innerHTML = buildSoftPendingBox(
-                "Tus Materias inscritas",
-                "Creación de Curso (/cursos/crear-curso.html)"
+                "Tus Cursos Inscritos",
+                "Cursos y Módulos (/cursos/cursos.html)"
             );
             return;
         }
 
-        const primaryItems = courses.slice(0, 2);
-        const extraItems = courses.slice(2);
-
-        subjectsVisibleArea.innerHTML = `
-            <ul class="subjects-list">
-                ${primaryItems
-                    .map(
-                        (c) => `
-                    <li class="subject-item">
-                        <div>
-                            <span class="subject-item__name">${c.title}</span>
-                            <span class="subject-item__prof">${c.instructor || "Cátedra MCME"}</span>
-                        </div>
-                        <span class="subject-item__grade">${c.specialty || "Activa"}</span>
-                    </li>
-                `
-                    )
-                    .join("")}
-            </ul>
+        const renderCourseLink = (c) => `
+            <li>
+                <a href="../cursos/cursos.html?course=${encodeURIComponent(c.id)}" class="subject-item" style="text-decoration:none;">
+                    <span class="subject-item__name">${c.title}</span>
+                    <span class="subject-item__grade">${c.kind === "laboratorio" ? "Lab" : "Curso"} →</span>
+                </a>
+            </li>
         `;
+
+        const primaryItems = myCourses.slice(0, 2);
+        const extraItems = myCourses.slice(2);
+
+        subjectsVisibleArea.innerHTML = `<ul class="subjects-list">${primaryItems.map(renderCourseLink).join("")}</ul>`;
 
         if (extraItems.length > 0 && subjectsSeeMoreBtn && subjectsMorePanel) {
             subjectsSeeMoreBtn.style.display = "inline-flex";
             subjectsSeeMoreBtn.textContent = `Ver ${extraItems.length} más ▾`;
-            subjectsMorePanel.innerHTML = `
-                <ul class="subjects-list">
-                    ${extraItems
-                        .map(
-                            (c) => `
-                        <li class="subject-item">
-                            <div>
-                                <span class="subject-item__name">${c.title}</span>
-                                <span class="subject-item__prof">${c.instructor || "Cátedra MCME"}</span>
-                            </div>
-                            <span class="subject-item__grade">${c.specialty || "Activa"}</span>
-                        </li>
-                    `
-                        )
-                        .join("")}
-                </ul>
-            `;
+            subjectsMorePanel.innerHTML = `<ul class="subjects-list">${extraItems.map(renderCourseLink).join("")}</ul>`;
         }
     }
 
@@ -339,33 +281,18 @@
         });
     }
 
-    /* ==========================================================================
-       4. TAREA ACTUAL
-       ========================================================================== */
     function renderTaskCard() {
         if (!taskCardBody) return;
-        const currentTask = store ? store.getCurrentTask() : null;
-
-        if (!currentTask) {
-            taskCardBody.innerHTML = buildSoftPendingBox(
-                "la Tarea Actual",
-                "Asignación de Tareas en Módulos (/cursos/crear-modulo.html)"
-            );
-            return;
-        }
-
         taskCardBody.innerHTML = `
             <div class="soft-pending-box">
-                <span class="soft-pending-box__route">${currentTask.subject}</span>
-                <span class="soft-pending-box__title">${currentTask.title}</span>
-                <p class="soft-pending-box__note">${currentTask.dueLabel}</p>
+                <span class="soft-pending-box__title">Sin entregas globales pendientes</span>
+                <p class="soft-pending-box__note">
+                    Para que se muestre la Tarea Actual aquí, se tiene que trabajar el evaluador de tareas por módulo en el código.
+                </p>
             </div>
         `;
     }
 
-    /* ==========================================================================
-       5. PROMEDIO ACTUAL CON DESPLEGABLE INTERNO "+ EVALUAR / VER MÁS"
-       ========================================================================== */
     function getGrades() {
         try {
             const raw = localStorage.getItem(GPA_STORAGE_KEY + userKeySuffix);
@@ -382,48 +309,36 @@
 
     function renderGPA() {
         const grades = getGrades();
-
         if (grades.length === 0) {
             if (gpaValue) gpaValue.textContent = "—";
             if (gpaCountLabel) gpaCountLabel.textContent = "Escala 0 – 10";
             if (gpaGradesList) gpaGradesList.innerHTML = "";
             if (gpaTopPreview) {
-                gpaTopPreview.innerHTML = `
-                    <p class="streak-hint">
-                        Pulsa <strong>+ Evaluar</strong> arriba para simular tu promedio (o conecta calificaciones docentes en el código).
-                    </p>
-                `;
+                gpaTopPreview.innerHTML = `<p class="streak-hint">Pulsa <strong>+ Evaluar</strong> arriba para calcular tu promedio.</p>`;
             }
             return;
         }
 
         const avg = grades.reduce((acc, g) => acc + Number(g.score), 0) / grades.length;
         if (gpaValue) gpaValue.textContent = avg.toFixed(2);
-        if (gpaCountLabel) {
-            gpaCountLabel.textContent = `${grades.length} ${grades.length === 1 ? "evaluación" : "evaluaciones"}`;
-        }
+        if (gpaCountLabel) gpaCountLabel.textContent = `${grades.length} evaluación(es)`;
 
         const latest = grades[grades.length - 1];
         if (gpaTopPreview) {
-            gpaTopPreview.innerHTML = `
-                <div class="gpa-grade-row">
-                    <span>Última: ${latest.label}</span>
-                    <strong>${Number(latest.score).toFixed(1)}</strong>
-                </div>
-            `;
+            gpaTopPreview.innerHTML = `<div class="gpa-grade-row"><span>Última: ${latest.label}</span><strong>${Number(latest.score).toFixed(1)}</strong></div>`;
         }
 
         if (gpaGradesList) {
-            gpaGradesList.innerHTML = "";
-            grades.forEach((item) => {
-                const li = document.createElement("li");
-                li.className = "gpa-grade-row";
-                li.innerHTML = `
-                    <span>${item.label} · <strong>${Number(item.score).toFixed(1)}</strong></span>
-                    <button type="button" class="gpa-remove-btn" data-remove-grade="${item.id}" aria-label="Quitar">✕</button>
-                `;
-                gpaGradesList.appendChild(li);
-            });
+            gpaGradesList.innerHTML = grades
+                .map(
+                    (item) => `
+                    <li class="gpa-grade-row">
+                        <span>${item.label} · <strong>${Number(item.score).toFixed(1)}</strong></span>
+                        <button type="button" class="gpa-remove-btn" data-remove-grade="${item.id}">✕</button>
+                    </li>
+                `
+                )
+                .join("");
 
             gpaGradesList.querySelectorAll("[data-remove-grade]").forEach((btn) => {
                 btn.addEventListener("click", () => {
@@ -439,26 +354,22 @@
         toggleGpaMoreBtn.addEventListener("click", () => {
             const expanded = gpaMorePanel.classList.toggle("is-expanded");
             toggleGpaMoreBtn.textContent = expanded ? "Ocultar ▴" : "+ Evaluar ▾";
-            if (expanded && gpaSubjectInput) gpaSubjectInput.focus();
         });
     }
 
     if (gpaForm) {
         gpaForm.addEventListener("submit", (event) => {
             event.preventDefault();
-            const label = gpaSubjectInput ? gpaSubjectInput.value.trim() : "";
-            const rawScore = gpaScoreInput ? parseFloat(gpaScoreInput.value) : NaN;
-
+            const label = gpaSubjectInput.value.trim();
+            const rawScore = parseFloat(gpaScoreInput.value);
             if (!label || Number.isNaN(rawScore) || rawScore < 0 || rawScore > 10) {
-                showToast("error", "Ingresa el nombre y una calificación entre 0.0 y 10.0.");
+                showToast("error", "Ingresa evaluación y calificación válida (0 a 10).");
                 return;
             }
-
             const grades = getGrades();
             grades.push({ id: "g-" + Date.now(), label, score: Number(rawScore.toFixed(1)) });
             saveGrades(grades);
             renderGPA();
-
             gpaSubjectInput.value = "";
             gpaScoreInput.value = "";
             showToast("success", "Promedio actualizado.");

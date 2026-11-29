@@ -4,17 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="mobile-web-app-capable" content="yes" />
     <title>Inicio | MCME Medical Courses</title>
 
-    <link rel="stylesheet" href="../css/variables.css?v=0.6.2" />
-    <link rel="stylesheet" href="../css/base.css?v=0.6.2" />
-    <link rel="stylesheet" href="../css/buttons.css?v=0.6.2" />
-    <link rel="stylesheet" href="../css/sidebar.css?v=0.6.2" />
-    <link rel="stylesheet" href="../css/accordion.css?v=0.6.2" />
-    <link rel="stylesheet" href="inicio.css?v=0.6.2" />
-    <link rel="stylesheet" href="../css/responsive.css?v=0.6.2" />
+    <link rel="stylesheet" href="../css/variables.css?v=0.7.0" />
+    <link rel="stylesheet" href="../css/base.css?v=0.7.0" />
+    <link rel="stylesheet" href="../css/buttons.css?v=0.7.0" />
+    <link rel="stylesheet" href="../css/sidebar.css?v=0.7.0" />
+    <link rel="stylesheet" href="../css/accordion.css?v=0.7.0" />
+    <link rel="stylesheet" href="../css/notifications.css?v=0.7.0" />
+    <link rel="stylesheet" href="inicio.css?v=0.7.0" />
+    <link rel="stylesheet" href="../css/responsive.css?v=0.7.0" />
 </head>
 <body data-page="inicio">
     <div id="globalSidebarMount"></div>
@@ -24,17 +23,11 @@
 
     <div class="app-shell">
         <div class="dashboard-main">
-            <!-- Barra superior: Logo primero en la esquina superior izquierda -->
+            <!-- Barra superior izquierda: Logo + Campana clásica de Notificaciones + Menú -->
             <header class="dashboard-topbar">
                 <div class="dashboard-topbar__inner">
                     <div class="dashboard-topbar__left">
-                        <a
-                            href="inicio.html"
-                            data-home-logo
-                            class="topbar-logo-home"
-                            aria-label="Ir al Inicio de MCME Medical Courses"
-                            title="Ir al Inicio"
-                        >
+                        <a href="inicio.html" data-home-logo class="topbar-logo-home" title="Ir al Inicio">
                             <svg class="dashboard-topbar__brand-mini" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
                                 <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
                                 <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
@@ -43,18 +36,12 @@
                             </svg>
                         </a>
 
-                        <button
-                            type="button"
-                            id="sidebarToggleBtn"
-                            class="sidebar-trigger-btn"
-                            aria-label="Desplegar menú de secciones"
-                            aria-expanded="false"
-                            aria-controls="appSidebar"
-                        >
+                        <!-- Campana de notificaciones solicitada en la parte superior izquierda -->
+                        <div id="globalNotificationsMount"></div>
+
+                        <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Desplegar menú">
                             <span class="sidebar-trigger-btn__bars" aria-hidden="true">
-                                <span></span>
-                                <span></span>
-                                <span></span>
+                                <span></span><span></span><span></span>
                             </span>
                             <span>Menú</span>
                             <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
@@ -62,15 +49,8 @@
                     </div>
 
                     <div class="dashboard-topbar__right">
-                        <a href="../nube/nube.html" class="btn btn--secondary btn--sm">
-                            ☁️ Nube
-                        </a>
-                        <button
-                            type="button"
-                            id="themeToggleBtn"
-                            class="btn--theme"
-                            aria-label="Cambiar entre modo claro y modo oscuro"
-                        >
+                        <a href="../cursos/cursos.html" class="btn btn--secondary btn--sm">📚 Cursos</a>
+                        <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
                             <span id="themeIcon" aria-hidden="true">🌙</span>
                             <span id="themeLabel">Modo oscuro</span>
                         </button>
@@ -83,11 +63,7 @@
             </div>
 
             <main class="dashboard-content">
-                <!-- ==========================================================
-                     FILA BENTO 1: CURSO ACTUAL + RACHA DIARIA
-                     ========================================================== -->
                 <section class="bento-row-primary" aria-label="Curso activo y racha diaria">
-                    <!-- Tarjeta Protagonista: Curso Actual + Apuntes con "Ver más" -->
                     <article class="dash-card" data-interactive-card>
                         <div id="currentCourseBody"></div>
 
@@ -100,26 +76,18 @@
                                     placeholder="Escribe un apunte rápido de hoy para encender tu racha..."
                                     required
                                 />
-                                <button type="submit" class="btn btn--primary btn--sm">
-                                    Guardar
-                                </button>
+                                <button type="submit" class="btn btn--primary btn--sm">Guardar</button>
                             </form>
 
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-                                <span id="notesCountHint" style="font-size: 0.78rem; color: var(--text-muted);">
-                                    0 apuntes guardados
-                                </span>
-                                <button type="button" id="toggleNotesMoreBtn" class="btn-see-more" style="display: none;">
-                                    Ver apuntes ▾
-                                </button>
+                                <span id="notesCountHint" style="font-size: 0.78rem; color: var(--text-muted);">0 apuntes guardados</span>
+                                <button type="button" id="toggleNotesMoreBtn" class="btn-see-more" style="display: none;">Ver apuntes ▾</button>
                             </div>
 
-                            <!-- Se despliega solo al pulsar "Ver apuntes" -->
                             <div id="notesMorePanel" class="card-more-panel"></div>
                         </div>
                     </article>
 
-                    <!-- Tarjeta Interactiva: Racha Diaria -->
                     <aside class="dash-card" data-interactive-card aria-label="Racha de estudio">
                         <div>
                             <span class="dash-card__eyebrow">Constancia</span>
@@ -135,37 +103,26 @@
                         </div>
 
                         <div style="display: flex; flex-direction: column; gap: 8px;">
-                            <span id="streakTodayBadge" class="streak-status-pill streak-status-pill--pending">
-                                Pendiente hoy
-                            </span>
-                            <p id="streakLastAction" class="streak-hint">
-                                Registra un apunte o avanza en un módulo hoy para sumar racha.
-                            </p>
+                            <span id="streakTodayBadge" class="streak-status-pill streak-status-pill--pending">Pendiente hoy</span>
+                            <p id="streakLastAction" class="streak-hint">Registra un apunte o avanza en un módulo hoy para sumar racha.</p>
                         </div>
                     </aside>
                 </section>
 
-                <!-- ==========================================================
-                     FILA BENTO 2: MATERIAS + TAREA ACTUAL + PROMEDIO INTERACTIVO
-                     ========================================================== -->
                 <section class="bento-row-secondary" aria-label="Materias, tarea y promedio">
-                    <!-- Tarjeta 1: Tus Materias (muestra resumen y "Ver más" si crece) -->
                     <article class="dash-card" data-interactive-card>
                         <div class="dash-card__header">
                             <div>
-                                <span class="dash-card__eyebrow">Plan de Estudios</span>
-                                <h2 class="dash-card__title">Tus materias</h2>
+                                <span class="dash-card__eyebrow">Inscripciones Aprobadas</span>
+                                <h2 class="dash-card__title">Tus cursos y laboratorios</h2>
                             </div>
-                            <button type="button" id="subjectsSeeMoreBtn" class="btn-see-more" style="display: none;">
-                                Ver más ▾
-                            </button>
+                            <button type="button" id="subjectsSeeMoreBtn" class="btn-see-more" style="display: none;">Ver más ▾</button>
                         </div>
 
                         <div id="subjectsVisibleArea"></div>
                         <div id="subjectsMorePanel" class="card-more-panel"></div>
                     </article>
 
-                    <!-- Tarjeta 2: Tarea Actual -->
                     <article class="dash-card" data-interactive-card>
                         <div class="dash-card__header">
                             <div>
@@ -173,20 +130,16 @@
                                 <h2 class="dash-card__title">Tarea actual</h2>
                             </div>
                         </div>
-
                         <div id="taskCardBody"></div>
                     </article>
 
-                    <!-- Tarjeta 3: Promedio Actual con "Ver más / Calcular" -->
                     <article class="dash-card" data-interactive-card>
                         <div class="dash-card__header">
                             <div>
                                 <span class="dash-card__eyebrow">Rendimiento</span>
                                 <h2 class="dash-card__title">Promedio actual</h2>
                             </div>
-                            <button type="button" id="toggleGpaMoreBtn" class="btn-see-more">
-                                + Evaluar ▾
-                            </button>
+                            <button type="button" id="toggleGpaMoreBtn" class="btn-see-more">+ Evaluar ▾</button>
                         </div>
 
                         <div class="gpa-hero">
@@ -196,31 +149,13 @@
 
                         <div id="gpaTopPreview"></div>
 
-                        <!-- Panel expandible "Ver más / Evaluar" para no saturar la tarjeta -->
                         <div id="gpaMorePanel" class="card-more-panel">
                             <ul id="gpaGradesList" class="gpa-Grades-compact"></ul>
 
                             <form id="gpaForm" class="gpa-form-grid" novalidate>
-                                <input
-                                    type="text"
-                                    id="gpaSubjectInput"
-                                    class="gpa-input"
-                                    placeholder="Materia o examen..."
-                                    required
-                                />
-                                <input
-                                    type="number"
-                                    id="gpaScoreInput"
-                                    class="gpa-input"
-                                    placeholder="9.5"
-                                    step="0.1"
-                                    min="0"
-                                    max="10"
-                                    required
-                                />
-                                <button type="submit" class="btn btn--secondary btn--sm" style="grid-column: 1 / -1;">
-                                    Guardar calificación
-                                </button>
+                                <input type="text" id="gpaSubjectInput" class="gpa-input" placeholder="Materia o examen..." required />
+                                <input type="number" id="gpaScoreInput" class="gpa-input" placeholder="9.5" step="0.1" min="0" max="10" required />
+                                <button type="submit" class="btn btn--secondary btn--sm" style="grid-column: 1 / -1;">Guardar calificación</button>
                             </form>
                         </div>
                     </article>
@@ -229,12 +164,13 @@
         </div>
     </div>
 
-    <script src="../js/responsive-device.js?v=0.6.2"></script>
-    <script src="../js/theme.js?v=0.6.2"></script>
-    <script src="../js/users-mock.js?v=0.6.2"></script>
-    <script src="../js/academic-store.js?v=0.6.2"></script>
-    <script src="../js/sidebar.js?v=0.6.2"></script>
-    <script src="inicio.js?v=0.6.2"></script>
-    <script src="inicio-animations.js?v=0.6.2"></script>
+    <script src="../js/responsive-device.js?v=0.7.0"></script>
+    <script src="../js/theme.js?v=0.7.0"></script>
+    <script src="../js/users-mock.js?v=0.7.0"></script>
+    <script src="../js/academic-store.js?v=0.7.0"></script>
+    <script src="../js/notifications.js?v=0.7.0"></script>
+    <script src="../js/sidebar.js?v=0.7.0"></script>
+    <script src="inicio.js?v=0.7.0"></script>
+    <script src="inicio-animations.js?v=0.7.0"></script>
 </body>
 </html>

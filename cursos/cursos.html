@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Cursos y Módulos | MCME Medical Courses</title>
+
+    <link rel="stylesheet" href="../css/variables.css?v=0.7.0" />
+    <link rel="stylesheet" href="../css/base.css?v=0.7.0" />
+    <link rel="stylesheet" href="../css/buttons.css?v=0.7.0" />
+    <link rel="stylesheet" href="../css/sidebar.css?v=0.7.0" />
+    <link rel="stylesheet" href="../css/accordion.css?v=0.7.0" />
+    <link rel="stylesheet" href="../css/notifications.css?v=0.7.0" />
+    <link rel="stylesheet" href="cursos.css?v=0.7.0" />
+    <link rel="stylesheet" href="../css/responsive.css?v=0.7.0" />
+</head>
+<body data-page="cursos">
+    <div id="globalSidebarMount"></div>
+
+    <div class="app-shell">
+        <div class="courses-main">
+            <!-- Barra superior: Logo a la izquierda + Campana + Menú + Buscador + Botones Maestro arriba a la derecha -->
+            <header class="courses-topbar">
+                <div class="courses-topbar__inner">
+                    <div class="courses-topbar__left">
+                        <a href="../inicio/inicio.html" data-home-logo class="topbar-logo-home" title="Ir al Inicio">
+                            <svg style="width: 92px; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
+                                <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
+                                <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                                <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
+                                <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
+                            </svg>
+                        </a>
+
+                        <div id="globalNotificationsMount"></div>
+
+                        <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Abrir menú">
+                            <span class="sidebar-trigger-btn__bars" aria-hidden="true">
+                                <span></span><span></span><span></span>
+                            </span>
+                            <span>Menú</span>
+                            <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
+                        </button>
+                    </div>
+
+                    <div class="courses-search-wrap">
+                        <input
+                            type="search"
+                            id="coursesSearchInput"
+                            class="courses-search-input"
+                            placeholder="Buscar curso, laboratorio, etiqueta médica o profesor..."
+                        />
+                    </div>
+
+                    <div class="courses-topbar__right">
+                        <!-- Exclusivos para Profesor en esquina superior derecha -->
+                        <button
+                            type="button"
+                            id="openEnrollRequestsBtn"
+                            class="btn btn--secondary btn--sm"
+                            style="display: none;"
+                        >
+                            Solicitudes (<span id="pendingReqCount">0</span>)
+                        </button>
+
+                        <button
+                            type="button"
+                            id="openCreateCourseBtn"
+                            class="btn btn--primary btn--sm"
+                            style="display: none;"
+                        >
+                            + Crear curso
+                        </button>
+
+                        <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
+                            <span id="themeIcon" aria-hidden="true">🌙</span>
+                            <span id="themeLabel">Modo oscuro</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="courses-content">
+                <div id="coursesToast" class="alert-banner" role="status" aria-live="polite"></div>
+
+                <!-- ==========================================================
+                     VISTA 1: CATÁLOGO HUB (ACTIVOS ARRIBA + RECOMENDACIONES ABAJO)
+                     ========================================================== -->
+                <div id="catalogHubView" style="display: flex; flex-direction: column; gap: 32px;">
+                    <section class="courses-section" aria-labelledby="activeCoursesHeading">
+                        <div class="courses-section__head">
+                            <div>
+                                <h1 id="activeCoursesHeading" class="courses-section__title">Cursos activos</h1>
+                                <p id="activeCoursesSub" class="courses-section__sub">
+                                    Tus cursos y laboratorios actualmente en curso.
+                                </p>
+                            </div>
+                        </div>
+                        <div id="activeCoursesGrid" class="courses-grid"></div>
+                    </section>
+
+                    <section class="courses-section" aria-labelledby="otherCoursesHeading">
+                        <div class="courses-section__head">
+                            <div>
+                                <h2 id="otherCoursesHeading" class="courses-section__title">Otros cursos y recomendaciones</h2>
+                                <p class="courses-section__sub">
+                                    Solicita inscripción para integrarte a nuevos cursos o laboratorios clínicos.
+                                </p>
+                            </div>
+                        </div>
+                        <div id="otherCoursesGrid" class="courses-grid"></div>
+                    </section>
+                </div>
+
+                <!-- ==========================================================
+                     VISTA 2: AULA INTERIOR DEL CURSO Y GESTIÓN DE MÓDULOS
+                     ========================================================== -->
+                <section id="courseDetailView" class="course-detail-view" aria-label="Detalle del curso">
+                    <div>
+                        <button type="button" id="backToCatalogBtn" class="btn btn--secondary btn--sm">
+                            ← Volver a todos los cursos
+                        </button>
+                    </div>
+
+                    <div id="courseHeroContainer" class="course-hero-panel"></div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                        <h2 id="modulesSectionTitle" style="font-size: 1.3rem; font-weight: 800;">Módulos del programa</h2>
+                        <button type="button" id="openAddModuleBtn" class="btn btn--primary btn--sm" style="display: none;">
+                            + Crear módulo
+                        </button>
+                    </div>
+
+                    <div id="modulesListContainer" class="modules-list-stack"></div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         MODAL 1: CREADOR DE CURSO O LABORATORIO (Exclusivo Profesor)
+         ====================================================================== -->
+    <div id="createCourseModal" class="mcme-modal" aria-hidden="true">
+        <div class="mcme-modal__dialog">
+            <div class="mcme-modal__header">
+                <h2 style="font-size: 1.25rem; font-weight: 800;">Crear Curso o Laboratorio Clínico</h2>
+                <button type="button" id="closeCreateCourseModalBtn" class="btn btn--secondary btn--sm">✕</button>
+            </div>
+
+            <!-- Aviso inteligente si existe plantilla guardada con el mismo nombre -->
+            <div id="templateDetectedBanner" class="template-match-banner">
+                <span>💡 Existe una plantilla guardada con este nombre. ¿Cargar sus datos base para solo ajustar fechas y temario?</span>
+                <button type="button" id="applyTemplateBtn" class="btn btn--primary btn--sm">Cargar datos</button>
+            </div>
+
+            <form id="createCourseForm" class="builder-grid" novalidate>
+                <div class="b-field builder-full">
+                    <label for="cTitleInput">Nombre del curso o laboratorio *</label>
+                    <input type="text" id="cTitleInput" class="b-input" placeholder="Ej. Electrocardiografía Clínica Avanzada" required />
+                </div>
+
+                <div class="b-field">
+                    <label for="cKindSelect">Tipo de programa *</label>
+                    <select id="cKindSelect" class="b-select">
+                        <option value="curso">Curso</option>
+                        <option value="laboratorio">Laboratorio práctico</option>
+                    </select>
+                </div>
+
+                <div class="b-field">
+                    <label for="cModalitySelect">Modalidad *</label>
+                    <select id="cModalitySelect" class="b-select">
+                        <option value="Online">Online</option>
+                        <option value="Híbrida">Híbrida</option>
+                        <option value="Presencial">Presencial (módulos de apoyo + asistencia por código)</option>
+                    </select>
+                </div>
+
+                <div class="b-field builder-full">
+                    <label>Logo del curso: elige un vector médico o pega URL de imagen</label>
+                    <div id="vectorPickerGroup" class="vector-picker">
+                        <button type="button" class="vector-option is-selected" data-icon="cardio">❤️ Cardiología</button>
+                        <button type="button" class="vector-option" data-icon="lab">🔬 Laboratorio</button>
+                        <button type="button" class="vector-option" data-icon="neuro">🧠 Neurología</button>
+                        <button type="button" class="vector-option" data-icon="pharma">💊 Farmacología</button>
+                        <button type="button" class="vector-option" data-icon="er">🚑 Urgencias</button>
+                    </div>
+                    <input type="url" id="cCustomImageInput" class="b-input" placeholder="Opcional: URL de imagen personalizada (https://...)" style="margin-top: 6px;" />
+                </div>
+
+                <div class="b-field builder-full">
+                    <label for="cTagSearchInput">Etiquetas médicas (recomendaciones automáticas al escribir)</label>
+                    <div id="selectedTagsContainer" class="tags-selected-wrap"></div>
+                    <input type="text" id="cTagSearchInput" class="b-input" placeholder="Escribe ej. Cardio, Urgencias, Farmaco... o presiona Enter" />
+                    <div id="tagSuggestionsBar" class="tag-suggestions-bar"></div>
+                </div>
+
+                <div class="b-field">
+                    <label for="cStartDate">Fecha de inicio *</label>
+                    <input type="date" id="cStartDate" class="b-input" required />
+                </div>
+
+                <div class="b-field">
+                    <label for="cEndDate">Fecha próxima para terminar *</label>
+                    <input type="date" id="cEndDate" class="b-input" required />
+                </div>
+
+                <div class="b-field">
+                    <label for="cTotalHours">Horas totales *</label>
+                    <input type="number" id="cTotalHours" class="b-input" value="24" min="1" required />
+                </div>
+
+                <div class="b-field">
+                    <label for="cPlannedModules">Número estimado de módulos *</label>
+                    <input type="number" id="cPlannedModules" class="b-input" value="4" min="1" required />
+                </div>
+
+                <div class="b-field">
+                    <label for="cCertificateSelect">¿Otorga certificado? *</label>
+                    <select id="cCertificateSelect" class="b-select">
+                        <option value="yes">Sí otorga certificado</option>
+                        <option value="no">No (ej. práctica libre / laboratorio)</option>
+                    </select>
+                </div>
+
+                <div class="b-field">
+                    <label for="cMaxEnrollments">Límite máximo de inscripciones *</label>
+                    <input type="number" id="cMaxEnrollments" class="b-input" value="30" min="1" required />
+                </div>
+
+                <div class="b-field">
+                    <label for="cInstructorInput">¿Quién imparte el curso o laboratorio? *</label>
+                    <input type="text" id="cInstructorInput" class="b-input" placeholder="Dr. Roberto Méndez" required />
+                </div>
+
+                <div class="b-field">
+                    <label for="cMinGradeInput">Calificación mínima aprobatoria (0 - 10) *</label>
+                    <input type="number" id="cMinGradeInput" class="b-input" value="8.0" step="0.1" min="0" max="10" required />
+                </div>
+
+                <div class="b-field builder-full">
+                    <label for="cSyllabusInput">Temario general</label>
+                    <textarea id="cSyllabusInput" class="b-textarea" placeholder="Describe las unidades o bloques principales..."></textarea>
+                </div>
+
+                <div class="b-field builder-full">
+                    <label for="cOutcomesInput">¿Qué aprenderán?</label>
+                    <textarea id="cOutcomesInput" class="b-textarea" placeholder="Competencias clínicas que dominará el estudiante..."></textarea>
+                </div>
+
+                <div class="b-field">
+                    <label for="cSupportLinksInput">Material de apoyo (enlaces o imágenes, 1 por línea)</label>
+                    <textarea id="cSupportLinksInput" class="b-textarea" placeholder="https://guia-clinica.org/..."></textarea>
+                </div>
+
+                <div class="b-field">
+                    <label for="cLibraryLinksInput">Enlaces a libros de nuestra Librería MCME (1 por línea)</label>
+                    <textarea id="cLibraryLinksInput" class="b-textarea" placeholder="Ej. Tratado de Fisiología Guyton — Librería MCME"></textarea>
+                </div>
+
+                <div class="b-field builder-full" style="flex-direction: row; align-items: center; gap: 8px;">
+                    <input type="checkbox" id="cSaveTemplateCheck" checked />
+                    <label for="cSaveTemplateCheck" style="margin: 0;">
+                        Guardar estructura con este nombre en la base de datos para reutilizar en futuras ediciones
+                    </label>
+                </div>
+
+                <div class="builder-full" style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" id="cancelCreateCourseBtn" class="btn btn--secondary btn--sm">Cancelar</button>
+                    <button type="submit" class="btn btn--primary btn--sm">Publicar y guardar curso</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         MODAL 2: CREAR O EDITAR MÓDULO + SESIÓN ZOOM
+         ====================================================================== -->
+    <div id="moduleEditorModal" class="mcme-modal" aria-hidden="true">
+        <div class="mcme-modal__dialog">
+            <div class="mcme-modal__header">
+                <h2 id="moduleModalHeading" style="font-size: 1.2rem; font-weight: 800;">Crear módulo</h2>
+                <button type="button" id="closeModuleModalBtn" class="btn btn--secondary btn--sm">✕</button>
+            </div>
+
+            <form id="moduleEditorForm" class="builder-grid" novalidate>
+                <input type="hidden" id="editModuleIdInput" />
+
+                <div class="b-field builder-full">
+                    <label for="mTitleInput">Título del módulo *</label>
+                    <input type="text" id="mTitleInput" class="b-input" placeholder="Ej. Módulo 1 — Interpretación del eje eléctrico" required />
+                </div>
+
+                <div class="b-field builder-full">
+                    <label for="mDescInput">Descripción breve *</label>
+                    <input type="text" id="mDescInput" class="b-input" placeholder="Objetivo clínico de este módulo..." required />
+                </div>
+
+                <div class="b-field builder-full">
+                    <label for="mContentInput">Contenido / Material de estudio</label>
+                    <textarea id="mContentInput" class="b-textarea" style="min-height: 110px;" placeholder="Desarrolla aquí el contenido, lecturas o indicaciones del módulo..."></textarea>
+                </div>
+
+                <div class="b-field builder-full" style="flex-direction: row; align-items: center; gap: 8px;">
+                    <input type="checkbox" id="mHasZoomCheck" />
+                    <label for="mHasZoomCheck" style="margin: 0;">Programar sesión de Zoom para este módulo en el calendario</label>
+                </div>
+
+                <div id="mZoomFieldsGroup" class="builder-grid builder-full" style="display: none;">
+                    <div class="b-field builder-full">
+                        <label for="mZoomUrlInput">Enlace de la sesión programada en Zoom *</label>
+                        <input type="url" id="mZoomUrlInput" class="b-input" placeholder="https://zoom.us/j/..." />
+                    </div>
+                    <div class="b-field">
+                        <label for="mZoomDateInput">Fecha *</label>
+                        <input type="date" id="mZoomDateInput" class="b-input" />
+                    </div>
+                    <div class="b-field">
+                        <label for="mZoomTimeInput">Hora *</label>
+                        <input type="time" id="mZoomTimeInput" class="b-input" />
+                    </div>
+                    <div class="b-field builder-full">
+                        <label for="mZoomDurationInput">Duración *</label>
+                        <input type="text" id="mZoomDurationInput" class="b-input" placeholder="Ej. 90 minutos" />
+                    </div>
+                </div>
+
+                <div class="builder-full" style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="submit" class="btn btn--primary btn--sm">Guardar módulo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         MODAL 3: SOLICITUDES DE INSCRIPCIÓN (Profesor)
+         ====================================================================== -->
+    <div id="enrollRequestsModal" class="mcme-modal" aria-hidden="true">
+        <div class="mcme-modal__dialog">
+            <div class="mcme-modal__header">
+                <h2 style="font-size: 1.2rem; font-weight: 800;">Solicitudes de acceso de alumnos</h2>
+                <button type="button" id="closeEnrollRequestsBtn" class="btn btn--secondary btn--sm">✕</button>
+            </div>
+            <div id="enrollRequestsBody" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         MODAL 4: PASE DE ASISTENCIA PRESENCIAL AL CERRAR MÓDULO (Profesor)
+         ====================================================================== -->
+    <div id="attendanceModal" class="mcme-modal" aria-hidden="true">
+        <div class="mcme-modal__dialog">
+            <div class="mcme-modal__header">
+                <h2 style="font-size: 1.2rem; font-weight: 800;">Cerrar módulo y enviar código de Asistencia</h2>
+                <button type="button" id="closeAttendanceModalBtn" class="btn btn--secondary btn--sm">✕</button>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-secondary);">
+                Marca a los alumnos inscritos que asistieron a la sesión presencial. Al confirmar, cada uno recibirá su código único de validación en su campana de notificaciones en Inicio.
+            </p>
+            <div id="attendanceStudentsChecklist" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" id="confirmAttendanceCloseBtn" class="btn btn--primary btn--sm">
+                    Finalizar módulo y enviar códigos
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/responsive-device.js?v=0.7.0"></script>
+    <script src="../js/theme.js?v=0.7.0"></script>
+    <script src="../js/users-mock.js?v=0.7.0"></script>
+    <script src="../js/academic-store.js?v=0.7.0"></script>
+    <script src="../js/notifications.js?v=0.7.0"></script>
+    <script src="../js/sidebar.js?v=0.7.0"></script>
+    <script src="cursos.js?v=0.7.0"></script>
+</body>
+</html>

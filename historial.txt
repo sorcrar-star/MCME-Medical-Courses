@@ -5,38 +5,43 @@ ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
 ================================================================================
 
 [REGLA OPERATIVA ESTRICTA]
-- Siempre entregar archivos con CÓDIGO 100% COMPLETO para evitar errores al
-  copiar/pegar (queda descartado entregar fragmentos parciales).
+- Entregar SIEMPRE archivos con CÓDIGO 100% COMPLETO para evitar errores al pegar.
 
-[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v0.6.1)]
+[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v0.7.0)]
 /MCME-Medical-Courses
   ├── historial.txt             --> Bitácora técnica y mapa maestro de rutas.
   ├── /assets                   --> Recursos multimedia (mcme-logo.svg y MCME.png).
-  ├── /css                      --> Estilos globales y componentes reutilizables:
-  │     ├── variables.css       --> Tokens de diseño (celeste clínico, modo claro/oscuro).
+  ├── /css                      --> Estilos globales modulares:
+  │     ├── variables.css       --> Tokens celestes clínicos + Modo Claro/Oscuro.
   │     ├── base.css            --> Reset global, lienzo full-screen y alertas.
-  │     ├── buttons.css         --> Estilos dedicados a botones y estados.
-  │     ├── sidebar.css         --> Cajón lateral flotante (Drawer) + kbd Ctrl+B.
-  │     ├── accordion.css       --> Desplegables limpios (<details>) + avisos dev-empty-state.
-  │     ├── carousel.css        --> Carruseles horizontales con soporte táctil.
-  │     └── responsive.css      --> Adaptación automática iOS, iPadOS y Android + Dock móvil.
+  │     ├── buttons.css         --> Botones reutilizables.
+  │     ├── sidebar.css         --> Cajón lateral + submenú hover de Cursos Activos.
+  │     ├── accordion.css       --> Patrón "Ver más" limpio y cajas suaves pendientes.
+  │     ├── notifications.css   --> Campana clásica superior izquierda y bandeja.
+  │     ├── carousel.css        --> Carruseles horizontales táctiles.
+  │     └── responsive.css      --> Adaptación automática iOS, iPadOS y Android.
   ├── /js                       --> Lógica global compartida:
-  │     ├── responsive-device.js--> Detección automática de OS/Viewport y --app-vh real.
-  │     ├── theme.js            --> Controlador global de modo claro/oscuro.
-  │     ├── users-mock.js       --> DB usuarios reales, roles y motor OTP recuperación.
-  │     ├── academic-store.js   --> Store 100% real (cero datos ficticios de relleno).
-  │     └── sidebar.js          --> Sidebar por rol + Logo Home superior + Dock móvil.
-  ├── /login                    --> Acceso Estudiante, Registro, Maestro y Recuperación.
-  ├── /inicio                   --> Centro de Mando del Estudiante (con desplegables).
-  ├── /maestro                  --> Centro de Mando del Maestro (con desplegables).
+  │     ├── responsive-device.js--> Detección automática OS/Viewport.
+  │     ├── theme.js            --> Modo claro/oscuro global.
+  │     ├── users-mock.js       --> Usuarios reales, roles y motor OTP recuperación.
+  │     ├── academic-store.js   --> Cursos/Labs, plantillas, inscripciones, Zoom, asistencia.
+  │     ├── notifications.js    --> Controlador global de notificaciones por usuario.
+  │     └── sidebar.js          --> Sidebar dinámico + hover de cursos activos + Dock móvil.
+  ├── /login                    --> Acceso Estudiante, Registro, Maestro y Recuperación OTP.
+  ├── /inicio                   --> Centro de Mando del Estudiante (Bento limpio + Notificaciones).
+  ├── /maestro                  --> Centro de Mando del Maestro (Cursos clicables + Solicitudes).
+  ├── /cursos                   --> Hub Completo de Cursos, Laboratorios y Módulos:
+  │     ├── cursos.html         --> Catálogo (Activos/Otros), Creador, Solicitudes y Aula.
+  │     ├── cursos.css          --> Diseño de tarjetas, autocompletado médico y modales.
+  │     └── cursos.js           --> Plantillas por título, Zoom, comentarios y código presencial.
   └── /nube                     --> Plataforma de Videoclases estilo Streaming (Netflix).
 
 [HISTORIAL DE VERSIONES]
-- v0.1.0 - v0.5.2: Cimientos, Login, Roles Alumno/Maestro, Recuperación OTP y Nube.
-- v0.6.0: Detección automática y diseño responsivo nativo iOS, iPadOS y Android.
-- v0.6.1 (UI Despejada con Desplegables + Datos Reales + Logo Home): Eliminación
-  de saludos redundantes en /inicio/ y /maestro/, logotipo fijo en esquina
-  superior izquierda con retorno automático a inicio según rol, creación de
-  css/accordion.css, purga de datos ficticios en js/academic-store.js y estados
-  vacíos con guía técnica de código.
+- v0.1.0 - v0.6.2: Base modular, Login/OTP, Responsive iOS/Android y Bento UI.
+- v0.7.0 (Hub Cursos y Módulos + Modalidades + Asistencia + Notificaciones):
+  Creación de /cursos/, campana de notificaciones superior izquierda, submenú
+  hover en Sidebar para cursos activos, creador de Cursos/Laboratorios con
+  autocompletado de etiquetas médicas y reutilización de plantillas por nombre,
+  flujo de solicitud/aprobación de inscripción, módulos con sesiones Zoom
+  agendables, comentarios finales y pase de asistencia presencial por código.
 ================================================================================

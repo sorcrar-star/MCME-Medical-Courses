@@ -1,8 +1,9 @@
 /* ==========================================================================
    MCME Medical Courses - Componente Global: Panel Lateral Desplegable (Drawer)
    Archivo: css/sidebar.css
-   Propósito: Cajón de navegación flotante y reutilizable estilo Apple/Google.
-              Se abre con botón o Ctrl+B, y se oculta con clic afuera o Escape.
+   Versión: v0.7.0
+   Propósito: Cajón de navegación flotante con soporte de submenú automático
+              al mantener el cursor sobre "Cursos y Módulos".
    ========================================================================== */
 
 .app-shell {
@@ -11,7 +12,6 @@
     width: 100%;
 }
 
-/* Fondo difuminado al abrir el Sidebar (captura el clic afuera para cerrarlo) */
 .sidebar-overlay {
     position: fixed;
     inset: 0;
@@ -31,13 +31,12 @@
     pointer-events: auto;
 }
 
-/* Cajón lateral flotante */
 .app-sidebar {
     position: fixed;
     top: 14px;
     left: 14px;
     bottom: 14px;
-    width: 296px;
+    width: 298px;
     max-width: calc(100vw - 28px);
     z-index: 100;
     display: flex;
@@ -66,7 +65,6 @@
     pointer-events: auto;
 }
 
-/* Cabecera del Sidebar con logo y botón de cierre */
 .app-sidebar__top {
     display: flex;
     align-items: center;
@@ -110,7 +108,6 @@
     color: var(--text-primary);
 }
 
-/* Navegación por grupos */
 .app-sidebar__nav {
     display: flex;
     flex-direction: column;
@@ -184,8 +181,49 @@
     box-shadow: var(--shadow-button);
 }
 
-.app-sidebar__link.is-active:hover {
-    transform: translateX(2px);
+/* Submenú desplegable al mantener el cursor sobre Cursos y Módulos */
+.sidebar-hover-submenu {
+    list-style: none;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    padding-left: 34px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    transition:
+        max-height 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 220ms ease,
+        margin-top 220ms ease;
+}
+
+.sidebar-hover-submenu.is-open {
+    max-height: 240px;
+    opacity: 1;
+    margin-top: 4px;
+    margin-bottom: 4px;
+}
+
+.sidebar-hover-submenu__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-decoration: none;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    transition: all var(--transition-fast);
+}
+
+.sidebar-hover-submenu__link:hover {
+    color: var(--text-accent);
+    border-color: var(--border-strong);
+    transform: translateX(3px);
 }
 
 .app-sidebar__soon {
@@ -198,7 +236,6 @@
     border: 1px solid var(--border-subtle);
 }
 
-/* Pie de usuario en el cajón lateral */
 .app-sidebar__footer {
     margin-top: 20px;
     padding-top: 16px;
@@ -240,7 +277,6 @@
     text-overflow: ellipsis;
 }
 
-/* Botón disparador del menú en la barra superior con indicador Ctrl+B */
 .sidebar-trigger-btn {
     display: inline-flex;
     align-items: center;
@@ -267,10 +303,6 @@
     box-shadow: 0 8px 20px -6px rgba(14, 165, 233, 0.25);
 }
 
-.sidebar-trigger-btn:active {
-    transform: scale(0.97);
-}
-
 .sidebar-trigger-btn__bars {
     display: inline-flex;
     flex-direction: column;
@@ -291,7 +323,6 @@
     width: 70%;
 }
 
-/* Etiqueta visual discreta del atajo de teclado */
 .sidebar-trigger-btn__kbd {
     font-family: inherit;
     font-size: 0.68rem;
@@ -301,7 +332,6 @@
     background: var(--bg-input);
     border: 1px solid var(--border-subtle);
     color: var(--text-muted);
-    letter-spacing: 0.02em;
 }
 
 @media (max-width: 640px) {

@@ -1,7 +1,7 @@
 /* ==========================================================================
-   MCME Medical Courses - Controlador Bento del Maestro (Con "Ver más")
+   MCME Medical Courses - Controlador Bento del Maestro
    Archivo: maestro/maestro.js
-   Versión: v0.6.2
+   Versión: v0.7.0
    ========================================================================== */
 
 (function initTeacherDashboard() {
@@ -35,7 +35,8 @@
     const zoomScheduleInput = document.getElementById("zoomScheduleInput");
     const zoomUrlInput = document.getElementById("zoomUrlInput");
 
-    const pacingBodyArea = document.getElementById("pacingBodyArea");
+    const teacherActiveCoursesArea = document.getElementById("teacherActiveCoursesArea");
+    const teacherEnrollmentRequestsArea = document.getElementById("teacherEnrollmentRequestsArea");
 
     const studentsSeeMoreBtn = document.getElementById("studentsSeeMoreBtn");
     const studentsPrimaryList = document.getElementById("studentsPrimaryList");
@@ -51,7 +52,6 @@
         if (!teacherToast) return;
         teacherToast.className = `alert-banner is-visible alert-banner--${type}`;
         teacherToast.textContent = message;
-
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
             teacherToast.className = "alert-banner";
@@ -82,7 +82,7 @@
 
         if (!nextClass) {
             liveClassDisplayArea.innerHTML = buildSoftPendingBox(
-                "tu Siguiente Clase automática",
+                "tu Siguiente Clase",
                 "Calendario (/calendario/) o pulsa '+ Programar' arriba"
             );
             return;
@@ -97,18 +97,13 @@
                 <a href="${nextClass.zoomUrl}" target="_blank" rel="noopener noreferrer" class="btn btn--zoom btn--sm">
                     🎥 Conectarse vía Zoom
                 </a>
-                <button type="button" id="copyZoomRealBtn" class="btn btn--secondary btn--sm">
-                    Copiar enlace
-                </button>
-                <button type="button" id="clearZoomRealBtn" class="btn--link" style="font-size: 0.8rem; margin-left: auto;">
-                    Archivar
-                </button>
+                <button type="button" id="copyZoomRealBtn" class="btn btn--secondary btn--sm">Copiar enlace</button>
+                <button type="button" id="clearZoomRealBtn" class="btn--link" style="font-size: 0.8rem; margin-left: auto;">Archivar</button>
             </div>
         `;
 
         const copyBtn = document.getElementById("copyZoomRealBtn");
         const clearBtn = document.getElementById("clearZoomRealBtn");
-
         if (copyBtn) {
             copyBtn.addEventListener("click", () => {
                 if (navigator.clipboard) navigator.clipboard.writeText(nextClass.zoomUrl);
@@ -119,7 +114,6 @@
             clearBtn.addEventListener("click", () => {
                 store.clearNextLiveClass();
                 renderNextClass();
-                showToast("info", "Sesión archivada.");
             });
         }
     }
@@ -137,12 +131,10 @@
                 scheduleLabel: zoomScheduleInput.value,
                 zoomUrl: zoomUrlInput.value
             });
-
             if (!res.ok) {
                 showToast("error", res.message);
                 return;
             }
-
             zoomConfigForm.reset();
             zoomConfigForm.classList.remove("is-expanded");
             toggleScheduleZoomBtn.textContent = "+ Programar ▾";
@@ -151,49 +143,105 @@
         });
     }
 
+    // Muestra solo el nombre clicable de cada curso/laboratorio activo + solicitudes de inscripción
+    function renderTeacherCoursesAndRequests() {
+        const activeCourses = store.getActiveCoursesForUser(session);
+        const pendingReqs = store.getPendingEnrollmentRequests(session.email);
+
+        if (teacherActiveCoursesArea) {
+            if (activeCourses.length === 0) {
+                teacherActiveCoursesArea.innerHTML = `
+                    <div class="soft-pending-box">
+                        <span class="soft-pending-box__title">Aún no tienes cursos o laboratorios activos</span>
+                        <p class="soft-pending-box__note">Crea tu primero desde <a href="../cursos/cursos.html?action=create" class="soft-pending-box__route">Cursos y Módulos →</a></p>
+                    </div>
+                `;
+            } else {
+                teacherActiveCoursesArea.innerHTML = `
+                    <ul class="clean-feed-list">
+                        ${activeCourses
+                            .map(
+                                (c) => `
+                            <li>
+                                <a href="../cursos/cursos.html?course=${encodeURIComponent(c.id)}" class="feed-item" style="text-decoration:none; flex-direction:row; align-items:center; justify-content:space-between;">
+                                    <span class="feed-item__name">${c.title}</span>
+                                    <span class="status-badge status-badge--tag">${c.kind === "laboratorio" ? "Laboratorio" : "Curso"} →</span>
+                                </a>
+                            </li>
+                        `
+                            )
+                            .join("")}
+                    </ul>
+                `;
+            }
+        }
+
+        if (teacherEnrollmentRequestsArea) {
+            if (pendingReqs.length === 0) {
+                teacherEnrollmentRequestsArea.innerHTML = "";
+            } else {
+                teacherEnrollmentRequestsArea.innerHTML = `
+                    <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 8px;">
+                        <span style="font-size: 0.75rem; font-weight: 800; color: var(--text-accent); text-transform: uppercase;">
+                            Solicitudes de inscripción pendientes (${pendingReqs.length})
+                        </span>
+                        ${pendingReqs
+                            .slice(0, 2)
+                            .map(
+                                (req) => `
+                            <div class="feed-item">
+                                <div class="feed-item__top">
+                                    <span class="feed-item__name">${req.studentName}</span>
+                                    <div style="display:flex; gap:6px;">
+                                        <button type="button" class="btn btn--primary btn--sm" style="padding:4px 10px; font-size:0.74rem;" data-home-approve="${req.id}">Aceptar</button>
+                                        <button type="button" class="btn btn--secondary btn--sm" style="padding:4px 10px; font-size:0.74rem;" data-home-reject="${req.id}">✕</button>
+                                    </div>
+                                </div>
+                                <span class="feed-item__meta">Solicita: ${req.courseTitle}</span>
+                            </div>
+                        `
+                            )
+                            .join("")}
+                    </div>
+                `;
+
+                teacherEnrollmentRequestsArea.querySelectorAll("[data-home-approve]").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        const res = store.resolveEnrollmentRequest(btn.getAttribute("data-home-approve"), "approved");
+                        showToast(res.ok ? "success" : "error", res.ok ? "Alumno aceptado en el curso." : res.message);
+                        renderTeacherCoursesAndRequests();
+                        renderStudentsStatus();
+                    });
+                });
+
+                teacherEnrollmentRequestsArea.querySelectorAll("[data-home-reject]").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        store.resolveEnrollmentRequest(btn.getAttribute("data-home-reject"), "rejected");
+                        renderTeacherCoursesAndRequests();
+                    });
+                });
+            }
+        }
+    }
+
     function buildStudentItemHTML(stu) {
         return `
             <li class="feed-item">
                 <div class="feed-item__top">
                     <span class="feed-item__name">${stu.names}</span>
                     <span class="status-badge ${stu.isBehind ? "status-badge--behind" : "status-badge--ontrack"}">
-                        ${stu.isBehind ? "Atrasado" : "Al día"}
+                        ${stu.isBehind ? `Debe ${stu.missingModules} mód.` : "Al día"}
                     </span>
                 </div>
-                <span class="feed-item__meta">${stu.email} · Código: ${stu.courseCode}</span>
+                <span class="feed-item__meta">${stu.email} · Completados: ${stu.completedModules} mód.</span>
             </li>
         `;
     }
 
-    function renderPacingAndStudents() {
-        const pacing = store.getOfficialPacing();
-
-        if (pacingBodyArea) {
-            if (pacing.totalModules === 0 && pacing.totalTasks === 0) {
-                pacingBodyArea.innerHTML = buildSoftPendingBox(
-                    "el cierre de Módulos y Tareas",
-                    "Creación de Curso y Módulos (/cursos/)"
-                );
-            } else {
-                pacingBodyArea.innerHTML = `
-                    <div class="pacing-counters">
-                        <div class="pacing-stat">
-                            <span class="pacing-stat__num">${pacing.officialClosedModules} / ${pacing.totalModules}</span>
-                            <span class="pacing-stat__label">Módulos finalizados</span>
-                        </div>
-                        <div class="pacing-stat">
-                            <span class="pacing-stat__num">${pacing.officialClosedTasks} / ${pacing.totalTasks}</span>
-                            <span class="pacing-stat__label">Tareas cerradas</span>
-                        </div>
-                    </div>
-                `;
-            }
-        }
-
+    function renderStudentsStatus() {
         const report = store.getStudentsProgressReport();
         if (!studentsPrimaryList) return;
 
-        // Muestra solo los primeros 2 alumnos a la vista y el resto bajo "Ver más"
         const firstTwo = report.slice(0, 2);
         const rest = report.slice(2);
 
@@ -215,30 +263,21 @@
         });
     }
 
-    function renderChats() {
-        const inbox = store.getTeacherInbox();
-        if (!teacherChatsBody) return;
-        if (inbox.length === 0) {
-            teacherChatsBody.innerHTML = buildSoftPendingBox(
-                "los Chats recibidos de alumnos",
-                "Chat Rápido con Profesores (/chat/chat.html)"
-            );
-        }
+    if (teacherChatsBody) {
+        teacherChatsBody.innerHTML = buildSoftPendingBox(
+            "los Chats recibidos de alumnos",
+            "Chat Rápido con Profesores (/chat/chat.html)"
+        );
     }
 
-    function renderMentions() {
-        const mentions = store.getForumMentions();
-        if (!forumMentionsBody) return;
-        if (mentions.length === 0) {
-            forumMentionsBody.innerHTML = buildSoftPendingBox(
-                "las Etiquetas y menciones del foro",
-                "Foro Clínico (/foro/foro.html)"
-            );
-        }
+    if (forumMentionsBody) {
+        forumMentionsBody.innerHTML = buildSoftPendingBox(
+            "las Etiquetas y menciones del foro",
+            "Foro Clínico (/foro/foro.html)"
+        );
     }
 
     renderNextClass();
-    renderPacingAndStudents();
-    renderChats();
-    renderMentions();
+    renderTeacherCoursesAndRequests();
+    renderStudentsStatus();
 })();

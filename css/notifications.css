@@ -1,0 +1,188 @@
+/* ==========================================================================
+   MCME Medical Courses - Componente Global: Campana y Centro de Notificaciones
+   Archivo: css/notifications.css
+   Versión: v0.7.0
+   Propósito: Botón clásico de notificaciones en la barra superior izquierda
+              con insignia de no leídas y bandeja flotante estilo Apple/Google.
+   ========================================================================== */
+
+.notif-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.notif-bell-btn {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.08);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-primary);
+    transition:
+        transform var(--transition-fast),
+        border-color var(--transition-fast),
+        background var(--transition-fast);
+}
+
+.notif-bell-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+}
+
+.notif-bell-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.notif-badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--radius-pill);
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
+}
+
+.notif-badge.is-visible {
+    display: inline-flex;
+}
+
+/* Panel desplegable de notificaciones */
+.notif-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    width: 340px;
+    max-width: calc(100vw - 28px);
+    max-height: 420px;
+    z-index: 95;
+    border-radius: 20px;
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 24px 54px -12px rgba(2, 18, 36, 0.35);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    animation: notifPopIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.notif-dropdown.is-open {
+    display: flex;
+}
+
+@keyframes notifPopIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.notif-dropdown__header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.notif-dropdown__title {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.notif-dropdown__list {
+    list-style: none;
+    overflow-y: auto;
+    max-height: 340px;
+    display: flex;
+    flex-direction: column;
+}
+
+.notif-item {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: background var(--transition-fast);
+}
+
+.notif-item:last-child {
+    border-bottom: none;
+}
+
+.notif-item.is-unread {
+    background: var(--brand-gradient-soft);
+}
+
+.notif-item:hover {
+    background: var(--bg-hover);
+}
+
+.notif-item__title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.notif-item__body {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+.notif-item__code {
+    display: inline-block;
+    margin-top: 3px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--text-accent);
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    width: fit-content;
+}
+
+.notif-item__time {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+.notif-empty {
+    padding: 24px 16px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
