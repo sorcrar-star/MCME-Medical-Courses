@@ -278,3 +278,196 @@
     // Nota rápida de estudio (suma racha)
     if (quickNoteForm && quickNoteInput) {
         quickNoteForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const noteText = quickNoteInput.value.trim();
+            if (!noteText) return;
+
+            const existingNotes = JSON.parse(localStorage.getItem(QUICK_NOTES_STORAGE_KEY) || "[]");
+            existingNotes.unshift({ text: noteText, createdAt: new Date().toISOString() });
+            localStorage.setItem(QUICK_NOTES_STORAGE_KEY, JSON.stringify(existingNotes));
+
+            quickNoteInput.value = "";
+            registerStudyActivity("Nota de estudio registrada");
+            showToast("success", "Nota guardada y actividad registrada en tu racha diaria.");
+        });
+    }
+
+    /* ==========================================================================
+       3. MATERIAS ACTIVAS Y TAREA ACTUAL
+       ========================================================================== */
+    function renderSubjects() {
+        if (!subjectsList) return;
+        subjectsList.innerHTML = "";
+        ENROLLED_SUBJECTS.forEach((subj) => {
+            const li = document.createElement("li");
+            li.className = "subject-item";
+            li.innerHTML = `
+                <div>
+                    <span class="subject-item__name">${subj.name}</span>
+                    <span class="subject-item__prof">${subj.professor}</span>
+                </div>
+                <span class="subject-item__grade">${subj.grade}</span>
+            `;
+            subjectsList.appendChild(li);
+        });
+    }
+
+    function getTaskCompleted() {
+        return localStorage.getItem(TASK_STORAGE_KEY) === "completed";
+    }
+
+    function renderTask() {
+        const isDone = getTaskCompleted();
+        if (currentTaskDue) {
+            currentTaskDue.textContent = isDone
+                ? "Estado: ✓ Entregada a tiempo"
+                : "Fecha límite: Viernes 23:59 hrs · Pendiente";
+        }
+        if (toggleTaskBtn) {
+            toggleTaskBtn.textContent = isDone
+                ? "Marcar como pendiente"
+                : "Marcar tarea como entregada";
+        }
+    }
+
+    if (toggleTaskBtn) {
+        toggleTaskBtn.addEventListener("click", () => {
+            const nextDone = !getTaskCompleted();
+            localStorage.setItem(TASK_STORAGE_KEY, nextDone ? "completed" : "pending");
+            renderTask();
+
+            if (nextDone) {
+                registerStudyActivity("Tarea clínica entregada");
+                showToast("success", "¡Tarea marcada como entregada! Se registró tu actividad de hoy.");
+            }
+        });
+    }
+
+    /* ==========================================================================
+       4. HERRAMIENTA CALCULADORA DE PROMEDIO ACTUAL
+       ========================================================================== */
+    function getGrades() {
+        try {
+            const raw = localStorage.getItem(GPA_STORAGE_KEY);
+            const parsed = raw ? JSON.parse(raw) : DEFAULT_GRADES;
+            return Array.isArray(parsed) ? parsed : DEFAULT_GRADES;
+        } catch (error) {
+            return [...DEFAULT_GRADES];
+        }
+    }
+
+    function saveGrades(list) {
+        localStorage.setItem(GPA_STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function renderGPA() {
+        const grades = getGrades();
+        if (gpaGradesList) {
+            gpaGradesList.innerHTML = "";
+            grades.forEach((item) => {
+                const li = document.createElement("li");
+                li.className = "gpa-grade-row";
+                li.innerHTML = `
+                    <span>${item.label}: <strong>${Number(item.score).toFixed(1)}</strong></span>
+                    <button type="button" class="gpa-remove-btn" data-remove-grade="${item.id}" aria-label="Eliminar calificación">✕</button>
+                `;
+                gpaGradesList.appendChild(li);
+            });
+
+            gpaGradesList.querySelectorAll("[data-remove-grade]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const id = btn.getAttribute("data-remove-grade");
+                    const updated = getGrades().filter((g) => g.id !== id);
+                    saveGrades(updated);
+                    renderGPA();
+                });
+            });
+        }
+
+        if (gpaValue) {
+            if (grades.length === 0) {
+                gpaValue.textContent = "0.0";
+            } else {
+                const sum = grades.reduce((acc, g) => acc + Number(g.score), 0);
+                const avg = sum / grades.length;
+                gpaValue.textContent = avg.toFixed(2);
+            }
+        }
+    }
+
+    if (gpaForm) {
+        gpaForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const label = gpaSubjectInput ? gpaSubjectInput.value.trim() : "";
+            const rawScore = gpaScoreInput ? parseFloat(gpaScoreInput.value) : NaN;
+
+            if (!label || Number.isNaN(rawScore) || rawScore < 0 || rawScore > 10) {
+                showToast("error", "Ingresa un nombre y una calificación válida entre 0.0 y 10.0.");
+                return;
+            }
+
+            const grades = getGrades();
+            grades.push({
+                id: "g-" + Date.now(),
+                label,
+                score: Number(rawScore.toFixed(1))
+            });
+            saveGrades(grades);
+            renderGPA();
+
+            gpaSubjectInput.value = "";
+            gpaScoreInput.value = "";
+            showToast("info", "Promedio actualizado con la nueva calificación.");
+        });
+    }
+
+    /* ==========================================================================
+       5. PERFIL, SIDEBAR MÓVIL Y NAVEGACIÓN A FUTUROS MÓDULOS
+       ========================================================================== */
+    if (sidebarStudentName) sidebarStudentName.textContent = activeSession.names || "Alumno MCME";
+    if (sidebarStudentEmail) sidebarStudentEmail.textContent = activeSession.email || "";
+    if (welcomeHeaderTitle) {
+        welcomeHeaderTitle.textContent = `Bienvenido, ${activeSession.names || "Estudiante"}`;
+    }
+
+    if (logoutBtn) {
+        logoutBtn.addEventListener("click", () => {
+            localStorage.removeItem(SESSION_STORAGE_KEY);
+            window.location.href = "../login/login.html";
+        });
+    }
+
+    // Menú lateral en móvil
+    function closeMobileSidebar() {
+        if (appSidebar) appSidebar.classList.remove("is-open");
+        if (sidebarOverlay) sidebarOverlay.classList.remove("is-visible");
+    }
+
+    if (mobileMenuBtn && appSidebar && sidebarOverlay) {
+        mobileMenuBtn.addEventListener("click", () => {
+            appSidebar.classList.toggle("is-open");
+            sidebarOverlay.classList.toggle("is-visible");
+        });
+        sidebarOverlay.addEventListener("click", closeMobileSidebar);
+    }
+
+    // Enlaces preparados para las páginas que iremos creando paso a paso
+    futureLinks.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const moduleName = btn.getAttribute("data-module-name");
+            const futureRoute = btn.getAttribute("data-future-route");
+            closeMobileSidebar();
+            showToast(
+                "info",
+                `Módulo "${moduleName}" listo en arquitectura (${futureRoute}). Lo construiremos en su propia carpeta cuando me indiques.`
+            );
+        });
+    });
+
+    // Inicialización general de la vista
+    renderCurrentCourse();
+    renderStreak();
+    renderSubjects();
+    renderTask();
+    renderGPA();
+})();
