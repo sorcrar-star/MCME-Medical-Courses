@@ -6,7 +6,6 @@
               estilo Apple/Google, más estados vacíos técnicos de desarrollo.
    ========================================================================== */
 
-/* Enlace del logotipo siempre en el extremo superior izquierdo */
 .topbar-logo-home {
     display: inline-flex;
     align-items: center;
@@ -27,14 +26,12 @@
     transform: scale(0.97);
 }
 
-/* Contenedor de grupo de desplegables */
 .disclosure-stack {
     display: flex;
     flex-direction: column;
     gap: 14px;
 }
 
-/* Tarjeta Desplegable */
 .mcme-disclosure {
     border-radius: 20px;
     background: var(--bg-surface);
@@ -46,10 +43,7 @@
     transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.mcme-disclosure:hover {
-    border-color: var(--border-strong);
-}
-
+.mcme-disclosure:hover,
 .mcme-disclosure[open] {
     border-color: var(--border-strong);
 }
@@ -129,15 +123,13 @@
 }
 
 .mcme-disclosure__body {
-    padding: 4px 22px 22px;
+    padding: 18px 22px 22px;
     border-top: 1px solid var(--border-subtle);
     display: flex;
     flex-direction: column;
     gap: 14px;
-    padding-top: 18px;
 }
 
-/* Estado vacío técnico para guiar el desarrollo real */
 .dev-empty-state {
     padding: 15px 16px;
     border-radius: var(--radius-md);

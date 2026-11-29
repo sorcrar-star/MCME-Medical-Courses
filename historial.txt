@@ -4,7 +4,11 @@ TIPO: Plataforma LMS (Learning Management System) de Educación Médica Online
 ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
 ================================================================================
 
-[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v0.6.0)]
+[REGLA OPERATIVA ESTRICTA]
+- Siempre entregar archivos con CÓDIGO 100% COMPLETO para evitar errores al
+  copiar/pegar (queda descartado entregar fragmentos parciales).
+
+[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v0.6.1)]
 /MCME-Medical-Courses
   ├── historial.txt             --> Bitácora técnica y mapa maestro de rutas.
   ├── /assets                   --> Recursos multimedia (mcme-logo.svg y MCME.png).
@@ -13,35 +17,26 @@ ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
   │     ├── base.css            --> Reset global, lienzo full-screen y alertas.
   │     ├── buttons.css         --> Estilos dedicados a botones y estados.
   │     ├── sidebar.css         --> Cajón lateral flotante (Drawer) + kbd Ctrl+B.
+  │     ├── accordion.css       --> Desplegables limpios (<details>) + avisos dev-empty-state.
   │     ├── carousel.css        --> Carruseles horizontales con soporte táctil.
   │     └── responsive.css      --> Adaptación automática iOS, iPadOS y Android + Dock móvil.
   ├── /js                       --> Lógica global compartida:
   │     ├── responsive-device.js--> Detección automática de OS/Viewport y --app-vh real.
   │     ├── theme.js            --> Controlador global de modo claro/oscuro.
-  │     ├── users-mock.js       --> DB usuarios, roles y motor OTP recuperación de clave.
-  │     ├── academic-store.js   --> Store relacional compartido Maestro <-> Alumnos.
-  │     └── sidebar.js          --> Sidebar por rol + Dock inferior móvil + gestos Swipe.
+  │     ├── users-mock.js       --> DB usuarios reales, roles y motor OTP recuperación.
+  │     ├── academic-store.js   --> Store 100% real (cero datos ficticios de relleno).
+  │     └── sidebar.js          --> Sidebar por rol + Logo Home superior + Dock móvil.
   ├── /login                    --> Acceso Estudiante, Registro, Maestro y Recuperación.
-  ├── /inicio                   --> Centro de Mando del Estudiante.
-  ├── /maestro                  --> Centro de Mando del Maestro / Profesor.
+  ├── /inicio                   --> Centro de Mando del Estudiante (con desplegables).
+  ├── /maestro                  --> Centro de Mando del Maestro (con desplegables).
   └── /nube                     --> Plataforma de Videoclases estilo Streaming (Netflix).
-
-[SOPORTE AUTOMÁTICO MÓVIL Y TABLETA (v0.6.0)]
-- Atributos dinámicos en <html>: data-os ("ios" | "ipados" | "android" | "desktop-os"),
-  data-viewport ("mobile" | "tablet" | "desktop"), data-touch y data-orientation.
-- Safe Areas activas (env(safe-area-inset-*)) para Notch/Dynamic Island en iOS.
-- Prevención de auto-zoom en Safari iOS (inputs forzados a 16px en pantallas táctiles).
-- Reproducción inline de video en iPhone/iPad (playsinline).
-- Barra inferior flotante automática (.mobile-bottom-dock) en celulares y gestos Swipe.
 
 [HISTORIAL DE VERSIONES]
 - v0.1.0 - v0.5.2: Cimientos, Login, Roles Alumno/Maestro, Recuperación OTP y Nube.
-- v0.6.0 (Ecosistema Móvil y Tableta iOS/iPadOS/Android): Creación de
-  js/responsive-device.js y css/responsive.css, activación automática de vistas
-  para teléfonos y tabletas, barra inferior táctil y gestos Swipe en todas las páginas.
-  - v0.6.1 (UI Despejada con Desplegables + Datos Reales + Logo Home): Eliminación
+- v0.6.0: Detección automática y diseño responsivo nativo iOS, iPadOS y Android.
+- v0.6.1 (UI Despejada con Desplegables + Datos Reales + Logo Home): Eliminación
   de saludos redundantes en /inicio/ y /maestro/, logotipo fijo en esquina
   superior izquierda con retorno automático a inicio según rol, creación de
-  css/accordion.css para paneles desplegables sin saturación, purga de datos
-  ficticios en js/academic-store.js y estados vacíos con guía técnica de código.
+  css/accordion.css, purga de datos ficticios en js/academic-store.js y estados
+  vacíos con guía técnica de código.
 ================================================================================

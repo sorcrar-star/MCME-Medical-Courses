@@ -6,237 +6,475 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <title>Inicio | MCME Medical Courses</title>
+    <title>Acceso y Registro | MCME Medical Courses</title>
 
-    <link rel="stylesheet" href="../css/variables.css?v=0.6.0" />
-    <link rel="stylesheet" href="../css/base.css?v=0.6.0" />
-    <link rel="stylesheet" href="../css/buttons.css?v=0.6.0" />
-    <link rel="stylesheet" href="../css/sidebar.css?v=0.6.0" />
-    <link rel="stylesheet" href="inicio.css?v=0.6.0" />
-    <link rel="stylesheet" href="../css/responsive.css?v=0.6.0" />
+    <link rel="stylesheet" href="../css/variables.css?v=0.6.1" />
+    <link rel="stylesheet" href="../css/base.css?v=0.6.1" />
+    <link rel="stylesheet" href="../css/buttons.css?v=0.6.1" />
+    <link rel="stylesheet" href="login.css?v=0.6.1" />
+    <link rel="stylesheet" href="../css/responsive.css?v=0.6.1" />
 </head>
-<body data-page="inicio">
-    <div id="globalSidebarMount"></div>
+<body>
+    <div class="auth-ambient auth-ambient--top" aria-hidden="true"></div>
+    <div class="auth-ambient auth-ambient--bottom" aria-hidden="true"></div>
 
-    <div class="hub-ambient hub-ambient--left" aria-hidden="true"></div>
-    <div class="hub-ambient hub-ambient--right" aria-hidden="true"></div>
+    <main class="auth-page">
+        <header class="auth-topbar">
+            <button
+                type="button"
+                id="themeToggleBtn"
+                class="btn--theme"
+                aria-label="Cambiar entre modo claro y modo oscuro"
+            >
+                <span id="themeIcon" aria-hidden="true">🌙</span>
+                <span id="themeLabel">Modo oscuro</span>
+            </button>
+        </header>
 
-    <div class="app-shell">
-        <div class="dashboard-main">
-            <header class="dashboard-topbar">
-                <div class="dashboard-topbar__inner">
-                    <div class="dashboard-topbar__left">
-                        <button
-                            type="button"
-                            id="sidebarToggleBtn"
-                            class="sidebar-trigger-btn"
-                            aria-label="Desplegar menú de secciones"
-                            aria-expanded="false"
-                            aria-controls="appSidebar"
-                        >
-                            <span class="sidebar-trigger-btn__bars" aria-hidden="true">
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                            </span>
-                            <span>Menú</span>
-                            <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
+        <section id="authCard" class="auth-card" aria-labelledby="authTitle">
+            <div class="auth-brand">
+                <div class="auth-brand__logo-wrap" aria-label="Logotipo de MCME Medical Courses">
+                    <svg class="auth-brand__logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" role="img" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="mcmePulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#38bdf8" />
+                                <stop offset="50%" stop-color="#0ea5e9" />
+                                <stop offset="100%" stop-color="#0284c7" />
+                            </linearGradient>
+                            <filter id="pulseGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                <feGaussianBlur stdDeviation="1.8" result="blur" />
+                                <feMerge>
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                        </defs>
+                        <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
+                        <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="url(#mcmePulseGrad)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#pulseGlow)" />
+                        <circle cx="172" cy="44" r="3" fill="#0ea5e9" />
+                        <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
+                    </svg>
+                </div>
+                <span id="authRoleBadge" class="auth-brand__badge">Bienvenido</span>
+                <h1 id="authTitle" class="auth-brand__title">MCME Medical Courses</h1>
+                <p id="authSubtitle" class="auth-brand__subtitle">
+                    Accede a tu aula virtual o activa tu cuenta con tu código de curso
+                </p>
+            </div>
+
+            <div id="studentAuthSwitch" class="auth-switch" role="tablist" aria-label="Opciones de acceso">
+                <button
+                    type="button"
+                    id="tabLogin"
+                    class="auth-switch__tab is-active"
+                    role="tab"
+                    aria-selected="true"
+                >
+                    Iniciar sesión
+                </button>
+                <button
+                    type="button"
+                    id="tabRegister"
+                    class="auth-switch__tab"
+                    role="tab"
+                    aria-selected="false"
+                >
+                    Crear cuenta
+                </button>
+            </div>
+
+            <div id="authAlert" class="alert-banner" role="alert" aria-live="assertive"></div>
+
+            <!-- FORMULARIO 1: INICIAR SESIÓN ESTUDIANTE -->
+            <form id="loginForm" class="auth-form is-active" novalidate>
+                <div class="form-group">
+                    <label for="loginEmail" class="form-group__label">Correo electrónico</label>
+                    <input
+                        type="email"
+                        id="loginEmail"
+                        name="email"
+                        class="form-group__input"
+                        placeholder="prueba@gmail.com"
+                        autocomplete="email"
+                        required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <div class="form-group__label-row">
+                        <label for="loginPassword" class="form-group__label">Contraseña</label>
+                        <button type="button" class="forgot-link-btn" data-open-recovery="student">
+                            ¿Olvidaste tu contraseña?
                         </button>
-
-                        <svg class="dashboard-topbar__brand-mini" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
-                            <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
-                            <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
-                            <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
-                            <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
-                        </svg>
                     </div>
-
-                    <div class="dashboard-topbar__right">
+                    <div class="password-field">
+                        <input
+                            type="password"
+                            id="loginPassword"
+                            name="password"
+                            class="form-group__input"
+                            placeholder="Ingresa tu contraseña"
+                            autocomplete="current-password"
+                            required
+                        />
                         <button
                             type="button"
-                            id="themeToggleBtn"
-                            class="btn--theme"
-                            aria-label="Cambiar entre modo claro y modo oscuro"
+                            class="password-toggle-btn"
+                            data-toggle-password="loginPassword"
+                            aria-label="Mostrar contraseña"
+                            title="Mostrar u ocultar contraseña"
                         >
-                            <span id="themeIcon" aria-hidden="true">🌙</span>
-                            <span id="themeLabel">Modo oscuro</span>
+                            <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                            </svg>
                         </button>
                     </div>
                 </div>
-            </header>
 
-            <div class="hub-toast-wrap">
-                <div id="hubToast" class="alert-banner hub-toast" role="status" aria-live="polite"></div>
+                <button type="submit" id="loginSubmitBtn" class="btn btn--primary btn--full">
+                    Entrar
+                </button>
+            </form>
+
+            <!-- FORMULARIO 2: CREAR CUENTA ESTUDIANTE -->
+            <form id="registerForm" class="auth-form" novalidate>
+                <div class="form-group">
+                    <label for="regEmail" class="form-group__label">Correo electrónico</label>
+                    <input
+                        type="email"
+                        id="regEmail"
+                        name="email"
+                        class="form-group__input"
+                        placeholder="correo@ejemplo.com"
+                        autocomplete="email"
+                        required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="regNames" class="form-group__label">Nombres y apellidos</label>
+                    <input
+                        type="text"
+                        id="regNames"
+                        name="names"
+                        class="form-group__input"
+                        placeholder="Ej. Sofía Valeria Mendoza Ruiz"
+                        autocomplete="name"
+                        required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="regBirthdate" class="form-group__label">Fecha de nacimiento</label>
+                    <input
+                        type="date"
+                        id="regBirthdate"
+                        name="birthdate"
+                        class="form-group__input"
+                        required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="regCourseCode" class="form-group__label">Código de compra del curso</label>
+                    <input
+                        type="text"
+                        id="regCourseCode"
+                        name="courseCode"
+                        class="form-group__input"
+                        placeholder="Ej. MCME-2026-MED01"
+                        required
+                    />
+                    <span class="form-group__hint">
+                        Requerido para vincular tu acceso al curso adquirido (validación local en Fase 1).
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label for="regPassword" class="form-group__label">Contraseña</label>
+                    <div class="password-field">
+                        <input
+                            type="password"
+                            id="regPassword"
+                            name="password"
+                            class="form-group__input"
+                            placeholder="Crea una contraseña"
+                            autocomplete="new-password"
+                            required
+                        />
+                        <button
+                            type="button"
+                            class="password-toggle-btn"
+                            data-toggle-password="regPassword"
+                            aria-label="Mostrar contraseña"
+                            title="Mostrar u ocultar contraseña"
+                        >
+                            <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="registerSubmitBtn" class="btn btn--primary btn--full">
+                    Registrar y activar cuenta
+                </button>
+            </form>
+
+            <!-- FORMULARIO 3: ACCESO EXCLUSIVO PARA MAESTROS -->
+            <form id="teacherLoginForm" class="auth-form" novalidate>
+                <div class="teacher-portal-banner">
+                    <strong>Portal Docente MCME:</strong> Gestiona tus clases en Zoom, publica videos etiquetados en Nube y supervisa el ritmo de tus alumnos.
+                </div>
+
+                <div class="form-group">
+                    <label for="teacherEmail" class="form-group__label">Correo institucional docente</label>
+                    <input
+                        type="email"
+                        id="teacherEmail"
+                        name="teacherEmail"
+                        class="form-group__input"
+                        placeholder="maestro@gmail.com"
+                        autocomplete="email"
+                        required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <div class="form-group__label-row">
+                        <label for="teacherPassword" class="form-group__label">Contraseña de profesor</label>
+                        <button type="button" class="forgot-link-btn" data-open-recovery="teacher">
+                            ¿Olvidaste tu contraseña?
+                        </button>
+                    </div>
+                    <div class="password-field">
+                        <input
+                            type="password"
+                            id="teacherPassword"
+                            name="teacherPassword"
+                            class="form-group__input"
+                            placeholder="Ingresa tu contraseña docente"
+                            autocomplete="current-password"
+                            required
+                        />
+                        <button
+                            type="button"
+                            class="password-toggle-btn"
+                            data-toggle-password="teacherPassword"
+                            aria-label="Mostrar contraseña"
+                            title="Mostrar u ocultar contraseña"
+                        >
+                            <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="teacherSubmitBtn" class="btn btn--primary btn--full">
+                    Entrar al Panel de Maestro
+                </button>
+            </form>
+
+            <!-- VISTA 4: RECUPERACIÓN DE CONTRASEÑA -->
+            <div id="recoveryContainer" class="auth-form" aria-label="Recuperación de contraseña">
+                <div class="recovery-stepper" aria-hidden="true">
+                    <span id="recDot1" class="recovery-stepper__dot is-current">1. Correo</span>
+                    <span>→</span>
+                    <span id="recDot2" class="recovery-stepper__dot">2. Código</span>
+                    <span>→</span>
+                    <span id="recDot3" class="recovery-stepper__dot">3. Nueva clave</span>
+                </div>
+
+                <div id="simulatedMailBox" class="simulated-mail-box" aria-live="polite">
+                    <strong>📧 Bandeja Simulada (Modo Local sin Backend):</strong>
+                    <span>En producción este código llegará por correo electrónico. Tu código de seguridad es:</span>
+                    <div class="simulated-mail-box__code">
+                        <span id="simulatedCodeText">000000</span>
+                        <button type="button" id="copySimulatedCodeBtn" class="btn--link" style="font-size: 0.78rem; letter-spacing: normal;">
+                            Autocompletar
+                        </button>
+                    </div>
+                </div>
+
+                <form id="recoveryStep1Form" class="recovery-step is-active" novalidate>
+                    <div class="form-group">
+                        <label for="recEmailInput" class="form-group__label">Correo de tu cuenta MCME</label>
+                        <input
+                            type="email"
+                            id="recEmailInput"
+                            class="form-group__input"
+                            placeholder="Escribe tu correo registrado..."
+                            autocomplete="email"
+                            required
+                        />
+                        <span class="form-group__hint">
+                            Enviaremos un código de seguridad de 6 dígitos para verificar tu identidad.
+                        </span>
+                    </div>
+
+                    <button type="submit" class="btn btn--primary btn--full">
+                        Enviar código de seguridad
+                    </button>
+                </form>
+
+                <form id="recoveryStep2Form" class="recovery-step" novalidate>
+                    <div class="form-group">
+                        <label for="recCodeInput" class="form-group__label">Código de seguridad (6 dígitos)</label>
+                        <input
+                            type="text"
+                            id="recCodeInput"
+                            class="form-group__input otp-code-input"
+                            placeholder="000000"
+                            maxlength="6"
+                            inputmode="numeric"
+                            autocomplete="one-time-code"
+                            required
+                        />
+                        <span class="form-group__hint">
+                            Revisa tu bandeja de entrada y coloca el código antes de que expire (10 min).
+                        </span>
+                    </div>
+
+                    <button type="submit" class="btn btn--primary btn--full">
+                        Verificar código
+                    </button>
+                    <button type="button" id="resendRecoveryCodeBtn" class="btn btn--secondary btn--sm btn--full">
+                        Reenviar nuevo código
+                    </button>
+                </form>
+
+                <form id="recoveryStep3Form" class="recovery-step" novalidate>
+                    <div class="form-group">
+                        <label for="recNewPassword" class="form-group__label">Nueva contraseña</label>
+                        <div class="password-field">
+                            <input
+                                type="password"
+                                id="recNewPassword"
+                                class="form-group__input"
+                                placeholder="Mínimo 6 caracteres"
+                                autocomplete="new-password"
+                                required
+                            />
+                            <button
+                                type="button"
+                                class="password-toggle-btn"
+                                data-toggle-password="recNewPassword"
+                                aria-label="Mostrar contraseña"
+                            >
+                                <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recConfirmPassword" class="form-group__label">Confirmar nueva contraseña</label>
+                        <div class="password-field">
+                            <input
+                                type="password"
+                                id="recConfirmPassword"
+                                class="form-group__input"
+                                placeholder="Repite tu nueva contraseña"
+                                autocomplete="new-password"
+                                required
+                            />
+                            <button
+                                type="button"
+                                class="password-toggle-btn"
+                                data-toggle-password="recConfirmPassword"
+                                aria-label="Mostrar contraseña"
+                            >
+                                <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn--primary btn--full">
+                        Guardar nueva contraseña
+                    </button>
+                </form>
+
+                <button type="button" id="cancelRecoveryBtn" class="btn--link" style="text-align: center; font-size: 0.84rem; margin-top: 4px;">
+                    ← Cancelar y volver al inicio de sesión
+                </button>
             </div>
 
-            <main class="dashboard-content">
-                <section class="welcome-banner" aria-label="Bienvenida">
-                    <div>
-                        <p class="welcome-banner__eyebrow">Resumen Académico</p>
-                        <h1 id="welcomeHeaderTitle" class="welcome-banner__title">Hola, Estudiante</h1>
+            <!-- Bloque Google -->
+            <div id="studentOAuthBlock" class="student-only-oauth">
+                <div class="auth-divider">o continúa con</div>
+
+                <button type="button" id="googleAuthBtn" class="btn btn--google">
+                    <span aria-hidden="true">G</span>
+                    <span>Continuar con Google</span>
+                </button>
+
+                <div id="googleCodeBox" class="google-code-box" aria-live="polite">
+                    <p class="google-code-box__title">Verificación de compra para cuenta Google</p>
+                    <p class="google-code-box__desc">
+                        Antes de asignar tu usuario vinculado a Google, ingresa el código de compra de tu curso.
+                    </p>
+                    <div class="form-group">
+                        <label for="googleCourseCode" class="form-group__label">Código de compra del curso</label>
+                        <input
+                            type="text"
+                            id="googleCourseCode"
+                            class="form-group__input"
+                            placeholder="Ej. MCME-GOOGLE-2026"
+                        />
                     </div>
-                    <p class="welcome-banner__sub">Tu progreso médico y actividades del día en un solo vistazo.</p>
-                </section>
+                    <button type="button" id="googleConfirmCodeBtn" class="btn btn--primary btn--sm">
+                        Validar código y continuar
+                    </button>
+                </div>
 
-                <section class="bento-row-primary" aria-label="Curso en progreso y racha">
-                    <article class="dash-card" data-interactive-card>
-                        <div>
-                            <span id="currentCourseSpecialty" class="dash-card__eyebrow">Curso en progreso · Cardiología</span>
-                            <h2 id="currentCourseTitle" class="current-course__title">
-                                Electrocardiografía Clínica e Interpretación Crítica
-                            </h2>
-                            <p id="currentCourseNextStep" class="current-course__desc">
-                                Siguiente módulo: Módulo 3 — Síndromes Coronarios Agudos y lesión del ST
-                            </p>
-                        </div>
+                <p id="authFooterNote" class="auth-footer-note">
+                    ¿Aún no tienes cuenta?
+                    <button type="button" id="inlineSwitchToRegister" class="btn--link">Créala aquí</button>
+                </p>
+            </div>
 
-                        <div class="course-progress-clean">
-                            <div class="course-progress-clean__stats">
-                                <span id="courseModulesCounter" class="course-metrics__modules">
-                                    2 de 6 módulos completados
-                                </span>
-                                <span id="coursePercentCounter" class="course-metrics__percent">33%</span>
-                            </div>
-                            <div class="progress-bar" aria-hidden="true">
-                                <div id="courseProgressBar" class="progress-bar__fill"></div>
-                            </div>
-                        </div>
+            <div id="teacherSwitchBar" class="teacher-switch-bar">
+                <button type="button" id="toggleTeacherModeBtn" class="teacher-switch-btn">
+                    <span aria-hidden="true">👨‍⚕️</span>
+                    <span id="toggleTeacherModeLabel">¿Eres maestro? Inicia sesión aquí</span>
+                </button>
+            </div>
+        </section>
+    </main>
 
-                        <div class="course-footer-bar">
-                            <div class="current-course__actions">
-                                <button type="button" id="completeModuleBtn" class="btn btn--primary btn--sm">
-                                    ✓ Completar módulo actual
-                                </button>
-                                <button type="button" id="resetModulesBtn" class="btn--link" style="font-size: 0.82rem;">
-                                    Reiniciar demo
-                                </button>
-                            </div>
-
-                            <form id="quickNoteForm" class="quick-note-box" novalidate>
-                                <input
-                                    type="text"
-                                    id="quickNoteInput"
-                                    class="quick-note-box__input"
-                                    placeholder="Escribe un apunte rápido de hoy para sumar racha..."
-                                    required
-                                />
-                                <button type="submit" class="btn btn--secondary btn--sm">
-                                    Guardar nota
-                                </button>
-                            </form>
-                        </div>
-                    </article>
-
-                    <aside class="dash-card" data-interactive-card aria-label="Racha de estudio">
-                        <div>
-                            <span class="dash-card__eyebrow">Constancia</span>
-                            <h2 class="dash-card__title">Racha diaria</h2>
-                        </div>
-
-                        <div class="streak-hero">
-                            <div class="streak-hero__icon" aria-hidden="true">🔥</div>
-                            <div>
-                                <div id="streakDaysCount" class="streak-hero__number">0</div>
-                                <div class="streak-hero__unit">días seguidos</div>
-                            </div>
-                        </div>
-
-                        <div style="display: flex; flex-direction: column; gap: 8px;">
-                            <span id="streakTodayBadge" class="streak-status-pill streak-status-pill--pending">
-                                Pendiente hoy
-                            </span>
-                            <p id="streakLastAction" class="streak-hint">
-                                Completa un módulo, guarda una nota o entrega tu tarea para encender tu día.
-                            </p>
-                        </div>
-                    </aside>
-                </section>
-
-                <section class="bento-row-secondary" aria-label="Materias, tarea y promedio">
-                    <article class="dash-card" data-interactive-card>
-                        <div class="dash-card__header">
-                            <div>
-                                <span class="dash-card__eyebrow">Semestre Activo</span>
-                                <h2 class="dash-card__title">Tus materias</h2>
-                            </div>
-                        </div>
-
-                        <ul id="subjectsList" class="subjects-list"></ul>
-                    </article>
-
-                    <article class="dash-card" data-interactive-card>
-                        <div>
-                            <span class="dash-card__eyebrow">Prioridad</span>
-                            <h2 class="dash-card__title">Tarea actual</h2>
-                        </div>
-
-                        <div class="task-clean">
-                            <span id="currentTaskSubject" class="task-clean__subject">Cardiología Clínica</span>
-                            <h3 id="currentTaskTitle" class="task-clean__title">
-                                Caso clínico: Dolor torácico y elevación del ST en V1-V4
-                            </h3>
-                            <p id="currentTaskDue" class="task-clean__due">
-                                Entrega: Viernes 23:59 hrs
-                            </p>
-                        </div>
-
-                        <button type="button" id="toggleTaskBtn" class="btn btn--primary btn--sm btn--full">
-                            Marcar como entregada
-                        </button>
-                    </article>
-
-                    <article class="dash-card" data-interactive-card>
-                        <div class="dash-card__header">
-                            <div>
-                                <span class="dash-card__eyebrow">Rendimiento</span>
-                                <h2 class="dash-card__title">Promedio actual</h2>
-                            </div>
-                            <button type="button" id="toggleGpaDrawerBtn" class="btn--link" style="font-size: 0.82rem;">
-                                + Simular nota
-                            </button>
-                        </div>
-
-                        <div class="gpa-hero">
-                            <span class="gpa-hero__label">Escala 0 – 10</span>
-                            <span id="gpaValue" class="gpa-hero__score">0.0</span>
-                        </div>
-
-                        <ul id="gpaGradesList" class="gpa-Grades-compact"></ul>
-
-                        <form id="gpaForm" class="gpa-drawer" novalidate>
-                            <input
-                                type="text"
-                                id="gpaSubjectInput"
-                                class="gpa-input"
-                                placeholder="Evaluación..."
-                                required
-                            />
-                            <input
-                                type="number"
-                                id="gpaScoreInput"
-                                class="gpa-input"
-                                placeholder="9.5"
-                                step="0.1"
-                                min="0"
-                                max="10"
-                                required
-                            />
-                            <button type="submit" class="btn btn--secondary btn--sm" style="grid-column: 1 / -1;">
-                                Guardar calificación
-                            </button>
-                        </form>
-                    </article>
-                </section>
-            </main>
-        </div>
-    </div>
-
-    <script src="../js/responsive-device.js?v=0.6.0"></script>
-    <script src="../js/theme.js?v=0.6.0"></script>
-    <script src="../js/users-mock.js?v=0.6.0"></script>
-    <script src="../js/academic-store.js?v=0.6.0"></script>
-    <script src="../js/sidebar.js?v=0.6.0"></script>
-    <script src="inicio.js?v=0.6.0"></script>
-    <script src="inicio-animations.js?v=0.6.0"></script>
+    <script src="../js/responsive-device.js?v=0.6.1"></script>
+    <script src="../js/theme.js?v=0.6.1"></script>
+    <script src="../js/users-mock.js?v=0.6.1"></script>
+    <script src="auth.js?v=0.6.1"></script>
+    <script src="login-animations.js?v=0.6.1"></script>
 </body>
 </html>

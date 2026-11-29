@@ -2,9 +2,6 @@
    MCME Medical Courses - Controlador del Panel de Maestro (Datos Reales)
    Archivo: maestro/maestro.js
    Versión: v0.6.1
-   Propósito: Operar clase real de Zoom, listar alumnos reales registrados en
-              users-mock.js y mostrar avisos técnicos claros donde falte
-              construir módulos alimentadores (/cursos/, /chat/, /foro/).
    ========================================================================== */
 
 (function initTeacherDashboard() {
@@ -79,7 +76,6 @@
         `;
     }
 
-    // 1. Siguiente Clase vía Zoom (100% real)
     function renderNextClass() {
         if (!liveClassDisplayArea) return;
         const nextClass = store.getNextLiveClass();
@@ -156,7 +152,6 @@
         });
     }
 
-    // 2. Control de Ritmo Oficial + Alumnos Reales Registrados
     function renderPacingAndStudents() {
         const pacing = store.getOfficialPacing();
 
@@ -218,7 +213,6 @@
         });
     }
 
-    // 3. Chats de alumnos (Reales o aviso técnico)
     function renderChats() {
         const inbox = store.getTeacherInbox();
         if (chatsCountPill) chatsCountPill.textContent = `${inbox.length} mensajes`;
@@ -229,11 +223,9 @@
                 "los Chats reales enviados por alumnos",
                 "/chat/chat.html (Módulo de Chat Rápido con Profesores)"
             );
-            return;
         }
     }
 
-    // 4. Etiquetas del Foro (Reales o aviso técnico)
     function renderMentions() {
         const mentions = store.getForumMentions();
         if (mentionsCountPill) mentionsCountPill.textContent = `${mentions.length} menciones`;
@@ -244,7 +236,6 @@
                 "las Etiquetas y menciones (@Maestro) de alumnos",
                 "/foro/foro.html (Módulo de Foro Clínico)"
             );
-            return;
         }
     }
 

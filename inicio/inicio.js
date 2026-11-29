@@ -2,9 +2,6 @@
    MCME Medical Courses - Controlador del Centro de Mando (Datos Reales)
    Archivo: inicio/inicio.js
    Versión: v0.6.1
-   Propósito: Mostrar únicamente información real del usuario y del store
-              compartido. Si aún no existe un módulo alimentador en código,
-              muestra el mensaje guía técnico correspondiente.
    ========================================================================== */
 
 (function initDashboardModule() {
@@ -76,10 +73,6 @@
         }
     });
 
-    /**
-     * Plantilla estándar para avisar qué parte del código debemos construir
-     * para poblar un bloque con datos reales.
-     */
     function buildDevPlaceholderHTML(targetFeature, requiredCodeWork) {
         return `
             <div class="dev-empty-state">
@@ -106,9 +99,6 @@
         return Math.round((b - a) / (1000 * 60 * 60 * 24));
     }
 
-    /* ==========================================================================
-       1. RACHA REAL POR USUARIO
-       ========================================================================== */
     function getStreakState() {
         try {
             const raw = localStorage.getItem(STREAK_STORAGE_KEY + userKeySuffix);
@@ -158,9 +148,6 @@
         }
     }
 
-    /* ==========================================================================
-       2. CURSO ACTUAL REAL
-       ========================================================================== */
     function renderCurrentCourse() {
         if (!currentCourseBody) return;
         const activeCourse = store ? store.getActiveCourseForStudent() : null;
@@ -203,9 +190,6 @@
         `;
     }
 
-    /* ==========================================================================
-       3. DESPLEGABLES: TAREA ACTUAL Y MATERIAS INSCRITAS
-       ========================================================================== */
     function renderTaskDisclosure() {
         const currentTask = store ? store.getCurrentTask() : null;
         if (!currentTask) {
@@ -266,9 +250,6 @@
         }
     }
 
-    /* ==========================================================================
-       4. DESPLEGABLE: PROMEDIO REAL DEL ALUMNO (Cero notas falsas pre-cargadas)
-       ========================================================================== */
     function getGrades() {
         try {
             const raw = localStorage.getItem(GPA_STORAGE_KEY + userKeySuffix);
@@ -346,9 +327,6 @@
         });
     }
 
-    /* ==========================================================================
-       5. APUNTES RÁPIDOS REALES DEL ALUMNO
-       ========================================================================== */
     function getQuickNotes() {
         try {
             const raw = localStorage.getItem(QUICK_NOTES_STORAGE_KEY + userKeySuffix);

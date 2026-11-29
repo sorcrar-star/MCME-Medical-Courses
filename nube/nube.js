@@ -1,9 +1,7 @@
 /* ==========================================================================
-   MCME Medical Courses - Controlador de Nube Multimedia (Estilo Netflix)
+   MCME Medical Courses - Controlador de Nube Multimedia (Datos Reales)
    Archivo: nube/nube.js
-   Propósito: Búsqueda instantánea por nombre de clase o tema, agrupación en
-              carruseles por materia, reproducción en modal y subida con
-              etiquetas obligatorias exclusiva para el rol Maestro.
+   Versión: v0.6.1
    ========================================================================== */
 
 (function initCloudModule() {
@@ -32,6 +30,7 @@
     const levelPills = document.querySelectorAll(".level-pill");
     const cloudRowsContainer = document.getElementById("cloudRowsContainer");
 
+    const cloudBillboard = document.getElementById("cloudBillboard");
     const billboardTags = document.getElementById("billboardTags");
     const billboardTitle = document.getElementById("billboardTitle");
     const billboardMeta = document.getElementById("billboardMeta");
@@ -68,7 +67,6 @@
         }
     });
 
-    // Habilita estudio de carga solo si inició sesión como Maestro
     if (isTeacher && openUploadStudioBtn && teacherUploadStudio) {
         openUploadStudioBtn.style.display = "inline-flex";
 
@@ -85,7 +83,6 @@
         }
     }
 
-    // Reproductor Modal
     function openVideoPlayer(video) {
         if (!playerModal || !cloudVideoElement) return;
         if (playerTitle) playerTitle.textContent = video.title;
@@ -113,32 +110,30 @@
         });
     }
 
-    // Renderizado del Banner Principal (Billboard)
     function renderBillboard(videos) {
-    const billboardEl = document.getElementById("cloudBillboard");
-    const featured = videos.find((v) => v.featured) || videos[0];
-    if (!featured) {
-        if (billboardEl) billboardEl.style.display = "none";
-        return;
-    }
-    if (billboardEl) billboardEl.style.display = "flex";
-    if (billboardTags) {
-        billboardTags.innerHTML = `
-            <span class="billboard-pill">${featured.subject}</span>
-            <span class="billboard-pill">${featured.moduleTag}</span>
-            <span class="billboard-pill">Nivel ${featured.level}</span>
-        `;
-    }
-    if (billboardTitle) billboardTitle.textContent = featured.title;
-    if (billboardMeta) {
-        billboardMeta.textContent = `Tema: ${featured.topic} · ${featured.instructor} · ${featured.duration}`;
-    }
-    if (billboardPlayBtn) {
-        billboardPlayBtn.onclick = () => openVideoPlayer(featured);
-    }
-}
+        const featured = videos.find((v) => v.featured) || videos[0];
+        if (!featured) {
+            if (cloudBillboard) cloudBillboard.style.display = "none";
+            return;
+        }
+        if (cloudBillboard) cloudBillboard.style.display = "flex";
 
-    // Renderizado estilo Netflix agrupado en filas por Materia
+        if (billboardTags) {
+            billboardTags.innerHTML = `
+                <span class="billboard-pill">${featured.subject}</span>
+                <span class="billboard-pill">${featured.moduleTag}</span>
+                <span class="billboard-pill">Nivel ${featured.level}</span>
+            `;
+        }
+        if (billboardTitle) billboardTitle.textContent = featured.title;
+        if (billboardMeta) {
+            billboardMeta.textContent = `Tema: ${featured.topic} · ${featured.instructor} · ${featured.duration}`;
+        }
+        if (billboardPlayBtn) {
+            billboardPlayBtn.onclick = () => openVideoPlayer(featured);
+        }
+    }
+
     function renderCatalogRows() {
         const allVideos = store.getCloudVideos();
         renderBillboard(allVideos);
@@ -153,19 +148,18 @@
         if (!cloudRowsContainer) return;
         cloudRowsContainer.innerHTML = "";
 
-     if (filtered.length === 0) {
-    cloudRowsContainer.innerHTML = `
-        <div class="dev-empty-state">
-            <span class="dev-empty-state__badge">Catálogo real vacío</span>
-            <p class="dev-empty-state__msg">
-                Para que se muestren <strong>Videoclases reales</strong> aquí, se tiene que subir un video desde la cuenta de Maestro (<span class="dev-empty-state__code">+ Subir video</span> en esta página) o conectar el almacenamiento en <span class="dev-empty-state__code">js/academic-store.js</span>.
-            </p>
-        </div>
-    `;
-    return;
-}
+        if (filtered.length === 0) {
+            cloudRowsContainer.innerHTML = `
+                <div class="dev-empty-state">
+                    <span class="dev-empty-state__badge">Catálogo real vacío</span>
+                    <p class="dev-empty-state__msg">
+                        Para que se muestren <strong>Videoclases reales</strong> aquí, se tiene que subir un video desde la cuenta de Maestro (<span class="dev-empty-state__code">+ Subir video</span> arriba a la derecha) o conectar el almacenamiento de servidor en <span class="dev-empty-state__code">js/academic-store.js</span>.
+                    </p>
+                </div>
+            `;
+            return;
+        }
 
-        // Agrupar dinámicamente por etiqueta de Materia
         const subjectsMap = {};
         filtered.forEach((video) => {
             if (!subjectsMap[video.subject]) subjectsMap[video.subject] = [];
@@ -221,7 +215,6 @@
         });
     }
 
-    // Buscador por título de clase o nombre del tema
     if (cloudSearchInput) {
         cloudSearchInput.addEventListener("input", (event) => {
             searchQuery = event.target.value.trim();
@@ -229,7 +222,6 @@
         });
     }
 
-    // Filtro por etiqueta de nivel
     levelPills.forEach((pill) => {
         pill.addEventListener("click", () => {
             levelPills.forEach((p) => p.classList.remove("is-active"));
@@ -239,7 +231,6 @@
         });
     });
 
-    // Subida de nuevo video por parte del Maestro (validación obligatoria de etiquetas)
     if (uploadVideoForm) {
         uploadVideoForm.addEventListener("submit", (event) => {
             event.preventDefault();

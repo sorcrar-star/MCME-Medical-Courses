@@ -21,7 +21,6 @@
 
     <div class="app-shell">
         <div class="teacher-main">
-            <!-- Barra superior: Logo primero en esquina superior izquierda -->
             <header class="teacher-topbar">
                 <div class="teacher-topbar__inner">
                     <div class="teacher-topbar__left">
@@ -79,7 +78,6 @@
             </div>
 
             <main class="teacher-content">
-                <!-- FILA SUPERIOR LIMPIA: SIGUIENTE CLASE ZOOM + CONTROL DE RITMO -->
                 <section class="teacher-row-top" aria-label="Siguiente clase y control de avance">
                     <article class="t-card">
                         <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
@@ -94,7 +92,6 @@
 
                         <div id="liveClassDisplayArea"></div>
 
-                        <!-- Editor colapsable para crear/actualizar una clase real de Zoom -->
                         <form id="zoomConfigForm" style="display: none; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border-subtle);" novalidate>
                             <input type="text" id="zoomTitleInput" class="form-group__input" placeholder="Tema de la clase en vivo..." style="padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--bg-input);" required />
                             <input type="text" id="zoomScheduleInput" class="form-group__input" placeholder="Horario (ej. Lunes 19:00 hrs)" style="padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--bg-input);" required />
@@ -112,9 +109,7 @@
                     </article>
                 </section>
 
-                <!-- DESPLEGABLES LIMPIOS: ALUMNOS REALES, CHATS Y ETIQUETAS EN FORO -->
                 <section class="disclosure-stack" aria-label="Bandejas docentes desplegables">
-                    <!-- Desplegable 1: Alumnos registrados reales -->
                     <details class="mcme-disclosure" open>
                         <summary class="mcme-disclosure__summary">
                             <div class="mcme-disclosure__heading">
@@ -131,7 +126,6 @@
                         </div>
                     </details>
 
-                    <!-- Desplegable 2: Chats de alumnos -->
                     <details class="mcme-disclosure">
                         <summary class="mcme-disclosure__summary">
                             <div class="mcme-disclosure__heading">
@@ -146,7 +140,6 @@
                         <div id="teacherChatsBody" class="mcme-disclosure__body"></div>
                     </details>
 
-                    <!-- Desplegable 3: Etiquetas en el Foro -->
                     <details class="mcme-disclosure">
                         <summary class="mcme-disclosure__summary">
                             <div class="mcme-disclosure__heading">

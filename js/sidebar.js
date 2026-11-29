@@ -1,10 +1,10 @@
 /* ==========================================================================
-   MCME Medical Courses - Componente Global: Sidebar + Dock Móvil + Gestos
+   MCME Medical Courses - Componente Global: Sidebar + Dock Móvil + Logo Home
    Archivo: js/sidebar.js
-   Versión: v0.6.0
+   Versión: v0.6.1
    Propósito: Renderizar el cajón lateral según rol ("student" | "teacher"),
-              inyectar automáticamente la barra inferior estilo App en móviles
-              y soportar gestos táctiles Swipe en Android, iPhone e iPad.
+              enlazar todos los logotipos superiores [data-home-logo] al inicio
+              correspondiente, inyectar el Dock móvil y soportar gestos Swipe.
    ========================================================================== */
 
 (function initGlobalSidebarModule() {
@@ -119,7 +119,6 @@
     const userEmail = (session && session.email) || "correo@mcme.edu";
     const roleLabel = isTeacher ? "Catedrático / Maestro" : "Estudiante";
 
-    // Incluye tanto el cajón lateral como el Dock Inferior Automático para celulares
     mountPoint.innerHTML = `
         <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
 
@@ -173,7 +172,6 @@
             </div>
         </aside>
 
-        <!-- Barra inferior táctil automática en teléfonos Android / iOS -->
         <nav class="mobile-bottom-dock" aria-label="Acceso rápido móvil">
             <a href="${homeHref}" class="mobile-bottom-dock__item ${activePageId === homeId ? "is-active" : ""}">
                 <span class="mobile-bottom-dock__icon" aria-hidden="true">${isTeacher ? "🩺" : "🏠"}</span>
@@ -206,6 +204,11 @@
     const mobileDockMenuBtn = document.getElementById("mobileDockMenuBtn");
     const logoutBtn = document.getElementById("logoutBtn");
     const futureLinks = mountPoint.querySelectorAll("[data-future-route]");
+
+    // Conecta cualquier logotipo superior [data-home-logo] al inicio correcto según rol
+    document.querySelectorAll("[data-home-logo]").forEach((logoLink) => {
+        logoLink.setAttribute("href", homeHref);
+    });
 
     function openSidebar() {
         if (!appSidebar || !sidebarOverlay) return;
@@ -247,7 +250,6 @@
     if (sidebarCloseBtn) sidebarCloseBtn.addEventListener("click", closeSidebar);
     if (sidebarOverlay) sidebarOverlay.addEventListener("click", closeSidebar);
 
-    // Atajos de teclado en escritorio / iPad con teclado (Ctrl+B / Cmd+B / Esc)
     document.addEventListener("keydown", (event) => {
         const isCtrlOrCmdB =
             (event.ctrlKey || event.metaKey) &&
@@ -266,7 +268,6 @@
         }
     });
 
-    // Gestos táctiles nativos (Swipe desde el borde izquierdo para abrir / hacia la izquierda para cerrar)
     let touchStartX = 0;
     let touchStartY = 0;
 
@@ -287,16 +288,12 @@
             const deltaX = event.changedTouches[0].clientX - touchStartX;
             const deltaY = Math.abs(event.changedTouches[0].clientY - touchStartY);
 
-            // Evita interferir con scroll vertical normal
             if (deltaY > 60) return;
 
             const isOpen = appSidebar && appSidebar.classList.contains("is-open");
-
-            // Deslizar desde el borde izquierdo (primeros 28px) hacia la derecha abre el menú
             if (!isOpen && touchStartX <= 28 && deltaX > 65) {
                 openSidebar();
             } else if (isOpen && deltaX < -65) {
-                // Deslizar hacia la izquierda cierra el menú abierto
                 closeSidebar();
             }
         },
@@ -326,10 +323,6 @@
             );
         });
     });
-// Conecta cualquier logotipo superior [data-home-logo] al inicio real según el rol activo
-    document.querySelectorAll("[data-home-logo]").forEach((logoLink) => {
-        logoLink.setAttribute("href", homeHref);
-    });
-    
+
     window.MCME_SIDEBAR = { open: openSidebar, close: closeSidebar, toggle: toggleSidebar };
 })();

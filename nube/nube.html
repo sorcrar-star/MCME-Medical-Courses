@@ -8,14 +8,14 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <title>Nube Multimedia | MCME Medical Courses</title>
 
-    <link rel="stylesheet" href="../css/variables.css?v=0.6.0" />
-    <link rel="stylesheet" href="../css/base.css?v=0.6.0" />
-    <link rel="stylesheet" href="../css/buttons.css?v=0.6.0" />
-    <link rel="stylesheet" href="../css/sidebar.css?v=0.6.0" />
+    <link rel="stylesheet" href="../css/variables.css?v=0.6.1" />
+    <link rel="stylesheet" href="../css/base.css?v=0.6.1" />
+    <link rel="stylesheet" href="../css/buttons.css?v=0.6.1" />
+    <link rel="stylesheet" href="../css/sidebar.css?v=0.6.1" />
     <link rel="stylesheet" href="../css/accordion.css?v=0.6.1" />
-    <link rel="stylesheet" href="../css/carousel.css?v=0.6.0" />
-    <link rel="stylesheet" href="nube.css?v=0.6.0" />
-    <link rel="stylesheet" href="../css/responsive.css?v=0.6.0" />
+    <link rel="stylesheet" href="../css/carousel.css?v=0.6.1" />
+    <link rel="stylesheet" href="nube.css?v=0.6.1" />
+    <link rel="stylesheet" href="../css/responsive.css?v=0.6.1" />
 </head>
 <body data-page="nube">
     <div id="globalSidebarMount"></div>
@@ -25,23 +25,36 @@
             <header class="cloud-topbar">
                 <div class="cloud-topbar__inner">
                     <div class="cloud-topbar__left">
-    <a href="../inicio/inicio.html" data-home-logo class="topbar-logo-home" aria-label="Volver al Inicio" title="Ir al Inicio">
-        <svg style="width: 92px; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
-            <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
-            <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
-            <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
-        </svg>
-    </a>
+                        <a
+                            href="../inicio/inicio.html"
+                            data-home-logo
+                            class="topbar-logo-home"
+                            aria-label="Volver al Inicio"
+                            title="Ir al Inicio"
+                        >
+                            <svg style="width: 92px; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
+                                <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
+                                <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                                <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
+                                <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
+                            </svg>
+                        </a>
 
-    <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Abrir menú">
-        <span class="sidebar-trigger-btn__bars" aria-hidden="true">
-            <span></span><span></span><span></span>
-        </span>
-        <span>Menú</span>
-        <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
-    </button>
-</div>
+                        <button
+                            type="button"
+                            id="sidebarToggleBtn"
+                            class="sidebar-trigger-btn"
+                            aria-label="Abrir menú"
+                        >
+                            <span class="sidebar-trigger-btn__bars" aria-hidden="true">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </span>
+                            <span>Menú</span>
+                            <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
+                        </button>
+                    </div>
 
                     <div class="cloud-search-wrap">
                         <input
@@ -141,7 +154,7 @@
                                 <option value="">Selecciona nivel...</option>
                                 <option value="Básico">Básico</option>
                                 <option value="Intermedio">Intermedio</option>
-                                <option value="Avanzado">Avanzado</button>
+                                <option value="Avanzado">Avanzado</option>
                             </select>
                         </div>
 
@@ -176,9 +189,9 @@
                     </form>
                 </section>
 
-                <section id="cloudBillboard" class="cloud-billboard" aria-label="Clase destacada">
+                <section id="cloudBillboard" class="cloud-billboard" style="display: none;" aria-label="Clase destacada">
                     <div id="billboardTags" class="cloud-billboard__tags"></div>
-                    <h1 id="billboardTitle" class="cloud-billboard__title">Cargando catálogo...</h1>
+                    <h1 id="billboardTitle" class="cloud-billboard__title"></h1>
                     <p id="billboardMeta" class="cloud-billboard__meta"></p>
                     <div>
                         <button type="button" id="billboardPlayBtn" class="btn btn--secondary btn--sm">
@@ -216,11 +229,11 @@
         </div>
     </div>
 
-    <script src="../js/responsive-device.js?v=0.6.0"></script>
-    <script src="../js/theme.js?v=0.6.0"></script>
-    <script src="../js/users-mock.js?v=0.6.0"></script>
-    <script src="../js/academic-store.js?v=0.6.0"></script>
-    <script src="../js/sidebar.js?v=0.6.0"></script>
-    <script src="nube.js?v=0.6.0"></script>
+    <script src="../js/responsive-device.js?v=0.6.1"></script>
+    <script src="../js/theme.js?v=0.6.1"></script>
+    <script src="../js/users-mock.js?v=0.6.1"></script>
+    <script src="../js/academic-store.js?v=0.6.1"></script>
+    <script src="../js/sidebar.js?v=0.6.1"></script>
+    <script src="nube.js?v=0.6.1"></script>
 </body>
 </html>

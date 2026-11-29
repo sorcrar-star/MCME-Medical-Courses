@@ -4,12 +4,9 @@
    Versión: v0.6.1
    Propósito: Almacenar únicamente registros reales creados en la plataforma
               y cruzar en tiempo real los usuarios reales de users-mock.js.
-              Cuando una colección está vacía, las vistas informan qué módulo
-              del código falta construir para alimentarla.
    ========================================================================== */
 
 (function initAcademicStore() {
-    // Claves v2 limpias sin datos ficticios pre-cargados
     const STORE_KEYS = {
         COURSES: "mcme_real_courses_v2",
         TASKS: "mcme_real_tasks_v2",
@@ -35,9 +32,6 @@
         localStorage.setItem(key, JSON.stringify(value));
     }
 
-    /* ==========================================================================
-       1. CURSOS Y MÓDULOS REALES (Alimentados desde Creación de Curso / Módulo)
-       ========================================================================== */
     function getCourses() {
         return readJSON(STORE_KEYS.COURSES, []);
     }
@@ -47,9 +41,6 @@
         return courses.length > 0 ? courses[0] : null;
     }
 
-    /* ==========================================================================
-       2. TAREAS REALES
-       ========================================================================== */
     function getTasks() {
         return readJSON(STORE_KEYS.TASKS, []);
     }
@@ -59,9 +50,6 @@
         return tasks.length > 0 ? tasks[0] : null;
     }
 
-    /* ==========================================================================
-       3. PRÓXIMA CLASE VÍA ZOOM (Configurable en real por el Maestro)
-       ========================================================================== */
     function getNextLiveClass() {
         return readJSON(STORE_KEYS.NEXT_CLASS, null);
     }
@@ -96,9 +84,6 @@
         localStorage.removeItem(STORE_KEYS.NEXT_CLASS);
     }
 
-    /* ==========================================================================
-       4. NUBE DE VIDEOS REALES (Subidos por el Maestro en /nube/)
-       ========================================================================== */
     function getCloudVideos() {
         return readJSON(STORE_KEYS.CLOUD_VIDEOS, []);
     }
@@ -147,9 +132,6 @@
         };
     }
 
-    /* ==========================================================================
-       5. RITMO OFICIAL Y ALUMNOS REALES REGISTRADOS EN USERS-MOCK.JS
-       ========================================================================== */
     function getOfficialPacing() {
         const activeCourse = getActiveCourseForStudent();
         const tasks = getTasks();
@@ -158,9 +140,8 @@
             officialClosedTasks: 0
         });
 
-        const totalModules = activeCourse && Array.isArray(activeCourse.modules)
-            ? activeCourse.modules.length
-            : 0;
+        const totalModules =
+            activeCourse && Array.isArray(activeCourse.modules) ? activeCourse.modules.length : 0;
         const totalTasks = tasks.length;
 
         return {
@@ -173,9 +154,8 @@
 
     function finalizeNextOfficialModule() {
         const pacing = getOfficialPacing();
-        if (pacing.totalModules === 0) {
-            return { ok: false, pacing };
-        }
+        if (pacing.totalModules === 0) return { ok: false, pacing };
+
         if (pacing.officialClosedModules < pacing.totalModules) {
             pacing.officialClosedModules += 1;
             writeJSON(STORE_KEYS.OFFICIAL_PACING, {
@@ -188,9 +168,8 @@
 
     function finalizeNextOfficialTask() {
         const pacing = getOfficialPacing();
-        if (pacing.totalTasks === 0) {
-            return { ok: false, pacing };
-        }
+        if (pacing.totalTasks === 0) return { ok: false, pacing };
+
         if (pacing.officialClosedTasks < pacing.totalTasks) {
             pacing.officialClosedTasks += 1;
             writeJSON(STORE_KEYS.OFFICIAL_PACING, {
@@ -233,9 +212,6 @@
         });
     }
 
-    /* ==========================================================================
-       6. CHATS REALES Y ETIQUETAS REALES EN FORO
-       ========================================================================== */
     function getTeacherInbox() {
         return readJSON(STORE_KEYS.TEACHER_INBOX, []);
     }
