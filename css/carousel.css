@@ -1,0 +1,81 @@
+/* ==========================================================================
+   MCME Medical Courses - Componente: Carruseles
+   Archivo: css/carousel.css
+   Propósito: Estructura base para carruseles horizontales (cursos, módulos,
+              destacados) con desplazamiento suave y controles reutilizables.
+   ========================================================================== */
+
+.mcme-carousel {
+    position: relative;
+    width: 100%;
+}
+
+/* Pista deslizable de tarjetas */
+.mcme-carousel__track {
+    display: grid;
+    grid-auto-flow: column;
+    gap: 18px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    padding-bottom: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+}
+
+.mcme-carousel__slide {
+    scroll-snap-align: start;
+    min-width: 280px;
+}
+
+/* Controles de navegación (anterior / siguiente) */
+.mcme-carousel__controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.mcme-carousel__btn {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-pill);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.mcme-carousel__btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+}
+
+/* Indicadores de posición (puntos) */
+.mcme-carousel__dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.mcme-carousel__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--border-strong);
+    opacity: 0.45;
+    transition: width var(--transition-fast), opacity var(--transition-fast), background var(--transition-fast);
+}
+
+.mcme-carousel__dot.is-active {
+    width: 22px;
+    opacity: 1;
+    background: var(--text-accent);
+}

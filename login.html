@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acceso y Registro | MCME Medical Courses</title>
+
+    <!--
+        Arquitectura CSS Modular (Fase 1 - Local):
+        Se cargan únicamente los estilos necesarios para esta vista.
+        Cuando conectemos Backend / servidor en Fase 2, este orden no requiere cambios.
+    -->
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/buttons.css" />
+    <link rel="stylesheet" href="css/login.css" />
+</head>
+<body>
+    <!-- Elementos decorativos celestes suaves estilo Apple / Google -->
+    <div class="auth-ambient auth-ambient--top" aria-hidden="true"></div>
+    <div class="auth-ambient auth-ambient--bottom" aria-hidden="true"></div>
+
+    <main class="auth-page">
+        <!-- Barra superior con botón de Modo Claro / Modo Oscuro -->
+        <header class="auth-topbar">
+            <button
+                type="button"
+                id="themeToggleBtn"
+                class="btn--theme"
+                aria-label="Cambiar entre modo claro y modo oscuro"
+            >
+                <span id="themeIcon" aria-hidden="true">🌙</span>
+                <span id="themeLabel">Modo oscuro</span>
+            </button>
+        </header>
+
+        <!-- Tarjeta principal de acceso -->
+        <section class="auth-card" aria-labelledby="authTitle">
+            <!-- Identidad de marca con logotipo MCME.png -->
+            <div class="auth-brand">
+                <div class="auth-brand__logo-wrap">
+                    <img
+                        src="assets/MCME.png"
+                        alt="Logotipo de MCME Medical Courses"
+                        class="auth-brand__logo"
+                    />
+                </div>
+                <span class="auth-brand__badge">Plataforma de Educación Médica</span>
+                <h1 id="authTitle" class="auth-brand__title">MCME Medical Courses</h1>
+                <p class="auth-brand__subtitle">
+                    Accede a tu aula virtual o activa tu cuenta con tu código de curso
+                </p>
+            </div>
+
+            <!-- Selector entre Iniciar Sesión y Crear Cuenta -->
+            <div class="auth-switch" role="tablist" aria-label="Opciones de acceso">
+                <button
+                    type="button"
+                    id="tabLogin"
+                    class="auth-switch__tab is-active"
+                    role="tab"
+                    aria-selected="true"
+                >
+                    Iniciar sesión
+                </button>
+                <button
+                    type="button"
+                    id="tabRegister"
+                    class="auth-switch__tab"
+                    role="tab"
+                    aria-selected="false"
+                >
+                    Crear cuenta
+                </button>
+            </div>
+
+            <!-- Banner de mensajes (errores, validaciones, avisos) -->
+            <div id="authAlert" class="alert-banner" role="alert" aria-live="polite"></div>
+
+            <!-- ==============================================================
+                 FORMULARIO 1: INICIAR SESIÓN
+                 ============================================================== -->
+            <form id="loginForm" class="auth-form is-active" novalidate>
+                <div class="form-group">
+                    <label for="loginEmail" class="form-group__label">Correo electrónico</label>
+                    <input
+                        type="email"
+                        id="loginEmail"
+                        name="email"
+                        class="form-group__input"
+                        placeholder="alumno@ejemplo.com"
+                        autocomplete="email"
+                        required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword" class="form-group__label">Contraseña</label>
+                    <input
+                        type="password"
+                        id="loginPassword"
+                        name="password"
+                        class="form-group__input"
+                        placeholder="Ingresa tu contraseña"
+                        autocomplete="current-password"
+                        required
+                    />
+                </div>
+
+                <button type="submit" id="loginSubmitBtn" class="btn btn--primary btn--full">
+                    Entrar al Hub Médico
+                </button>
+            </form>
+
+            <!-- ==============================================================
+                 FORMULARIO 2: CREAR CUENTA (REGISTRO COMPLETO)
+                 Campos solicitados: correo, nombres, fecha de nacimiento,
+                 código de compra del curso y contraseña.
+                 ============================================================== -->
+            <form id="registerForm" class="auth-form" novalidate>
+                <div class="form-group">
+                    <label for="regEmail" class="form-group__label">Correo electrónico</label>
+                    <input
+                        type="email"
+                        id="regEmail"
+                        name="email"
+                        class="form-group__input"
+                        placeholder="correo@ejemplo.com"
+                        autocomplete="email"
+                        required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="regNames" class="form-group__label">Nombres y apellidos</label>
+                    <input
+                        type="text"
+                        id="regNames"
+                        name="names"
+                        class="form-group__input"
+                        placeholder="Ej. Sofía Valeria Mendoza Ruiz"
+                        autocomplete="name"
+                        required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="regBirthdate" class="form-group__label">Fecha de nacimiento</label>
+                    <input
+                        type="date"
+                        id="regBirthdate"
+                        name="birthdate"
+                        class="form-group__input"
+                        required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="regCourseCode" class="form-group__label">Código de compra del curso</label>
+                    <input
+                        type="text"
+                        id="regCourseCode"
+                        name="courseCode"
+                        class="form-group__input"
+                        placeholder="Ej. MCME-2026-MED01"
+                        required
+                    />
+                    <span class="form-group__hint">
+                        Requerido para vincular tu acceso al curso adquirido (validación local en Fase 1).
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label for="regPassword" class="form-group__label">Contraseña</label>
+                    <input
+                        type="password"
+                        id="regPassword"
+                        name="password"
+                        class="form-group__input"
+                        placeholder="Crea una contraseña"
+                        autocomplete="new-password"
+                        required
+                    />
+                </div>
+
+                <button type="submit" id="registerSubmitBtn" class="btn btn--primary btn--full">
+                    Registrar y activar cuenta
+                </button>
+            </form>
+
+            <!-- ==============================================================
+                 VINCULACIÓN / CREACIÓN CON GOOGLE
+                 Solicita el código de compra antes de conceder usuario/acceso.
+                 ============================================================== -->
+            <div class="auth-divider">o continúa con</div>
+
+            <button type="button" id="googleAuthBtn" class="btn btn--google">
+                <span aria-hidden="true">G</span>
+                <span>Continuar con Google</span>
+            </button>
+
+            <!-- Paso intermedio: solicitar código de compra al crear/vincular con Google -->
+            <div id="googleCodeBox" class="google-code-box" aria-live="polite">
+                <p class="google-code-box__title">Verificación de compra para cuenta Google</p>
+                <p class="google-code-box__desc">
+                    Antes de asignar tu usuario vinculado a Google, ingresa el código de compra de tu curso.
+                </p>
+                <div class="form-group">
+                    <label for="googleCourseCode" class="form-group__label">Código de compra del curso</label>
+                    <input
+                        type="text"
+                        id="googleCourseCode"
+                        class="form-group__input"
+                        placeholder="Ej. MCME-GOOGLE-2026"
+                    />
+                </div>
+                <button type="button" id="googleConfirmCodeBtn" class="btn btn--primary btn--sm">
+                    Validar código y continuar
+                </button>
+            </div>
+
+            <p id="authFooterNote" class="auth-footer-note">
+                ¿Aún no tienes cuenta?
+                <button type="button" id="inlineSwitchToRegister" class="btn--link">Créala aquí</button>
+            </p>
+        </section>
+    </main>
+
+    <!--
+        Próximo paso (JavaScript modular):
+        Aquí conectaremos los scripts de tema, almacenamiento local/simulador de usuarios
+        y lógica de autenticación sin mezclar responsabilidades.
+    -->
+</body>
+</html>

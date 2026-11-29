@@ -1,0 +1,269 @@
+/* ==========================================================================
+   MCME Medical Courses - Vista: Inicio de Sesión y Registro
+   Archivo: css/login.css
+   Propósito: Diseño visual de la pantalla de acceso con estética clínica
+              celeste no plana (inspiración Apple/Google) y modo claro/oscuro.
+   ========================================================================== */
+
+.auth-page {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 28px 18px 44px;
+    overflow: hidden;
+}
+
+/* Orbes de luz celeste ambiental (da profundidad no plana tipo Apple/Google) */
+.auth-ambient {
+    position: fixed;
+    border-radius: var(--radius-pill);
+    pointer-events: none;
+    z-index: 0;
+    filter: blur(70px);
+    transition: opacity var(--transition-base), transform var(--transition-base);
+}
+
+.auth-ambient--top {
+    width: 420px;
+    height: 420px;
+    top: -130px;
+    right: -110px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.34) 0%, rgba(14, 165, 233, 0.08) 70%, transparent 100%);
+}
+
+.auth-ambient--bottom {
+    width: 380px;
+    height: 380px;
+    bottom: -130px;
+    left: -100px;
+    background: radial-gradient(circle, rgba(2, 132, 199, 0.24) 0%, rgba(125, 211, 252, 0.08) 70%, transparent 100%);
+}
+
+/* Barra superior discreta para el selector de tema */
+.auth-topbar {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 14px;
+}
+
+/* Tarjeta principal de autenticación */
+.auth-card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 480px;
+    padding: 32px 28px;
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: var(--blur-surface);
+    -webkit-backdrop-filter: var(--blur-surface);
+    transition: background var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
+}
+
+/* Cabecera con logotipo MCME.png e identidad médica */
+.auth-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.auth-brand__logo-wrap {
+    width: 92px;
+    height: 92px;
+    padding: 10px;
+    border-radius: var(--radius-lg);
+    background: var(--brand-gradient-soft);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 24px -6px rgba(2, 132, 199, 0.2);
+}
+
+.auth-brand__logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.auth-brand__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--text-accent);
+    background: var(--bg-hover);
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 8px;
+}
+
+.auth-brand__title {
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+}
+
+.auth-brand__subtitle {
+    margin-top: 4px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+/* Pestañas o selector de modo: Iniciar Sesión / Crear Cuenta */
+.auth-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 4px;
+    border-radius: var(--radius-md);
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 20px;
+}
+
+.auth-switch__tab {
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.auth-switch__tab.is-active {
+    color: var(--text-primary);
+    background: var(--bg-surface-elevated);
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.12);
+}
+
+/* Formularios y campos */
+.auth-form {
+    display: none;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.auth-form.is-active {
+    display: flex;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group__label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.form-group__input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    font-size: 0.94rem;
+    color: var(--text-primary);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+}
+
+.form-group__input::placeholder {
+    color: var(--text-muted);
+}
+
+.form-group__input:focus {
+    outline: none;
+    border-color: var(--text-accent);
+    background: var(--bg-surface-elevated);
+    box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.16);
+}
+
+.form-group__hint {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+}
+
+/* Separador "o continúa con" */
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0 14px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border-subtle);
+}
+
+/* Bloque secundario cuando el usuario elige Google y debe ingresar su código de compra */
+.google-code-box {
+    display: none;
+    margin-top: 12px;
+    padding: 16px;
+    border-radius: var(--radius-md);
+    background: var(--brand-gradient-soft);
+    border: 1px solid var(--border-strong);
+}
+
+.google-code-box.is-visible {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.google-code-box__title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.google-code-box__desc {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+}
+
+/* Pie de formulario */
+.auth-footer-note {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+}
+
+/* Responsivo en pantallas pequeñas */
+@media (max-width: 520px) {
+    .auth-card {
+        padding: 24px 18px;
+        border-radius: var(--radius-md);
+    }
+
+    .auth-brand__title {
+        font-size: 1.35rem;
+    }
+}

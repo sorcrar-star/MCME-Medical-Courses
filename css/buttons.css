@@ -1,0 +1,129 @@
+/* ==========================================================================
+   MCME Medical Courses - Componente: Botones
+   Archivo: css/buttons.css
+   Propósito: Estilos dedicados y reutilizables para todos los botones de la
+              plataforma (primarios, secundarios, Google, íconos y estados).
+   ========================================================================== */
+
+/* Botón base */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border-radius: var(--radius-md);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition:
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast),
+        opacity var(--transition-fast);
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.99);
+}
+
+.btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.btn--full {
+    width: 100%;
+}
+
+.btn--sm {
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    border-radius: var(--radius-sm);
+}
+
+/* Botón principal celeste estilo Apple / Google */
+.btn--primary {
+    color: #ffffff;
+    background: var(--brand-gradient);
+    box-shadow: var(--shadow-button);
+}
+
+.btn--primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.04);
+}
+
+/* Botón secundario / contorno suave */
+.btn--secondary {
+    color: var(--text-primary);
+    background: var(--bg-surface-elevated);
+    border-color: var(--border-subtle);
+}
+
+.btn--secondary:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+}
+
+/* Botón de enlace / texto interactivo */
+.btn--link {
+    display: inline;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--text-accent);
+    font-weight: 600;
+    font-size: inherit;
+    box-shadow: none;
+}
+
+.btn--link:hover:not(:disabled) {
+    text-decoration: underline;
+    color: var(--sky-500);
+}
+
+/* Botón dedicado para inicio/vinculación con Google */
+.btn--google {
+    width: 100%;
+    color: var(--text-primary);
+    background: var(--bg-surface-elevated);
+    border-color: var(--border-subtle);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.btn--google:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+    transform: translateY(-1px);
+}
+
+/* Botón de tema claro / oscuro */
+.btn--theme {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.08);
+    backdrop-filter: var(--blur-surface);
+    -webkit-backdrop-filter: var(--blur-surface);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.btn--theme:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
