@@ -1,12 +1,11 @@
 /* ==========================================================================
    MCME Medical Courses - Módulo de Tema (Modo Claro / Modo Oscuro)
    Archivo: js/theme.js
-   Propósito: Alternar entre tema claro y oscuro, persistir la preferencia
-              en localStorage y actualizar el texto/ícono del botón.
+   Propósito: Alternar entre tema claro y oscuro en toda la página, persistir
+              la preferencia en localStorage y actualizar el botón.
    ========================================================================== */
 
 (function initThemeModule() {
-    // Clave centralizada para guardar el tema en el navegador (evita duplicidades)
     const THEME_STORAGE_KEY = "mcme_theme_preference";
     const DARK_THEME = "dark";
     const LIGHT_THEME = "light";
@@ -17,12 +16,17 @@
     const themeLabel = document.getElementById("themeLabel");
 
     /**
-     * Aplica el tema indicado ("light" o "dark") al documento y actualiza el botón.
+     * Aplica el tema indicado ("light" o "dark") a <html> y <body>
+     * para que toda la pantalla cambie de forma uniforme.
      * @param {string} theme
      */
     function applyTheme(theme) {
         const normalizedTheme = theme === DARK_THEME ? DARK_THEME : LIGHT_THEME;
         rootElement.setAttribute("data-theme", normalizedTheme);
+
+        if (document.body) {
+            document.body.setAttribute("data-theme", normalizedTheme);
+        }
 
         if (themeIcon && themeLabel) {
             if (normalizedTheme === DARK_THEME) {
@@ -46,7 +50,6 @@
                 return savedTheme;
             }
         } catch (error) {
-            // Si localStorage no está disponible, continuamos con el valor por defecto
             console.warn("MCME Theme: No se pudo leer localStorage.", error);
         }
 
@@ -69,11 +72,9 @@
         }
     }
 
-    // Aplicar tema inicial al cargar la página
     const currentTheme = getInitialTheme();
     applyTheme(currentTheme);
 
-    // Escuchar clics en el botón de cambio de tema
     if (toggleBtn) {
         toggleBtn.addEventListener("click", () => {
             const activeTheme = rootElement.getAttribute("data-theme");

@@ -7,13 +7,13 @@
 
     <!--
         Arquitectura CSS Modular (Fase 1 - Local):
-        Se cargan únicamente los estilos necesarios para esta vista.
-        Cuando conectemos Backend / servidor en Fase 2, este orden no requiere cambios.
+        login.html está encapsulado en /login/, por lo que los estilos globales
+        se cargan con "../css/" y el estilo propio del login desde "login.css".
     -->
-    <link rel="stylesheet" href="css/variables.css" />
-    <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/buttons.css" />
-    <link rel="stylesheet" href="css/login.css" />
+    <link rel="stylesheet" href="../css/variables.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/buttons.css" />
+    <link rel="stylesheet" href="login.css" />
 </head>
 <body>
     <!-- Elementos decorativos celestes suaves estilo Apple / Google -->
@@ -241,10 +241,10 @@
         </section>
     </main>
 
-    <!-- Scripts modulares de Fase 1 (orden estricto: tema -> simulador DB -> auth -> animaciones) -->
-    <script src="js/theme.js"></script>
-    <script src="js/users-mock.js"></script>
-    <script src="js/auth.js"></script>
-    <script src="js/login-animations.js"></script>
+    <!-- Scripts globales y locales de la vista login -->
+    <script src="../js/theme.js"></script>
+    <script src="../js/users-mock.js"></script>
+    <script src="auth.js"></script>
+    <script src="login-animations.js"></script>
 </body>
 </html>

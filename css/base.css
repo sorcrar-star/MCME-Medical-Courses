@@ -1,0 +1,120 @@
+/* ==========================================================================
+   MCME Medical Courses - Estilos Base Globales
+   Archivo: css/base.css
+   Propósito: Reset limpio, fondo global a pantalla completa (claro/oscuro),
+              botones base y alertas.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    min-height: 100%;
+    font-size: 16px;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #eef8ff;
+}
+
+html[data-theme="dark"] {
+    background-color: #06101c;
+}
+
+body {
+    min-height: 100vh;
+    width: 100%;
+    font-family: var(--font-sans);
+    color: var(--text-primary);
+    background-color: #eef8ff;
+    background-image: var(--bg-canvas);
+    background-repeat: no-repeat;
+    background-size: cover;
+    line-height: 1.5;
+    transition: color var(--transition-base), background-color var(--transition-base), background-image var(--transition-base);
+}
+
+html[data-theme="dark"] body,
+body[data-theme="dark"] {
+    background-color: #06101c;
+    background-image: var(--bg-canvas);
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+button,
+input {
+    font-family: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    background: transparent;
+}
+
+/* Botón base para alternar Modo Claro / Modo Oscuro */
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.08);
+    backdrop-filter: var(--blur-surface);
+    -webkit-backdrop-filter: var(--blur-surface);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
+}
+
+.theme-toggle:hover {
+    transform: translateY(-1px);
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+/* Mensajes de retroalimentación (errores, avisos o confirmaciones) */
+.alert-banner {
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    border: 1px solid transparent;
+    display: none;
+}
+
+.alert-banner.is-visible {
+    display: block;
+}
+
+.alert-banner--error {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.35);
+    color: #ef4444;
+}
+
+.alert-banner--info {
+    background: rgba(14, 165, 233, 0.12);
+    border-color: rgba(14, 165, 233, 0.35);
+    color: var(--text-accent);
+}
+
+.alert-banner--success {
+    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(16, 185, 129, 0.35);
+    color: #10b981;
+}

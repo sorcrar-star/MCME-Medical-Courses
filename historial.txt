@@ -4,35 +4,40 @@ TIPO: Plataforma LMS (Learning Management System) de Educación Médica Online
 ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
 ================================================================================
 
-[ESTRUCTURA DE DIRECTORIOS]
+[ESTRUCTURA DE DIRECTORIOS ACTUAL (v0.3.0)]
 /MCME-Medical-Courses
-  ├── historial.txt       --> Bitácora técnica y arquitectura del proyecto.
-  ├── login.html          --> Pantalla de acceso, registro y vinculación Google.
-  ├── index.html          --> Hub principal (Dashboard del estudiante) [Pendiente].
-  ├── /assets             --> Recursos multimedia (Logotipo SVG adaptativo y MCME.png).
-  ├── /css
-  │     ├── variables.css --> Tokens de diseño (celeste clínico, modo claro/oscuro).
-  │     ├── base.css      --> Reset global, tipografía base y alertas.
-  │     ├── buttons.css   --> Estilos dedicados a botones y estados.
-  │     ├── carousel.css  --> Estructura base para carruseles del hub.
-  │     └── login.css     --> Estilos exclusivos de la vista de login/registro.
-  └── /js                 --> Lógica de negocio, simulación de DB y autenticación [Siguiente].
+  ├── historial.txt             --> Bitácora técnica y arquitectura del proyecto.
+  ├── index.html                --> Hub principal (Dashboard del estudiante) [Siguiente].
+  ├── /assets                   --> Recursos multimedia (mcme-logo.svg y MCME.png).
+  ├── /css                      --> Estilos globales y componentes compartidos:
+  │     ├── variables.css       --> Tokens de diseño (celeste clínico, modo claro/oscuro).
+  │     ├── base.css            --> Reset global, lienzo full-screen y alertas.
+  │     ├── buttons.css         --> Estilos dedicados a botones y estados.
+  │     └── carousel.css        --> Estructura base para carruseles del hub.
+  ├── /js                       --> Lógica global compartida:
+  │     ├── theme.js            --> Controlador global de modo claro/oscuro en html y body.
+  │     └── users-mock.js       --> Simulador local de DB, sesiones y códigos de compra.
+  └── /login                    --> Módulo encapsulado de acceso y registro:
+        ├── login.html          --> Interfaz de login, registro y flujo Google.
+        ├── login.css           --> Estilos exclusivos de la vista de acceso.
+        ├── auth.js             --> Controlador de formularios, validación y sesión.
+        └── login-animations.js --> Micro-interacciones visuales y seguimiento de cursor.
 
 [DECISIONES DE ARQUITECTURA]
 1. Cero dependencias externas pesadas: Garantiza máxima velocidad de carga,
    mantenimiento sencillo y compatibilidad total a largo plazo.
-2. CSS Modular por Componente: Se separa variables.css y base.css de componentes
-   dedicados (buttons.css, carousel.css, login.css) para evitar colapsos
-   conforme crezca la plataforma.
-3. Sistema de Diseño (Design Tokens): Uso de variables CSS nativas para
-   permitir cambio instantáneo entre Modo Claro y Modo Oscuro, manteniendo una
-   estética clínica premium (tonos celestes suaves, degradados tipo Apple/Google).
-4. Logotipo Vectorial Adaptativo (SVG): Integra el pulso clínico y las siglas
-   MCME sin fondo recortado, adaptando el color de las letras automáticamente
-   entre modo claro y modo oscuro.
-5. Capa de Datos Desacoplada: En Fase 1 se utiliza almacenamiento local y
-   archivos de datos simulados. En Fase 2 (Backend), solo se modificará la capa
-   de servicios en /js para conectar con API REST / Base de Datos real.
+2. CSS Modular por Componente: Separación estricta de tokens (variables.css),
+   base (base.css) y componentes (buttons.css, carousel.css) para escalar sin
+   mezclar reglas.
+3. Encapsulación por Módulo Funcional: Cada sección principal vive en su
+   propia carpeta (ej. /login/) con su HTML, CSS y JS específicos, consumiendo
+   los recursos compartidos de /css, /js y /assets.
+4. Sistema de Diseño (Design Tokens): Variables CSS nativas con cambio
+   instantáneo y a pantalla completa entre Modo Claro y Modo Oscuro, estética
+   clínica celeste no plana (inspiración Apple/Google) y logotipo SVG adaptativo.
+5. Capa de Datos Desacoplada: En Fase 1 se utiliza js/users-mock.js y
+   localStorage. En Fase 2 (Backend), se reemplazará únicamente esta capa por
+   peticiones fetch() hacia API REST y base de datos real.
 6. Seguridad de Acceso: Validación mediante Códigos de Compra requeridos tanto
    en registro tradicional como al crear/vincular cuenta mediante Google.
 
@@ -41,10 +46,11 @@ ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
   de entorno local con Live Server, instalación/configuración de Git y creación
   de bitácora historial.txt.
 - v0.2.0 (UI Acceso): Creación de css/variables.css, css/base.css,
-  css/buttons.css, css/carousel.css, css/login.css y login.html con soporte
-  para cambio de tema claro/oscuro, registro completo y flujo previo de código
-  de compra con Google.
-- v0.2.1 (Ajuste de Marca): Sustitución del recuadro PNG por logotipo SVG
-  adaptativo sin fondo en login.html y css/login.css, más actualización de
-  historial.txt.
+  css/buttons.css, css/carousel.css, css/login.css y login.html.
+- v0.2.1 (Ajuste de Marca): Sustitución de imagen por logotipo SVG adaptativo
+  sin fondo y actualización de textos de interfaz.
+- v0.3.0 (Módulo Login Completo y Encapsulado): Creación de carpeta /login/
+  (login.html, login.css, auth.js, login-animations.js), implementación de
+  js/theme.js (modo oscuro a pantalla completa), js/users-mock.js (DB local
+  simulada con usuario de prueba) y actualización de historial.txt.
 ================================================================================
