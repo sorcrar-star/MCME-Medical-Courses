@@ -1,12 +1,10 @@
 /* ==========================================================================
    MCME Medical Courses - Componente Global: Panel Lateral Desplegable (Drawer)
    Archivo: css/sidebar.css
-   Propósito: Cajón de navegación flotante estilo Apple/Google que permanece
-              oculto para no saturar la pantalla, se abre con botón y se cierra
-              al hacer clic fuera de él o presionar Escape.
+   Propósito: Cajón de navegación flotante y reutilizable estilo Apple/Google.
+              Se abre con botón o Ctrl+B, y se oculta con clic afuera o Escape.
    ========================================================================== */
 
-/* Contenedor general sin columnas forzadas: deja respirar toda la pantalla */
 .app-shell {
     position: relative;
     min-height: 100vh;
@@ -33,13 +31,13 @@
     pointer-events: auto;
 }
 
-/* Cajón lateral flotante (oculto fuera del borde izquierdo por defecto) */
+/* Cajón lateral flotante */
 .app-sidebar {
     position: fixed;
     top: 14px;
     left: 14px;
     bottom: 14px;
-    width: 292px;
+    width: 296px;
     max-width: calc(100vw - 28px);
     z-index: 100;
     display: flex;
@@ -137,7 +135,6 @@
     gap: 4px;
 }
 
-/* Enlaces con deslizamiento suave al pasar el cursor */
 .app-sidebar__link {
     width: 100%;
     display: flex;
@@ -218,6 +215,16 @@
     border: 1px solid var(--border-subtle);
 }
 
+.app-sidebar__role-badge {
+    display: inline-block;
+    font-size: 0.66rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-accent);
+    margin-bottom: 3px;
+}
+
 .app-sidebar__user-name {
     font-size: 0.86rem;
     font-weight: 700;
@@ -233,12 +240,12 @@
     text-overflow: ellipsis;
 }
 
-/* Botón disparador del menú en la barra superior (siempre visible y elegante) */
+/* Botón disparador del menú en la barra superior con indicador Ctrl+B */
 .sidebar-trigger-btn {
     display: inline-flex;
     align-items: center;
     gap: 9px;
-    padding: 8px 15px;
+    padding: 8px 13px;
     border-radius: var(--radius-pill);
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
@@ -282,4 +289,23 @@
 
 .sidebar-trigger-btn:hover .sidebar-trigger-btn__bars span:nth-child(2) {
     width: 70%;
+}
+
+/* Etiqueta visual discreta del atajo de teclado */
+.sidebar-trigger-btn__kbd {
+    font-family: inherit;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+}
+
+@media (max-width: 640px) {
+    .sidebar-trigger-btn__kbd {
+        display: none;
+    }
 }

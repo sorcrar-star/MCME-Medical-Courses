@@ -4,7 +4,7 @@ TIPO: Plataforma LMS (Learning Management System) de Educación Médica Online
 ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
 ================================================================================
 
-[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v0.4.1)]
+[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v0.4.3)]
 /MCME-Medical-Courses
   ├── historial.txt             --> Bitácora técnica y mapa maestro de rutas.
   ├── /assets                   --> Recursos multimedia (mcme-logo.svg y MCME.png).
@@ -12,35 +12,48 @@ ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
   │     ├── variables.css       --> Tokens de diseño (celeste clínico, modo claro/oscuro).
   │     ├── base.css            --> Reset global, lienzo full-screen y alertas.
   │     ├── buttons.css         --> Estilos dedicados a botones y estados.
-  │     ├── sidebar.css         --> Panel lateral global reutilizable en todas las vistas.
+  │     ├── sidebar.css         --> Cajón lateral flotante (Drawer) estilo Apple/Google.
   │     └── carousel.css        --> Componente de carruseles (reservado para /cursos/ y /libreria/).
   ├── /js                       --> Lógica global compartida:
   │     ├── theme.js            --> Controlador global de modo claro/oscuro (html + body).
-  │     └── users-mock.js       --> Simulador local de DB, sesiones y códigos de compra.
+  │     ├── users-mock.js       --> Simulador local de DB, sesiones y códigos de compra.
+  │     └── sidebar.js          --> Inyección reutilizable del Sidebar + clic exterior + Ctrl+B.
   ├── /login                    --> Módulo encapsulado de acceso y registro:
-  │     ├── login.html          --> Interfaz de login, registro y flujo Google.
+  │     ├── login.html          --> Interfaz de login, registro y flujo Google [Siguiente: Acceso Maestro].
   │     ├── login.css           --> Estilos exclusivos de la vista de acceso.
-  │     ├── auth.js             --> Controlador de formularios y redirección a ../inicio/inicio.html.
+  │     ├── auth.js             --> Controlador de formularios y redirección según rol.
   │     └── login-animations.js --> Micro-interacciones visuales y seguimiento de cursor.
   └── /inicio                   --> Módulo encapsulado del Centro de Mando del Estudiante:
-        ├── inicio.html         --> Dashboard: Sidebar, Curso actual, Racha, Materias, Tarea y Promedio.
-        ├── inicio.css          --> Estilos exclusivos de los widgets de inicio.html.
-        ├── inicio.js           --> Motor de racha diaria, avance por módulos/%, tareas y calculadora GPA.
-        └── inicio-animations.js--> Animaciones escalonadas de tarjetas del dashboard.
+        ├── inicio.html         --> UI minimalista Bento + montaje #globalSidebarMount.
+        ├── inicio.css          --> Estilos Bento, iluminación Spotlight y animaciones hover.
+        ├── inicio.js           --> Lógica académica pura (Curso actual, Racha, Materias, Tarea, GPA).
+        └── inicio-animations.js--> Spotlight radial en tarjetas y pulso táctil en botones.
 
-[HOJA DE RUTA DE MÓDULOS FUTUROS ENCAPSULADOS (YA ENLAZADOS EN SIDEBAR)]
-  ├── /cursos/cursos.html         --> Catálogo completo de cursos y visor de módulos.
-  ├── /calendario/calendario.html --> Agenda de exámenes, clases en vivo y entregas.
-  ├── /nube/nube.html             --> Repositorio multimedia de videoclases grabadas.
-  ├── /libreria/libreria.html     --> Biblioteca de guías clínicas, artículos y PDFs.
-  ├── /foro/foro.html             --> Discusión de casos clínicos entre estudiantes.
-  ├── /chat/chat.html             --> Mensajería directa/rápida con profesores médicos.
-  └── /soporte/soporte.html       --> Centro de ayuda técnica y tickets de cuenta/códigos.
+[HOJA DE RUTA DE PRÓXIMOS MÓDULOS]
+1. INMEDIATO (Fase Roles - Maestro / Profesor):
+   - Agregar opción "¿Eres maestro?" en /login/login.html con acceso docente
+     diferenciado (credenciales/clave docente), conectado a js/users-mock.js
+     (preparado para DB real) y capaz de reflejar cambios reales en la plataforma
+     en presente (tareas, calificaciones, avisos o cursos) desde su panel `/maestro/`.
+2. SIGUIENTES PÁGINAS DEL ESTUDIANTE (conectadas vía js/sidebar.js):
+   - /cursos/cursos.html         --> Catálogo completo de cursos y visor de módulos.
+   - /calendario/calendario.html --> Agenda de exámenes, clases en vivo y entregas.
+   - /nube/nube.html             --> Repositorio multimedia de videoclases grabadas.
+   - /libreria/libreria.html     --> Biblioteca de guías clínicas, artículos y PDFs.
+   - /foro/foro.html             --> Discusión de casos clínicos entre estudiantes.
+   - /chat/chat.html             --> Mensajería directa/rápida con profesores médicos.
+   - /soporte/soporte.html       --> Centro de ayuda técnica y tickets de cuenta/códigos.
+
+[ATAJOS Y EVENTOS GLOBALES]
+- Atajo de teclado global: Ctrl + B (o Cmd + B) abre/cierra el menú lateral.
+- Tecla Escape o clic fuera del menú (sobre #sidebarOverlay) oculta el menú.
+- Evento Custom DOM: "mcme:notify" comunica avisos desde componentes globales
+  hacia el banner de la página activa sin acoplar archivos.
 
 [CLAVES DE LOCALSTORAGE (FASE 1 - MIGRABLES A DB EN FASE 2)]
 - "mcme_theme_preference"        --> Tema visual ("light" | "dark").
 - "mcme_mock_users_v1"           --> Tabla simulada de usuarios registrados.
-- "mcme_active_session_v1"       --> Sesión activa del estudiante autenticado.
+- "mcme_active_session_v1"       --> Sesión activa (incluye campo `role`: student | teacher).
 - "mcme_current_course_state_v1" --> Avance del curso actual (módulos completados y totales).
 - "mcme_study_streak_v1"         --> Contador de días de racha y fecha de última actividad.
 - "mcme_current_task_v1"         --> Estado de entrega de la tarea prioritaria.
@@ -48,12 +61,10 @@ ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
 - "mcme_quick_notes_v1"          --> Notas rápidas registradas desde el inicio.
 
 [HISTORIAL DE VERSIONES Y AVANCES]
-- v0.1.0: Estructura de carpetas enterprise, Live Server, Git e historial.txt.
-- v0.2.0 - v0.2.1: Design tokens celestes, CSS modular y logotipo SVG adaptativo.
-- v0.3.0: Encapsulación de /login/, modo oscuro global y DB mock local.
-- v0.4.0: Creación inicial de carpeta /inicio/.
-- v0.4.1 (Refactorización Centro de Mando): Creación de css/sidebar.css y
-  rediseño de /inicio/ enfocado en Curso Actual (% y módulos), Motor de Racha
-  Diaria, Materias inscritas, Tarea actual, Calculadora de Promedio y Sidebar
-  escalable hacia los 7 módulos futuros.
+- v0.1.0 - v0.3.0: Base enterprise, CSS modular, SVG adaptativo y /login/ encapsulado.
+- v0.4.1 - v0.4.2: Centro de mando minimalista Bento en /inicio/, racha diaria,
+  materias, tarea actual, calculadora GPA y animaciones Spotlight.
+- v0.4.3 (Sidebar Reutilizable + Atajo Ctrl+B): Extracción del menú lateral a
+  js/sidebar.js sin duplicidades, implementación de atajo Ctrl+B y preparación
+  de arquitectura para rol Maestro/Profesor.
 ================================================================================

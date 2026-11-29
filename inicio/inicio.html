@@ -12,148 +12,15 @@
     <link rel="stylesheet" href="../css/sidebar.css" />
     <link rel="stylesheet" href="inicio.css" />
 </head>
-<body>
-    <!-- Fondo difuminado: hacer clic aquí fuera del sidebar lo oculta de inmediato -->
-    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+<body data-page="inicio">
+    <!-- Punto de montaje automático del Sidebar reutilizable (js/sidebar.js) -->
+    <div id="globalSidebarMount"></div>
 
     <!-- Luces celestes ambientales estilo Apple/Google -->
     <div class="hub-ambient hub-ambient--left" aria-hidden="true"></div>
     <div class="hub-ambient hub-ambient--right" aria-hidden="true"></div>
 
     <div class="app-shell">
-        <!-- ==================================================================
-             SIDEBAR FLOTANTE DESPLEGABLE (Oculto hasta abrir con el botón)
-             ================================================================== -->
-        <aside
-            id="appSidebar"
-            class="app-sidebar"
-            aria-label="Menú principal de módulos"
-            aria-hidden="true"
-        >
-            <div>
-                <div class="app-sidebar__top">
-                    <a href="inicio.html" class="app-sidebar__brand">
-                        <svg class="app-sidebar__logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" role="img" aria-label="MCME Medical Courses">
-                            <defs>
-                                <linearGradient id="mcmeSidePulse" x1="0%" y1="0%" x2="100%" y2="0%">
-                                    <stop offset="0%" stop-color="#38bdf8" />
-                                    <stop offset="50%" stop-color="#0ea5e9" />
-                                    <stop offset="100%" stop-color="#0284c7" />
-                                </linearGradient>
-                            </defs>
-                            <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
-                            <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="url(#mcmeSidePulse)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
-                            <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
-                            <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
-                        </svg>
-                    </a>
-                    <button
-                        type="button"
-                        id="sidebarCloseBtn"
-                        class="app-sidebar__close"
-                        aria-label="Cerrar menú lateral"
-                    >
-                        ✕
-                    </button>
-                </div>
-
-                <nav class="app-sidebar__nav">
-                    <div>
-                        <p class="app-sidebar__group-label">Área Académica</p>
-                        <ul class="app-sidebar__list">
-                            <li>
-                                <a href="inicio.html" class="app-sidebar__link is-active">
-                                    <span class="app-sidebar__link-left">
-                                        <span class="app-sidebar__icon" aria-hidden="true">🏠</span>
-                                        <span>Inicio</span>
-                                    </span>
-                                </a>
-                            </li>
-                            <li>
-                                <button type="button" class="app-sidebar__link" data-future-route="../cursos/cursos.html" data-module-name="Cursos y Módulos">
-                                    <span class="app-sidebar__link-left">
-                                        <span class="app-sidebar__icon" aria-hidden="true">📚</span>
-                                        <span>Cursos y Módulos</span>
-                                    </span>
-                                    <span class="app-sidebar__soon">Pronto</span>
-                                </button>
-                            </li>
-                            <li>
-                                <button type="button" class="app-sidebar__link" data-future-route="../calendario/calendario.html" data-module-name="Calendario Académico">
-                                    <span class="app-sidebar__link-left">
-                                        <span class="app-sidebar__icon" aria-hidden="true">📅</span>
-                                        <span>Calendario</span>
-                                    </span>
-                                    <span class="app-sidebar__soon">Pronto</span>
-                                </button>
-                            </li>
-                            <li>
-                                <button type="button" class="app-sidebar__link" data-future-route="../nube/nube.html" data-module-name="Nube de Videos">
-                                    <span class="app-sidebar__link-left">
-                                        <span class="app-sidebar__icon" aria-hidden="true">☁️</span>
-                                        <span>Nube (Videos)</span>
-                                    </span>
-                                    <span class="app-sidebar__soon">Pronto</span>
-                                </button>
-                            </li>
-                            <li>
-                                <button type="button" class="app-sidebar__link" data-future-route="../libreria/libreria.html" data-module-name="Librería Médica">
-                                    <span class="app-sidebar__link-left">
-                                        <span class="app-sidebar__icon" aria-hidden="true">📖</span>
-                                        <span>Librería</span>
-                                    </span>
-                                    <span class="app-sidebar__soon">Pronto</span>
-                                </button>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div>
-                        <p class="app-sidebar__group-label">Comunidad y Ayuda</p>
-                        <ul class="app-sidebar__list">
-                            <li>
-                                <button type="button" class="app-sidebar__link" data-future-route="../foro/foro.html" data-module-name="Foro Clínico">
-                                    <span class="app-sidebar__link-left">
-                                        <span class="app-sidebar__icon" aria-hidden="true">💬</span>
-                                        <span>Foro</span>
-                                    </span>
-                                    <span class="app-sidebar__soon">Pronto</span>
-                                </button>
-                            </li>
-                            <li>
-                                <button type="button" class="app-sidebar__link" data-future-route="../chat/chat.html" data-module-name="Chat Rápido con Profesores">
-                                    <span class="app-sidebar__link-left">
-                                        <span class="app-sidebar__icon" aria-hidden="true">👨‍⚕️</span>
-                                        <span>Chat Profesores</span>
-                                    </span>
-                                    <span class="app-sidebar__soon">Pronto</span>
-                                </button>
-                            </li>
-                            <li>
-                                <button type="button" class="app-sidebar__link" data-future-route="../soporte/soporte.html" data-module-name="Área de Soporte">
-                                    <span class="app-sidebar__link-left">
-                                        <span class="app-sidebar__icon" aria-hidden="true">🛠️</span>
-                                        <span>Soporte</span>
-                                    </span>
-                                    <span class="app-sidebar__soon">Pronto</span>
-                                </button>
-                            </li>
-                        </ul>
-                    </div>
-                </nav>
-            </div>
-
-            <div class="app-sidebar__footer">
-                <div class="app-sidebar__user">
-                    <span id="sidebarStudentName" class="app-sidebar__user-name">Alumno MCME</span>
-                    <span id="sidebarStudentEmail" class="app-sidebar__user-email">correo@mcme.edu</span>
-                </div>
-                <button type="button" id="logoutBtn" class="btn btn--secondary btn--sm btn--full">
-                    Cerrar sesión
-                </button>
-            </div>
-        </aside>
-
         <!-- ==================================================================
              CONTENIDO PRINCIPAL LIMPIO Y CENTRADO
              ================================================================== -->
@@ -166,9 +33,10 @@
                             type="button"
                             id="sidebarToggleBtn"
                             class="sidebar-trigger-btn"
-                            aria-label="Desplegar menú de secciones"
+                            aria-label="Desplegar menú de secciones (Atajo Ctrl+B)"
                             aria-expanded="false"
                             aria-controls="appSidebar"
+                            title="Abrir o cerrar menú (Ctrl + B)"
                         >
                             <span class="sidebar-trigger-btn__bars" aria-hidden="true">
                                 <span></span>
@@ -176,6 +44,7 @@
                                 <span></span>
                             </span>
                             <span>Menú</span>
+                            <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
                         </button>
 
                         <svg class="dashboard-topbar__brand-mini" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
@@ -351,7 +220,6 @@
 
                         <ul id="gpaGradesList" class="gpa-Grades-compact"></ul>
 
-                        <!-- Formulario oculto hasta pulsar "+ Simular nota" para mantener limpia la UI -->
                         <form id="gpaForm" class="gpa-drawer" novalidate>
                             <input
                                 type="text"
@@ -380,9 +248,10 @@
         </div>
     </div>
 
-    <!-- Scripts globales + Scripts propios de /inicio/ -->
+    <!-- Scripts globales compartidos + Scripts propios de /inicio/ -->
     <script src="../js/theme.js"></script>
     <script src="../js/users-mock.js"></script>
+    <script src="../js/sidebar.js"></script>
     <script src="inicio.js"></script>
     <script src="inicio-animations.js"></script>
 </body>

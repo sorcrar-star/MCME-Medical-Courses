@@ -1,9 +1,9 @@
 /* ==========================================================================
    MCME Medical Courses - Controlador del Centro de Mando (Inicio)
    Archivo: inicio/inicio.js
-   Propósito: Controlar el Sidebar desplegable (con cierre al hacer clic fuera),
-              Curso Actual, Racha Diaria, Materias seleccionables, Tarea actual
-              y Calculadora de Promedio limpia.
+   Propósito: Gestionar exclusivamente los widgets del Dashboard (Curso Actual,
+              Racha Diaria, Materias, Tarea actual y Promedio). El menú lateral
+              vive desacoplado en ../js/sidebar.js para evitar duplicidades.
    ========================================================================== */
 
 (function initDashboardModule() {
@@ -14,6 +14,8 @@
     const GPA_STORAGE_KEY = "mcme_student_gpa_v1";
     const QUICK_NOTES_STORAGE_KEY = "mcme_quick_notes_v1";
 
+    // Nota arquitectónica: Cuando el Usuario Maestro edite cursos/tareas en presente,
+    // leeremos también los datos publicados por el profesor desde localStorage / DB futura.
     const DEFAULT_COURSE = {
         specialty: "Curso en progreso · Cardiología",
         title: "Electrocardiografía Clínica e Interpretación Crítica",
@@ -58,18 +60,9 @@
         return;
     }
 
-    // Referencias del DOM
-    const sidebarStudentName = document.getElementById("sidebarStudentName");
-    const sidebarStudentEmail = document.getElementById("sidebarStudentEmail");
+    // Referencias del DOM exclusivas de los widgets de inicio
     const welcomeHeaderTitle = document.getElementById("welcomeHeaderTitle");
-    const logoutBtn = document.getElementById("logoutBtn");
     const hubToast = document.getElementById("hubToast");
-
-    const appSidebar = document.getElementById("appSidebar");
-    const sidebarOverlay = document.getElementById("sidebarOverlay");
-    const sidebarToggleBtn = document.getElementById("sidebarToggleBtn");
-    const sidebarCloseBtn = document.getElementById("sidebarCloseBtn");
-    const futureLinks = document.querySelectorAll("[data-future-route]");
 
     const currentCourseSpecialty = document.getElementById("currentCourseSpecialty");
     const currentCourseTitle = document.getElementById("currentCourseTitle");
@@ -112,6 +105,13 @@
         }, 4000);
     }
 
+    // Escucha avisos emitidos desde componentes globales (como js/sidebar.js)
+    window.addEventListener("mcme:notify", (event) => {
+        if (event.detail && event.detail.message) {
+            showToast(event.detail.type || "info", event.detail.message);
+        }
+    });
+
     function getTodayDateString() {
         const now = new Date();
         const year = now.getFullYear();
@@ -127,54 +127,7 @@
     }
 
     /* ==========================================================================
-       1. SIDEBAR DESPLEGABLE (ABRIR CON BOTÓN / OCULTAR CON CLIC AFUERA O ESC)
-       ========================================================================== */
-    function openSidebar() {
-        if (!appSidebar || !sidebarOverlay) return;
-        appSidebar.classList.add("is-open");
-        appSidebar.setAttribute("aria-hidden", "false");
-        sidebarOverlay.classList.add("is-visible");
-        if (sidebarToggleBtn) sidebarToggleBtn.setAttribute("aria-expanded", "true");
-    }
-
-    function closeSidebar() {
-        if (!appSidebar || !sidebarOverlay) return;
-        appSidebar.classList.remove("is-open");
-        appSidebar.setAttribute("aria-hidden", "true");
-        sidebarOverlay.classList.remove("is-visible");
-        if (sidebarToggleBtn) sidebarToggleBtn.setAttribute("aria-expanded", "false");
-    }
-
-    if (sidebarToggleBtn) {
-        sidebarToggleBtn.addEventListener("click", (event) => {
-            event.stopPropagation();
-            const isOpen = appSidebar && appSidebar.classList.contains("is-open");
-            if (isOpen) {
-                closeSidebar();
-            } else {
-                openSidebar();
-            }
-        });
-    }
-
-    if (sidebarCloseBtn) {
-        sidebarCloseBtn.addEventListener("click", closeSidebar);
-    }
-
-    // Hacer clic en el área exterior difuminada cierra el Sidebar inmediatamente
-    if (sidebarOverlay) {
-        sidebarOverlay.addEventListener("click", closeSidebar);
-    }
-
-    // Tecla Escape también cierra el Sidebar
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && appSidebar && appSidebar.classList.contains("is-open")) {
-            closeSidebar();
-        }
-    });
-
-    /* ==========================================================================
-       2. MOTOR DE RACHA DIARIA (STREAK ENGINE)
+       1. MOTOR DE RACHA DIARIA (STREAK ENGINE)
        ========================================================================== */
     function getStreakState() {
         try {
@@ -228,7 +181,7 @@
     }
 
     /* ==========================================================================
-       3. CURSO ACTUAL (PORCENTAJE Y MÓDULOS)
+       2. CURSO ACTUAL (PORCENTAJE Y MÓDULOS)
        ========================================================================== */
     function getCourseState() {
         try {
@@ -304,7 +257,7 @@
     }
 
     /* ==========================================================================
-       4. MATERIAS SELECCIONABLES Y TAREA ACTUAL
+       3. MATERIAS SELECCIONABLES Y TAREA ACTUAL
        ========================================================================== */
     function renderSubjects() {
         if (!subjectsList) return;
@@ -357,7 +310,7 @@
     }
 
     /* ==========================================================================
-       5. CALCULADORA DE PROMEDIO DESPEJADA
+       4. CALCULADORA DE PROMEDIO DESPEJADA
        ========================================================================== */
     function getGrades() {
         try {
@@ -439,29 +392,11 @@
     }
 
     /* ==========================================================================
-       6. PERFIL Y NAVEGACIÓN FUTURA
+       5. SALUDO E INICIALIZACIÓN
        ========================================================================== */
-    if (sidebarStudentName) sidebarStudentName.textContent = activeSession.names || "Alumno MCME";
-    if (sidebarStudentEmail) sidebarStudentEmail.textContent = activeSession.email || "";
     if (welcomeHeaderTitle) {
         welcomeHeaderTitle.textContent = `Hola, ${activeSession.names || "Estudiante"}`;
     }
-
-    if (logoutBtn) {
-        logoutBtn.addEventListener("click", () => {
-            localStorage.removeItem(SESSION_STORAGE_KEY);
-            window.location.href = "../login/login.html";
-        });
-    }
-
-    futureLinks.forEach((btn) => {
-        btn.addEventListener("click", () => {
-            const moduleName = btn.getAttribute("data-module-name");
-            const futureRoute = btn.getAttribute("data-future-route");
-            closeSidebar();
-            showToast("info", `Sección "${moduleName}" preparada en ${futureRoute}.`);
-        });
-    });
 
     renderCurrentCourse();
     renderStreak();
