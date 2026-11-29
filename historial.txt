@@ -1,0 +1,31 @@
+================================================================================
+PROYECTO: MCME Medical Courses
+TIPO: Plataforma LMS (Learning Management System) de Educación Médica Online
+ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
+================================================================================
+
+[ESTRUCTURA DE DIRECTORIOS]
+/MCME-Medical-Courses
+  ├── historial.txt       --> Bitácora técnica y arquitectura del proyecto.
+  ├── login.html          --> Pantalla de acceso, registro y vinculación Google.
+  ├── index.html          --> Hub principal (Dashboard del estudiante).
+  ├── /assets             --> Recursos multimedia (Logotipo: MCME.png).
+  ├── /css                --> Hojas de estilo globales, temas (Light/Dark) y UI.
+  └── /js                 --> Lógica de negocio, simulación de DB y autenticación.
+
+[DECISIONES DE ARQUITECTURA]
+1. Cero dependencias externas pesadas: Garantiza máxima velocidad de carga,
+   mantenimiento sencillo y compatibilidad total a largo plazo.
+2. Sistema de Diseño (Design Tokens): Uso de variables CSS nativas para
+   permitir cambio instantáneo entre Modo Claro y Modo Oscuro, manteniendo una
+   estética clínica premium (tonos celestes suaves, degradados tipo Apple/Google).
+3. Capa de Datos Desacoplada: En Fase 1 se utiliza un archivo JS simulado y
+   LocalStorage. En Fase 2 (Backend), solo se modificará la capa de servicios
+   en /js para conectar con API REST / Base de Datos real sin tocar el HTML/CSS.
+4. Seguridad de Acceso: Validación mediante Códigos de Compra únicos requeridos
+   tanto en registro tradicional como en registro mediante Google OAuth.
+
+[HISTORIAL DE VERSIONES Y AVANCES]
+- v0.1.0 (Inicio): Creación de estructura de carpetas enterprise, configuración
+  de entorno local con Live Server y creación de bitácora historial.txt.
+================================================================================
