@@ -1,0 +1,77 @@
+/* ==========================================================================
+   MCME Medical Courses - Design Tokens (Variables Globales)
+   Archivo: css/variables.css
+   Propósito: Centralizar colores celestes médicos no planos, superficies,
+              sombras estilo Apple/Google y soporte para Modo Claro / Oscuro.
+   ========================================================================== */
+
+:root {
+    /* Tipografía del sistema (rápida, limpia y sin dependencias externas) */
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+    /* Paleta celeste médica (no plana: degradados suaves y acentos clínicos) */
+    --sky-50: #f0f9ff;
+    --sky-100: #e0f2fe;
+    --sky-200: #bae6fd;
+    --sky-300: #7dd3fc;
+    --sky-400: #38bdf8;
+    --sky-500: #0ea5e9;
+    --sky-600: #0284c7;
+    --sky-700: #0369a1;
+
+    /* Fondos y superficies - Modo Claro */
+    --bg-canvas: linear-gradient(145deg, #f4fbff 0%, #e4f3fc 48%, #f8fcff 100%);
+    --bg-surface: rgba(255, 255, 255, 0.84);
+    --bg-surface-elevated: #ffffff;
+    --bg-input: rgba(240, 249, 255, 0.75);
+    --bg-hover: rgba(14, 165, 233, 0.08);
+
+    /* Textos - Modo Claro */
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --text-accent: #0284c7;
+
+    /* Bordes y divisores */
+    --border-subtle: rgba(14, 165, 233, 0.16);
+    --border-strong: rgba(2, 132, 199, 0.32);
+
+    /* Gradientes y sombras tipo Google / Apple */
+    --brand-gradient: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+    --brand-gradient-soft: linear-gradient(135deg, rgba(56, 189, 248, 0.22) 0%, rgba(14, 165, 233, 0.08) 100%);
+    --shadow-card: 0 20px 50px -12px rgba(2, 132, 199, 0.16), 0 4px 16px -4px rgba(15, 23, 42, 0.06);
+    --shadow-button: 0 8px 20px -6px rgba(2, 132, 199, 0.45);
+    --blur-surface: blur(18px);
+
+    /* Radios de esquina */
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 22px;
+    --radius-pill: 999px;
+
+    /* Transiciones suaves */
+    --transition-fast: 160ms cubic-bezier(0.25, 0.8, 0.25, 1);
+    --transition-base: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Tema Oscuro (activado mediante atributo data-theme="dark" en <html>) */
+[data-theme="dark"] {
+    --bg-canvas: radial-gradient(circle at top left, #0c2438 0%, #07111d 55%, #050a12 100%);
+    --bg-surface: rgba(13, 27, 42, 0.82);
+    --bg-surface-elevated: #112236;
+    --bg-input: rgba(15, 34, 54, 0.85);
+    --bg-hover: rgba(56, 189, 248, 0.12);
+
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --text-accent: #38bdf8;
+
+    --border-subtle: rgba(56, 189, 248, 0.18);
+    --border-strong: rgba(56, 189, 248, 0.38);
+
+    --brand-gradient: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+    --brand-gradient-soft: linear-gradient(135deg, rgba(56, 189, 248, 0.18) 0%, rgba(2, 132, 199, 0.06) 100%);
+    --shadow-card: 0 24px 60px -15px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(56, 189, 248, 0.08);
+    --shadow-button: 0 10px 24px -6px rgba(14, 165, 233, 0.4);
+}
