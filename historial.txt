@@ -4,7 +4,7 @@ TIPO: Plataforma LMS (Learning Management System) de Educación Médica Online
 ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
 ================================================================================
 
-[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v0.4.3)]
+[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v0.5.0)]
 /MCME-Medical-Courses
   ├── historial.txt             --> Bitácora técnica y mapa maestro de rutas.
   ├── /assets                   --> Recursos multimedia (mcme-logo.svg y MCME.png).
@@ -12,59 +12,43 @@ ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
   │     ├── variables.css       --> Tokens de diseño (celeste clínico, modo claro/oscuro).
   │     ├── base.css            --> Reset global, lienzo full-screen y alertas.
   │     ├── buttons.css         --> Estilos dedicados a botones y estados.
-  │     ├── sidebar.css         --> Cajón lateral flotante (Drawer) estilo Apple/Google.
-  │     └── carousel.css        --> Componente de carruseles (reservado para /cursos/ y /libreria/).
+  │     ├── sidebar.css         --> Cajón lateral flotante (Drawer) + kbd Ctrl+B.
+  │     └── carousel.css        --> Carruseles horizontales activos en /nube/.
   ├── /js                       --> Lógica global compartida:
-  │     ├── theme.js            --> Controlador global de modo claro/oscuro (html + body).
-  │     ├── users-mock.js       --> Simulador local de DB, sesiones y códigos de compra.
-  │     └── sidebar.js          --> Inyección reutilizable del Sidebar + clic exterior + Ctrl+B.
-  ├── /login                    --> Módulo encapsulado de acceso y registro:
-  │     ├── login.html          --> Interfaz de login, registro y flujo Google [Siguiente: Acceso Maestro].
-  │     ├── login.css           --> Estilos exclusivos de la vista de acceso.
-  │     ├── auth.js             --> Controlador de formularios y redirección según rol.
-  │     └── login-animations.js --> Micro-interacciones visuales y seguimiento de cursor.
-  └── /inicio                   --> Módulo encapsulado del Centro de Mando del Estudiante:
-        ├── inicio.html         --> UI minimalista Bento + montaje #globalSidebarMount.
-        ├── inicio.css          --> Estilos Bento, iluminación Spotlight y animaciones hover.
-        ├── inicio.js           --> Lógica académica pura (Curso actual, Racha, Materias, Tarea, GPA).
-        └── inicio-animations.js--> Spotlight radial en tarjetas y pulso táctil en botones.
+  │     ├── theme.js            --> Controlador global de modo claro/oscuro.
+  │     ├── users-mock.js       --> Usuarios con rol ("student" | "teacher").
+  │     ├── academic-store.js   --> Store relacional compartido Maestro <-> Alumnos.
+  │     └── sidebar.js          --> Sidebar dinámico por rol + Apps + Nube activa.
+  ├── /login                    --> Acceso Estudiante y Portal Docente ("¿Eres maestro?"):
+  │     ├── login.html          --> Formularios de Alumno, Registro, Google y Maestro.
+  │     ├── login.css           --> Estilos de acceso y variante Portal Docente.
+  │     ├── auth.js             --> Enrutamiento por rol (/inicio/ vs /maestro/).
+  │     └── login-animations.js --> Micro-interacciones visuales.
+  ├── /inicio                   --> Centro de Mando del Estudiante:
+  │     ├── inicio.html, inicio.css, inicio.js, inicio-animations.js
+  ├── /maestro                  --> Centro de Mando del Maestro / Profesor:
+  │     ├── maestro.html        --> Próxima clase Zoom, cierre oficial, atrasos, chats y foro.
+  │     ├── maestro.css         --> Diseño Bento ejecutivo para cátedra médica.
+  │     └── maestro.js          --> Controlador docente conectado a academic-store.js.
+  └── /nube                     --> Plataforma de Videoclases estilo Streaming (Netflix):
+        ├── nube.html           --> Buscador por clase/tema, carruseles y estudio docente.
+        ├── nube.css            --> Estilos de cartelera, tarjetas de video y reproductor.
+        └── nube.js             --> Filtrado multicriterio y subida con etiquetas obligatorias.
 
-[HOJA DE RUTA DE PRÓXIMOS MÓDULOS]
-1. INMEDIATO (Fase Roles - Maestro / Profesor):
-   - Agregar opción "¿Eres maestro?" en /login/login.html con acceso docente
-     diferenciado (credenciales/clave docente), conectado a js/users-mock.js
-     (preparado para DB real) y capaz de reflejar cambios reales en la plataforma
-     en presente (tareas, calificaciones, avisos o cursos) desde su panel `/maestro/`.
-2. SIGUIENTES PÁGINAS DEL ESTUDIANTE (conectadas vía js/sidebar.js):
-   - /cursos/cursos.html         --> Catálogo completo de cursos y visor de módulos.
-   - /calendario/calendario.html --> Agenda de exámenes, clases en vivo y entregas.
-   - /nube/nube.html             --> Repositorio multimedia de videoclases grabadas.
-   - /libreria/libreria.html     --> Biblioteca de guías clínicas, artículos y PDFs.
-   - /foro/foro.html             --> Discusión de casos clínicos entre estudiantes.
-   - /chat/chat.html             --> Mensajería directa/rápida con profesores médicos.
-   - /soporte/soporte.html       --> Centro de ayuda técnica y tickets de cuenta/códigos.
+[CREDENCIALES DE PRUEBA ACTIVAS (FASE 1 - LOCAL)]
+- Estudiante: prueba@gmail.com  | Contraseña: Hola1234 -> Redirige a /inicio/inicio.html
+- Maestro:    maestro@gmail.com | Contraseña: Hola1234 -> Redirige a /maestro/maestro.html
 
-[ATAJOS Y EVENTOS GLOBALES]
-- Atajo de teclado global: Ctrl + B (o Cmd + B) abre/cierra el menú lateral.
-- Tecla Escape o clic fuera del menú (sobre #sidebarOverlay) oculta el menú.
-- Evento Custom DOM: "mcme:notify" comunica avisos desde componentes globales
-  hacia el banner de la página activa sin acoplar archivos.
+[MÓDULOS PENDIENTES EN SIDEBAR]
+- Gestión Docente: /cursos/crear-curso.html y /cursos/crear-modulo.html
+- Comunes: /cursos/cursos.html, /calendario/calendario.html, /libreria/libreria.html,
+           /apps/apps.html, /foro/foro.html, /chat/chat.html, /soporte/soporte.html
 
-[CLAVES DE LOCALSTORAGE (FASE 1 - MIGRABLES A DB EN FASE 2)]
-- "mcme_theme_preference"        --> Tema visual ("light" | "dark").
-- "mcme_mock_users_v1"           --> Tabla simulada de usuarios registrados.
-- "mcme_active_session_v1"       --> Sesión activa (incluye campo `role`: student | teacher).
-- "mcme_current_course_state_v1" --> Avance del curso actual (módulos completados y totales).
-- "mcme_study_streak_v1"         --> Contador de días de racha y fecha de última actividad.
-- "mcme_current_task_v1"         --> Estado de entrega de la tarea prioritaria.
-- "mcme_student_gpa_v1"          --> Calificaciones del alumno para cálculo de promedio.
-- "mcme_quick_notes_v1"          --> Notas rápidas registradas desde el inicio.
-
-[HISTORIAL DE VERSIONES Y AVANCES]
-- v0.1.0 - v0.3.0: Base enterprise, CSS modular, SVG adaptativo y /login/ encapsulado.
-- v0.4.1 - v0.4.2: Centro de mando minimalista Bento en /inicio/, racha diaria,
-  materias, tarea actual, calculadora GPA y animaciones Spotlight.
-- v0.4.3 (Sidebar Reutilizable + Atajo Ctrl+B): Extracción del menú lateral a
-  js/sidebar.js sin duplicidades, implementación de atajo Ctrl+B y preparación
-  de arquitectura para rol Maestro/Profesor.
+[HISTORIAL DE VERSIONES]
+- v0.1.0 - v0.4.3: Cimientos, CSS modular, Login, Centro de Mando Alumno y Sidebar Ctrl+B.
+- v0.5.0 (Ecosistema Maestro + Store Compartido + Nube Streaming): Creación de
+  js/academic-store.js, login diferenciado para maestros, panel /maestro/ (Zoom,
+  cierre oficial de módulos/tareas, detección en vivo de atrasos, chats y menciones
+  en foro), adición de herramienta "Apps" en Sidebar y lanzamiento de /nube/ con
+  búsqueda tipo Netflix y carga etiquetada obligatoria.
 ================================================================================

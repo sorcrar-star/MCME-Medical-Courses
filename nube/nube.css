@@ -1,0 +1,375 @@
+/* ==========================================================================
+   MCME Medical Courses - Vista: Nube (Videoclases estilo Netflix / Apple TV)
+   Archivo: nube/nube.css
+   Propósito: Catálogo inmersivo por filas horizontales, buscador instantáneo
+              por clase o tema, reproductor integrado y estudio de carga con
+              etiquetas obligatorias exclusivo para Maestros.
+   ========================================================================== */
+
+.cloud-main {
+    min-height: 100vh;
+    padding-bottom: 76px;
+}
+
+.cloud-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: rgba(255, 255, 255, 0.6);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+[data-theme="dark"] .cloud-topbar {
+    background: rgba(6, 15, 26, 0.72);
+}
+
+.cloud-topbar__inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.cloud-topbar__left,
+.cloud-topbar__right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Buscador estilo plataforma de streaming */
+.cloud-search-wrap {
+    flex: 1;
+    max-width: 460px;
+    min-width: 240px;
+}
+
+.cloud-search-input {
+    width: 100%;
+    padding: 10px 16px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    transition: all var(--transition-fast);
+}
+
+.cloud-search-input:focus {
+    outline: none;
+    border-color: var(--text-accent);
+    background: var(--bg-surface-elevated);
+    box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.14);
+}
+
+.cloud-content {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 28px 28px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+/* Banner Principal estilo Netflix / Apple TV+ */
+.cloud-billboard {
+    position: relative;
+    padding: 36px 32px;
+    border-radius: 26px;
+    background: linear-gradient(135deg, #072238 0%, #0284c7 100%);
+    color: #ffffff;
+    box-shadow: 0 26px 60px -16px rgba(2, 132, 199, 0.4);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.cloud-billboard__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.billboard-pill {
+    padding: 4px 11px;
+    border-radius: var(--radius-pill);
+    font-size: 0.74rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(8px);
+}
+
+.cloud-billboard__title {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    max-width: 26ch;
+    line-height: 1.18;
+}
+
+.cloud-billboard__meta {
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.86);
+}
+
+/* Estudio de carga exclusivo para el Maestro */
+.teacher-upload-panel {
+    display: none;
+    padding: 26px;
+    border-radius: 24px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-card);
+    flex-direction: column;
+    gap: 18px;
+}
+
+.teacher-upload-panel.is-open {
+    display: flex;
+}
+
+.upload-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.upload-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.upload-field--wide {
+    grid-column: span 2;
+}
+
+.upload-field label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+}
+
+.upload-input,
+.upload-select {
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 0.88rem;
+}
+
+.upload-input:focus,
+.upload-select:focus {
+    outline: none;
+    border-color: var(--text-accent);
+}
+
+/* Filtros rápidos por Nivel */
+.cloud-filters-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.level-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.level-pill {
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    transition: all var(--transition-fast);
+}
+
+.level-pill:hover,
+.level-pill.is-active {
+    color: #ffffff;
+    background: var(--brand-gradient);
+    border-color: transparent;
+}
+
+/* Filas de Carruseles por Materia y Tarjetas de Video */
+.cloud-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.cloud-row__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.cloud-row__title {
+    font-size: 1.22rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.video-tile {
+    min-width: 300px;
+    max-width: 320px;
+    border-radius: 20px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease;
+    cursor: pointer;
+}
+
+.video-tile:hover {
+    transform: scale(1.03) translateY(-4px);
+    border-color: var(--text-accent);
+}
+
+.video-tile__thumb {
+    height: 148px;
+    padding: 14px;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.24) 0%, rgba(37, 99, 235, 0.32) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+}
+
+.video-tile__play-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.92);
+    color: #0284c7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    align-self: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.video-tile__duration {
+    align-self: flex-end;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: rgba(15, 23, 42, 0.72);
+    color: #ffffff;
+}
+
+.video-tile__body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.video-tile__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.v-tag {
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: var(--bg-hover);
+    color: var(--text-accent);
+}
+
+.video-tile__title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.35;
+}
+
+.video-tile__topic {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+/* Modal Reproductor de Video */
+.player-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(4, 10, 18, 0.78);
+    backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.player-modal.is-open {
+    display: flex;
+}
+
+.player-dialog {
+    width: 100%;
+    max-width: 860px;
+    border-radius: 24px;
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-strong);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.player-dialog__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.player-video {
+    width: 100%;
+    max-height: 460px;
+    border-radius: 14px;
+    background: #000000;
+}
+
+@media (max-width: 860px) {
+    .upload-grid {
+        grid-template-columns: 1fr;
+    }
+    .upload-field--wide {
+        grid-column: span 1;
+    }
+    .cloud-billboard__title {
+        font-size: 1.5rem;
+    }
+    .cloud-topbar__inner,
+    .cloud-content {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}

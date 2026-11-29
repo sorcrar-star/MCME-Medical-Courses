@@ -1,0 +1,306 @@
+/* ==========================================================================
+   MCME Medical Courses - Vista: Centro de Mando del Maestro
+   Archivo: maestro/maestro.css
+   Propósito: Interfaz minimalista estilo Apple/Google para el docente:
+              Próxima clase vía Zoom, cierre oficial de módulos/tareas,
+              radar de alumnos atrasados, chats recibidos y menciones en foro.
+   ========================================================================== */
+
+.teacher-main {
+    position: relative;
+    min-height: 100vh;
+    padding-bottom: 72px;
+}
+
+.teacher-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: rgba(255, 255, 255, 0.58);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+[data-theme="dark"] .teacher-topbar {
+    background: rgba(7, 17, 29, 0.65);
+}
+
+.teacher-topbar__inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.teacher-topbar__left,
+.teacher-topbar__right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.teacher-topbar__brand-mini {
+    width: 96px;
+    height: auto;
+    display: block;
+    color: var(--text-primary);
+}
+
+.teacher-role-chip {
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-accent);
+    background: var(--brand-gradient-soft);
+    border: 1px solid var(--border-subtle);
+}
+
+.teacher-toast-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 28px;
+}
+
+.teacher-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 34px 28px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+
+.teacher-welcome {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.teacher-welcome__eyebrow {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-accent);
+}
+
+.teacher-welcome__title {
+    font-size: 1.95rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+}
+
+/* Tarjetas Bento Docentes */
+.t-card {
+    padding: 26px;
+    border-radius: 24px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: var(--blur-surface);
+    -webkit-backdrop-filter: var(--blur-surface);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease;
+}
+
+.t-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-strong);
+}
+
+.t-card__eyebrow {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-accent);
+}
+
+.t-card__title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-top: 4px;
+}
+
+/* Fila 1: Siguiente Clase Zoom + Control de Cierre Oficial */
+.teacher-row-top {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 24px;
+}
+
+.zoom-live-box {
+    padding: 18px 20px;
+    border-radius: var(--radius-md);
+    background: var(--brand-gradient-soft);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.zoom-live-box__time {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-accent);
+}
+
+.zoom-live-box__cohort {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.zoom-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Botón destacado para conectar a Zoom */
+.btn--zoom {
+    background: linear-gradient(135deg, #2d8cff 0%, #0b5cff 100%);
+    color: #ffffff;
+    box-shadow: 0 10px 24px -6px rgba(11, 92, 255, 0.45);
+}
+
+.btn--zoom:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+}
+
+.pacing-counters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.pacing-stat {
+    padding: 14px;
+    border-radius: var(--radius-md);
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+}
+
+.pacing-stat__num {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--text-accent);
+    display: block;
+}
+
+.pacing-stat__label {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.pacing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Fila 2: Alumnos Atrasados + Chats Recibidos + Etiquetas del Foro */
+.teacher-row-bottom {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.clean-feed-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.feed-item {
+    padding: 13px 15px;
+    border-radius: var(--radius-md);
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.feed-item:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
+}
+
+.feed-item__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.feed-item__name {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.feed-item__text {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+.feed-item__meta {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.status-badge {
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.status-badge--behind {
+    background: rgba(239, 68, 68, 0.14);
+    color: #ef4444;
+}
+
+.status-badge--ontrack {
+    background: rgba(16, 185, 129, 0.14);
+    color: #10b981;
+}
+
+.status-badge--tag {
+    background: var(--brand-gradient-soft);
+    color: var(--text-accent);
+}
+
+@media (max-width: 1080px) {
+    .teacher-row-top,
+    .teacher-row-bottom {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 680px) {
+    .teacher-topbar__inner,
+    .teacher-content,
+    .teacher-toast-wrap {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}

@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Inicio | MCME Medical Courses</title>
 
-    <!-- Arquitectura CSS Modular -->
     <link rel="stylesheet" href="../css/variables.css" />
     <link rel="stylesheet" href="../css/base.css" />
     <link rel="stylesheet" href="../css/buttons.css" />
@@ -13,19 +12,13 @@
     <link rel="stylesheet" href="inicio.css" />
 </head>
 <body data-page="inicio">
-    <!-- Punto de montaje automático del Sidebar reutilizable (js/sidebar.js) -->
     <div id="globalSidebarMount"></div>
 
-    <!-- Luces celestes ambientales estilo Apple/Google -->
     <div class="hub-ambient hub-ambient--left" aria-hidden="true"></div>
     <div class="hub-ambient hub-ambient--right" aria-hidden="true"></div>
 
     <div class="app-shell">
-        <!-- ==================================================================
-             CONTENIDO PRINCIPAL LIMPIO Y CENTRADO
-             ================================================================== -->
         <div class="dashboard-main">
-            <!-- Barra superior minimalista -->
             <header class="dashboard-topbar">
                 <div class="dashboard-topbar__inner">
                     <div class="dashboard-topbar__left">
@@ -69,13 +62,11 @@
                 </div>
             </header>
 
-            <!-- Avisos dinámicos -->
             <div class="hub-toast-wrap">
                 <div id="hubToast" class="alert-banner hub-toast" role="status" aria-live="polite"></div>
             </div>
 
             <main class="dashboard-content">
-                <!-- Saludo espacioso -->
                 <section class="welcome-banner" aria-label="Bienvenida">
                     <div>
                         <p class="welcome-banner__eyebrow">Resumen Académico</p>
@@ -84,11 +75,7 @@
                     <p class="welcome-banner__sub">Tu progreso médico y actividades del día en un solo vistazo.</p>
                 </section>
 
-                <!-- ==========================================================
-                     FILA BENTO 1: CURSO ACTUAL + RACHA DE ESTUDIO
-                     ========================================================== -->
                 <section class="bento-row-primary" aria-label="Curso en progreso y racha">
-                    <!-- Curso Actual -->
                     <article class="dash-card" data-interactive-card>
                         <div>
                             <span id="currentCourseSpecialty" class="dash-card__eyebrow">Curso en progreso · Cardiología</span>
@@ -137,7 +124,6 @@
                         </div>
                     </article>
 
-                    <!-- Racha Diaria -->
                     <aside class="dash-card" data-interactive-card aria-label="Racha de estudio">
                         <div>
                             <span class="dash-card__eyebrow">Constancia</span>
@@ -163,11 +149,7 @@
                     </aside>
                 </section>
 
-                <!-- ==========================================================
-                     FILA BENTO 2: MATERIAS + TAREA ACTUAL + PROMEDIO
-                     ========================================================== -->
                 <section class="bento-row-secondary" aria-label="Materias, tarea y promedio">
-                    <!-- Tus Materias -->
                     <article class="dash-card" data-interactive-card>
                         <div class="dash-card__header">
                             <div>
@@ -179,7 +161,6 @@
                         <ul id="subjectsList" class="subjects-list"></ul>
                     </article>
 
-                    <!-- Tarea Actual -->
                     <article class="dash-card" data-interactive-card>
                         <div>
                             <span class="dash-card__eyebrow">Prioridad</span>
@@ -201,7 +182,6 @@
                         </button>
                     </article>
 
-                    <!-- Promedio Actual Minimalista -->
                     <article class="dash-card" data-interactive-card>
                         <div class="dash-card__header">
                             <div>
@@ -248,9 +228,9 @@
         </div>
     </div>
 
-    <!-- Scripts globales compartidos + Scripts propios de /inicio/ -->
     <script src="../js/theme.js"></script>
     <script src="../js/users-mock.js"></script>
+    <script src="../js/academic-store.js"></script>
     <script src="../js/sidebar.js"></script>
     <script src="inicio.js"></script>
     <script src="inicio-animations.js"></script>

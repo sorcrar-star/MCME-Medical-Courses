@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel de Maestro | MCME Medical Courses</title>
+
+    <link rel="stylesheet" href="../css/variables.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/buttons.css" />
+    <link rel="stylesheet" href="../css/sidebar.css" />
+    <link rel="stylesheet" href="maestro.css" />
+</head>
+<body data-page="maestro">
+    <!-- Sidebar reutilizable con opciones adicionales de Maestro -->
+    <div id="globalSidebarMount"></div>
+
+    <div class="app-shell">
+        <div class="teacher-main">
+            <header class="teacher-topbar">
+                <div class="teacher-topbar__inner">
+                    <div class="teacher-topbar__left">
+                        <button
+                            type="button"
+                            id="sidebarToggleBtn"
+                            class="sidebar-trigger-btn"
+                            aria-label="Abrir menú docente (Ctrl+B)"
+                            aria-expanded="false"
+                        >
+                            <span class="sidebar-trigger-btn__bars" aria-hidden="true">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </span>
+                            <span>Menú</span>
+                            <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
+                        </button>
+
+                        <svg class="teacher-topbar__brand-mini" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
+                            <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
+                            <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                            <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
+                            <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
+                        </svg>
+                    </div>
+
+                    <div class="teacher-topbar__right">
+                        <span class="teacher-role-chip">Modo Catedrático</span>
+                        <button
+                            type="button"
+                            id="themeToggleBtn"
+                            class="btn--theme"
+                            aria-label="Cambiar entre modo claro y modo oscuro"
+                        >
+                            <span id="themeIcon" aria-hidden="true">🌙</span>
+                            <span id="themeLabel">Modo oscuro</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="teacher-toast-wrap">
+                <div id="teacherToast" class="alert-banner" style="margin-top: 16px;" role="status" aria-live="polite"></div>
+            </div>
+
+            <main class="teacher-content">
+                <section class="teacher-welcome">
+                    <div>
+                        <p class="teacher-welcome__eyebrow">Gestión Clínica y Académica</p>
+                        <h1 id="teacherGreeting" class="teacher-welcome__title">Bienvenido, Doctor</h1>
+                    </div>
+                    <a href="../nube/nube.html" class="btn btn--secondary btn--sm">
+                        ☁️ Subir videoclase a Nube
+                    </a>
+                </section>
+
+                <!-- FILA 1: SIGUIENTE CLASE EN ZOOM + CIERRE OFICIAL DE MÓDULOS Y TAREAS -->
+                <section class="teacher-row-top" aria-label="Clase próxima y ritmo del curso">
+                    <!-- Siguiente Clase -->
+                    <article class="t-card">
+                        <div>
+                            <span id="liveClassSubject" class="t-card__eyebrow">Siguiente Clase Programada</span>
+                            <h2 id="liveClassTitle" class="t-card__title">Cargando sesión...</h2>
+                        </div>
+
+                        <div class="zoom-live-box">
+                            <span id="liveClassSchedule" class="zoom-live-box__time"></span>
+                            <span id="liveClassCohort" class="zoom-live-box__cohort"></span>
+                        </div>
+
+                        <div class="zoom-actions">
+                            <a
+                                id="zoomLaunchBtn"
+                                href="https://zoom.us"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="btn btn--zoom btn--sm"
+                            >
+                                🎥 Conectarse vía Zoom
+                            </a>
+                            <button type="button" id="copyZoomLinkBtn" class="btn btn--secondary btn--sm">
+                                Copiar enlace para alumnos
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Control de Cierre de Módulos y Tareas -->
+                    <article class="t-card">
+                        <div>
+                            <span class="t-card__eyebrow">Control de Ritmo Oficial</span>
+                            <h2 class="t-card__title">Finalizar módulos y tareas</h2>
+                            <p style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 4px;">
+                                Al dar por finalizado un módulo o tarea, el sistema detecta automáticamente qué alumnos quedaron atrasados.
+                            </p>
+                        </div>
+
+                        <div class="pacing-counters">
+                            <div class="pacing-stat">
+                                <span id="closedModulesStat" class="pacing-stat__num">2 / 6</span>
+                                <span class="pacing-stat__label">Módulos finalizados</span>
+                            </div>
+                            <div class="pacing-stat">
+                                <span id="closedTasksStat" class="pacing-stat__num">1 / 3</span>
+                                <span class="pacing-stat__label">Tareas cerradas</span>
+                            </div>
+                        </div>
+
+                        <div class="pacing-actions">
+                            <button type="button" id="finalizeModuleBtn" class="btn btn--primary btn--sm">
+                                + Dar módulo por finalizado
+                            </button>
+                            <button type="button" id="finalizeTaskBtn" class="btn btn--secondary btn--sm">
+                                + Cerrar tarea actual
+                            </button>
+                            <button type="button" id="resetPacingBtn" class="btn--link" style="font-size: 0.8rem; margin-left: auto;">
+                                Reiniciar ritmo
+                            </button>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- FILA 2: ALUMNOS ATRASADOS + CHATS DE ALUMNOS + ETIQUETAS EN FORO -->
+                <section class="teacher-row-bottom" aria-label="Seguimiento de alumnos, chats y foro">
+                    <!-- Radar de Alumnos Atrasados -->
+                    <article class="t-card">
+                        <div>
+                            <span class="t-card__eyebrow">Monitoreo Académico</span>
+                            <h2 class="t-card__title">Estado y atraso de alumnos</h2>
+                        </div>
+                        <ul id="studentsStatusList" class="clean-feed-list"></ul>
+                    </article>
+
+                    <!-- Chats rápidos que dejaron los alumnos -->
+                    <article class="t-card">
+                        <div>
+                            <span class="t-card__eyebrow">Mensajería Directa</span>
+                            <h2 class="t-card__title">Chats de alumnos</h2>
+                        </div>
+                        <ul id="teacherChatsList" class="clean-feed-list"></ul>
+                    </article>
+
+                    <!-- Etiquetas / Menciones en el Foro -->
+                    <article class="t-card">
+                        <div>
+                            <span class="t-card__eyebrow">Comunidad Clínica</span>
+                            <h2 class="t-card__title">Etiquetas en el foro</h2>
+                        </div>
+                        <ul id="forumMentionsList" class="clean-feed-list"></ul>
+                    </article>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="../js/theme.js"></script>
+    <script src="../js/users-mock.js"></script>
+    <script src="../js/academic-store.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script src="maestro.js"></script>
+</body>
+</html>

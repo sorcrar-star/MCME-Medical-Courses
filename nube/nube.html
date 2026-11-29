@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nube Multimedia | MCME Medical Courses</title>
+
+    <!-- Reutiliza variables, base, botones, sidebar y carruseles globales -->
+    <link rel="stylesheet" href="../css/variables.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/buttons.css" />
+    <link rel="stylesheet" href="../css/sidebar.css" />
+    <link rel="stylesheet" href="../css/carousel.css" />
+    <link rel="stylesheet" href="nube.css" />
+</head>
+<body data-page="nube">
+    <div id="globalSidebarMount"></div>
+
+    <div class="app-shell">
+        <div class="cloud-main">
+            <header class="cloud-topbar">
+                <div class="cloud-topbar__inner">
+                    <div class="cloud-topbar__left">
+                        <button
+                            type="button"
+                            id="sidebarToggleBtn"
+                            class="sidebar-trigger-btn"
+                            aria-label="Abrir menú (Ctrl+B)"
+                        >
+                            <span class="sidebar-trigger-btn__bars" aria-hidden="true">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </span>
+                            <span>Menú</span>
+                            <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
+                        </button>
+                    </div>
+
+                    <div class="cloud-search-wrap">
+                        <input
+                            type="search"
+                            id="cloudSearchInput"
+                            class="cloud-search-input"
+                            placeholder="Buscar por nombre de la clase, tema clínico o módulo..."
+                            aria-label="Buscar videoclases en Nube"
+                        />
+                    </div>
+
+                    <div class="cloud-topbar__right">
+                        <!-- Solo visible cuando inicia sesión un Maestro -->
+                        <button
+                            type="button"
+                            id="openUploadStudioBtn"
+                            class="btn btn--primary btn--sm"
+                            style="display: none;"
+                        >
+                            + Subir video
+                        </button>
+
+                        <button
+                            type="button"
+                            id="themeToggleBtn"
+                            class="btn--theme"
+                            aria-label="Cambiar entre modo claro y modo oscuro"
+                        >
+                            <span id="themeIcon" aria-hidden="true">🌙</span>
+                            <span id="themeLabel">Modo oscuro</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="cloud-content">
+                <div id="cloudToast" class="alert-banner" role="status" aria-live="polite"></div>
+
+                <!-- ESTUDIO DE CARGA DOCENTE (Solo para rol Maestro, con etiquetas obligatorias) -->
+                <section id="teacherUploadStudio" class="teacher-upload-panel" aria-label="Subir nueva videoclase">
+                    <div>
+                        <span class="v-tag">Estudio Docente MCME</span>
+                        <h2 style="font-size: 1.25rem; margin-top: 6px;">Publicar videoclase en Nube</h2>
+                        <p style="font-size: 0.84rem; color: var(--text-secondary);">
+                            Para mantener indexada la base de datos, es obligatorio etiquetar Materia, Módulo y Nivel.
+                        </p>
+                    </div>
+
+                    <form id="uploadVideoForm" class="upload-grid" novalidate>
+                        <div class="upload-field upload-field--wide">
+                            <label for="vidTitle">Título de la clase *</label>
+                            <input
+                                type="text"
+                                id="vidTitle"
+                                class="upload-input"
+                                placeholder="Ej. Manejo agudo de cetoacidosis diabética"
+                                required
+                            />
+                        </div>
+
+                        <div class="upload-field">
+                            <label for="vidTopic">Nombre del tema *</label>
+                            <input
+                                type="text"
+                                id="vidTopic"
+                                class="upload-input"
+                                placeholder="Ej. Urgencias Endocrinas"
+                                required
+                            />
+                        </div>
+
+                        <div class="upload-field">
+                            <label for="vidSubject">Etiqueta: Materia *</label>
+                            <select id="vidSubject" class="upload-select" required>
+                                <option value="">Selecciona materia...</option>
+                                <option value="Cardiología">Cardiología</option>
+                                <option value="Urgencias">Urgencias</option>
+                                <option value="Medicina Interna">Medicina Interna</option>
+                                <option value="Farmacología">Farmacología</option>
+                            </select>
+                        </div>
+
+                        <div class="upload-field">
+                            <label for="vidModule">Etiqueta: Módulo *</label>
+                            <select id="vidModule" class="upload-select" required>
+                                <option value="">Selecciona módulo...</option>
+                                <option value="Módulo 1">Módulo 1</option>
+                                <option value="Módulo 2">Módulo 2</option>
+                                <option value="Módulo 3">Módulo 3</option>
+                                <option value="Módulo 4">Módulo 4</option>
+                                <option value="Módulo 5">Módulo 5</option>
+                                <option value="Módulo 6">Módulo 6</option>
+                            </select>
+                        </div>
+
+                        <div class="upload-field">
+                            <label for="vidLevel">Etiqueta: Nivel *</label>
+                            <select id="vidLevel" class="upload-select" required>
+                                <option value="">Selecciona nivel...</option>
+                                <option value="Básico">Básico</option>
+                                <option value="Intermedio">Intermedio</option>
+                                <option value="Avanzado">Avanzado</option>
+                            </select>
+                        </div>
+
+                        <div class="upload-field upload-field--wide">
+                            <label for="vidUrl">URL del video MP4 / Stream (opcional en prueba local)</label>
+                            <input
+                                type="url"
+                                id="vidUrl"
+                                class="upload-input"
+                                placeholder="https://... (deja vacío para usar video médico de demostración)"
+                            />
+                        </div>
+
+                        <div class="upload-field">
+                            <label for="vidDuration">Duración estimada</label>
+                            <input
+                                type="text"
+                                id="vidDuration"
+                                class="upload-input"
+                                placeholder="Ej. 28 min"
+                            />
+                        </div>
+
+                        <div style="grid-column: 1 / -1; display: flex; gap: 10px; justify-content: flex-end;">
+                            <button type="button" id="cancelUploadBtn" class="btn btn--secondary btn--sm">
+                                Cancelar
+                            </button>
+                            <button type="submit" class="btn btn--primary btn--sm">
+                                Publicar en Nube
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- CLASE DESTACADA ESTILO NETFLIX -->
+                <section id="cloudBillboard" class="cloud-billboard" aria-label="Clase destacada">
+                    <div id="billboardTags" class="cloud-billboard__tags"></div>
+                    <h1 id="billboardTitle" class="cloud-billboard__title">Cargando catálogo...</h1>
+                    <p id="billboardMeta" class="cloud-billboard__meta"></p>
+                    <div>
+                        <button type="button" id="billboardPlayBtn" class="btn btn--secondary btn--sm">
+                            ▶ Reproducir ahora
+                        </button>
+                    </div>
+                </section>
+
+                <!-- FILTROS POR NIVEL -->
+                <div class="cloud-filters-bar">
+                    <div class="level-pills" role="group" aria-label="Filtrar por nivel">
+                        <button type="button" class="level-pill is-active" data-level="all">Todos los niveles</button>
+                        <button type="button" class="level-pill" data-level="Básico">Básico</button>
+                        <button type="button" class="level-pill" data-level="Intermedio">Intermedio</button>
+                        <button type="button" class="level-pill" data-level="Avanzado">Avanzado</button>
+                    </div>
+                </div>
+
+                <!-- CONTENEDOR DINÁMICO DE CARRUSELES POR MATERIA -->
+                <div id="cloudRowsContainer" style="display: flex; flex-direction: column; gap: 28px;"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- REPRODUCTOR MODAL -->
+    <div id="playerModal" class="player-modal" aria-hidden="true">
+        <div class="player-dialog">
+            <div class="player-dialog__top">
+                <div>
+                    <span id="playerMetaTags" class="v-tag"></span>
+                    <h3 id="playerTitle" style="margin-top: 6px;"></h3>
+                </div>
+                <button type="button" id="closePlayerBtn" class="btn btn--secondary btn--sm">
+                    Cerrar ✕
+                </button>
+            </div>
+            <video id="cloudVideoElement" class="player-video" controls></video>
+        </div>
+    </div>
+
+    <script src="../js/theme.js"></script>
+    <script src="../js/users-mock.js"></script>
+    <script src="../js/academic-store.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script src="nube.js"></script>
+</body>
+</html>

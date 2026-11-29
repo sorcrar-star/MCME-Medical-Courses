@@ -5,23 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Acceso y Registro | MCME Medical Courses</title>
 
-    <!--
-        Arquitectura CSS Modular (Fase 1 - Local):
-        login.html está encapsulado en /login/, por lo que los estilos globales
-        se cargan con "../css/" y el estilo propio del login desde "login.css".
-    -->
     <link rel="stylesheet" href="../css/variables.css" />
     <link rel="stylesheet" href="../css/base.css" />
     <link rel="stylesheet" href="../css/buttons.css" />
     <link rel="stylesheet" href="login.css" />
 </head>
 <body>
-    <!-- Elementos decorativos celestes suaves estilo Apple / Google -->
     <div class="auth-ambient auth-ambient--top" aria-hidden="true"></div>
     <div class="auth-ambient auth-ambient--bottom" aria-hidden="true"></div>
 
     <main class="auth-page">
-        <!-- Barra superior con botón de Modo Claro / Modo Oscuro -->
         <header class="auth-topbar">
             <button
                 type="button"
@@ -34,9 +27,7 @@
             </button>
         </header>
 
-        <!-- Tarjeta principal de acceso -->
-        <section class="auth-card" aria-labelledby="authTitle">
-            <!-- Identidad de marca con logotipo SVG adaptativo (transparente y nítido) -->
+        <section id="authCard" class="auth-card" aria-labelledby="authTitle">
             <div class="auth-brand">
                 <div class="auth-brand__logo-wrap" aria-label="Logotipo de MCME Medical Courses">
                     <svg class="auth-brand__logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" role="img" aria-hidden="true">
@@ -60,15 +51,15 @@
                         <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
                     </svg>
                 </div>
-                <span class="auth-brand__badge">Bienvenido</span>
+                <span id="authRoleBadge" class="auth-brand__badge">Bienvenido</span>
                 <h1 id="authTitle" class="auth-brand__title">MCME Medical Courses</h1>
-                <p class="auth-brand__subtitle">
+                <p id="authSubtitle" class="auth-brand__subtitle">
                     Accede a tu aula virtual o activa tu cuenta con tu código de curso
                 </p>
             </div>
 
-            <!-- Selector entre Iniciar Sesión y Crear Cuenta -->
-            <div class="auth-switch" role="tablist" aria-label="Opciones de acceso">
+            <!-- Selector Estudiante: Iniciar Sesión / Crear Cuenta -->
+            <div id="studentAuthSwitch" class="auth-switch" role="tablist" aria-label="Opciones de acceso">
                 <button
                     type="button"
                     id="tabLogin"
@@ -89,12 +80,9 @@
                 </button>
             </div>
 
-            <!-- Banner de mensajes (errores, validaciones, avisos) -->
             <div id="authAlert" class="alert-banner" role="alert" aria-live="polite"></div>
 
-            <!-- ==============================================================
-                 FORMULARIO 1: INICIAR SESIÓN
-                 ============================================================== -->
+            <!-- FORMULARIO 1: INICIAR SESIÓN ESTUDIANTE -->
             <form id="loginForm" class="auth-form is-active" novalidate>
                 <div class="form-group">
                     <label for="loginEmail" class="form-group__label">Correo electrónico</label>
@@ -103,7 +91,7 @@
                         id="loginEmail"
                         name="email"
                         class="form-group__input"
-                        placeholder="alumno@ejemplo.com"
+                        placeholder="prueba@gmail.com"
                         autocomplete="email"
                         required
                     />
@@ -127,11 +115,7 @@
                 </button>
             </form>
 
-            <!-- ==============================================================
-                 FORMULARIO 2: CREAR CUENTA (REGISTRO COMPLETO)
-                 Campos solicitados: correo, nombres, fecha de nacimiento,
-                 código de compra del curso y contraseña.
-                 ============================================================== -->
+            <!-- FORMULARIO 2: CREAR CUENTA ESTUDIANTE -->
             <form id="registerForm" class="auth-form" novalidate>
                 <div class="form-group">
                     <label for="regEmail" class="form-group__label">Correo electrónico</label>
@@ -203,45 +187,87 @@
                 </button>
             </form>
 
-            <!-- ==============================================================
-                 VINCULACIÓN / CREACIÓN CON GOOGLE
-                 Solicita el código de compra antes de conceder usuario/acceso.
-                 ============================================================== -->
-            <div class="auth-divider">o continúa con</div>
+            <!-- FORMULARIO 3: ACCESO EXCLUSIVO PARA MAESTROS / CATEDRÁTICOS -->
+            <form id="teacherLoginForm" class="auth-form" novalidate>
+                <div class="teacher-portal-banner">
+                    <strong>Portal Docente MCME:</strong> Gestiona tus clases en Zoom, publica videos etiquetados en Nube y supervisa el ritmo de tus alumnos.
+                </div>
 
-            <button type="button" id="googleAuthBtn" class="btn btn--google">
-                <span aria-hidden="true">G</span>
-                <span>Continuar con Google</span>
-            </button>
-
-            <!-- Paso intermedio: solicitar código de compra al crear/vincular con Google -->
-            <div id="googleCodeBox" class="google-code-box" aria-live="polite">
-                <p class="google-code-box__title">Verificación de compra para cuenta Google</p>
-                <p class="google-code-box__desc">
-                    Antes de asignar tu usuario vinculado a Google, ingresa el código de compra de tu curso.
-                </p>
                 <div class="form-group">
-                    <label for="googleCourseCode" class="form-group__label">Código de compra del curso</label>
+                    <label for="teacherEmail" class="form-group__label">Correo institucional docente</label>
                     <input
-                        type="text"
-                        id="googleCourseCode"
+                        type="email"
+                        id="teacherEmail"
+                        name="teacherEmail"
                         class="form-group__input"
-                        placeholder="Ej. MCME-GOOGLE-2026"
+                        placeholder="maestro@gmail.com"
+                        autocomplete="email"
+                        required
                     />
                 </div>
-                <button type="button" id="googleConfirmCodeBtn" class="btn btn--primary btn--sm">
-                    Validar código y continuar
+
+                <div class="form-group">
+                    <label for="teacherPassword" class="form-group__label">Contraseña de profesor</label>
+                    <input
+                        type="password"
+                        id="teacherPassword"
+                        name="teacherPassword"
+                        class="form-group__input"
+                        placeholder="Ingresa tu contraseña docente"
+                        autocomplete="current-password"
+                        required
+                    />
+                </div>
+
+                <button type="submit" id="teacherSubmitBtn" class="btn btn--primary btn--full">
+                    Entrar al Panel de Maestro
                 </button>
+            </form>
+
+            <!-- Bloque Google (exclusivo para acceso de estudiantes) -->
+            <div id="studentOAuthBlock" class="student-only-oauth">
+                <div class="auth-divider">o continúa con</div>
+
+                <button type="button" id="googleAuthBtn" class="btn btn--google">
+                    <span aria-hidden="true">G</span>
+                    <span>Continuar con Google</span>
+                </button>
+
+                <div id="googleCodeBox" class="google-code-box" aria-live="polite">
+                    <p class="google-code-box__title">Verificación de compra para cuenta Google</p>
+                    <p class="google-code-box__desc">
+                        Antes de asignar tu usuario vinculado a Google, ingresa el código de compra de tu curso.
+                    </p>
+                    <div class="form-group">
+                        <label for="googleCourseCode" class="form-group__label">Código de compra del curso</label>
+                        <input
+                            type="text"
+                            id="googleCourseCode"
+                            class="form-group__input"
+                            placeholder="Ej. MCME-GOOGLE-2026"
+                        />
+                    </div>
+                    <button type="button" id="googleConfirmCodeBtn" class="btn btn--primary btn--sm">
+                        Validar código y continuar
+                    </button>
+                </div>
+
+                <p id="authFooterNote" class="auth-footer-note">
+                    ¿Aún no tienes cuenta?
+                    <button type="button" id="inlineSwitchToRegister" class="btn--link">Créala aquí</button>
+                </p>
             </div>
 
-            <p id="authFooterNote" class="auth-footer-note">
-                ¿Aún no tienes cuenta?
-                <button type="button" id="inlineSwitchToRegister" class="btn--link">Créala aquí</button>
-            </p>
+            <!-- Interruptor inferior: "¿Eres maestro?" <-> "Volver a acceso de alumnos" -->
+            <div class="teacher-switch-bar">
+                <button type="button" id="toggleTeacherModeBtn" class="teacher-switch-btn">
+                    <span aria-hidden="true">👨‍⚕️</span>
+                    <span id="toggleTeacherModeLabel">¿Eres maestro? Inicia sesión aquí</span>
+                </button>
+            </div>
         </section>
     </main>
 
-    <!-- Scripts globales y locales de la vista login -->
     <script src="../js/theme.js"></script>
     <script src="../js/users-mock.js"></script>
     <script src="auth.js"></script>

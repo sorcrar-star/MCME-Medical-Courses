@@ -1,8 +1,8 @@
 /* ==========================================================================
-   MCME Medical Courses - Vista: Inicio de Sesión y Registro
-   Archivo: css/login.css
+   MCME Medical Courses - Vista: Inicio de Sesión, Registro y Portal Maestro
+   Archivo: login/login.css
    Propósito: Diseño visual de la pantalla de acceso con estética clínica
-              celeste no plana (inspiración Apple/Google) y modo claro/oscuro.
+              celeste no plana y variante diferenciada para Maestros.
    ========================================================================== */
 
 .auth-page {
@@ -16,7 +16,6 @@
     overflow: hidden;
 }
 
-/* Orbes de luz celeste ambiental (da profundidad no plana tipo Apple/Google) */
 .auth-ambient {
     position: fixed;
     border-radius: var(--radius-pill);
@@ -42,7 +41,6 @@
     background: radial-gradient(circle, rgba(2, 132, 199, 0.24) 0%, rgba(125, 211, 252, 0.08) 70%, transparent 100%);
 }
 
-/* Barra superior discreta para el selector de tema */
 .auth-topbar {
     position: relative;
     z-index: 2;
@@ -53,7 +51,6 @@
     margin-bottom: 14px;
 }
 
-/* Tarjeta principal de autenticación */
 .auth-card {
     position: relative;
     z-index: 1;
@@ -66,10 +63,18 @@
     box-shadow: var(--shadow-card);
     backdrop-filter: var(--blur-surface);
     -webkit-backdrop-filter: var(--blur-surface);
-    transition: background var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
+    transition:
+        background var(--transition-base),
+        border-color var(--transition-base),
+        box-shadow var(--transition-base);
 }
 
-/* Cabecera con logotipo SVG adaptativo e identidad médica */
+/* Distinción visual elegante cuando se activa el modo "¿Eres maestro?" */
+.auth-card.is-teacher-mode {
+    border-color: var(--border-strong);
+    box-shadow: 0 24px 64px -12px rgba(2, 132, 199, 0.28);
+}
+
 .auth-brand {
     display: flex;
     flex-direction: column;
@@ -104,12 +109,19 @@
     padding: 4px 12px;
     border-radius: var(--radius-pill);
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.03em;
     color: var(--text-accent);
     background: var(--bg-hover);
     border: 1px solid var(--border-subtle);
     margin-bottom: 8px;
+    transition: all var(--transition-fast);
+}
+
+.auth-card.is-teacher-mode .auth-brand__badge {
+    color: #ffffff;
+    background: var(--brand-gradient);
+    border-color: transparent;
 }
 
 .auth-brand__title {
@@ -125,7 +137,6 @@
     color: var(--text-secondary);
 }
 
-/* Pestañas o selector de modo: Iniciar Sesión / Crear Cuenta */
 .auth-switch {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -135,6 +146,10 @@
     background: var(--bg-input);
     border: 1px solid var(--border-subtle);
     margin-bottom: 20px;
+}
+
+.auth-switch.is-hidden {
+    display: none;
 }
 
 .auth-switch__tab {
@@ -152,7 +167,6 @@
     box-shadow: 0 2px 8px rgba(2, 132, 199, 0.12);
 }
 
-/* Formularios y campos */
 .auth-form {
     display: none;
     flex-direction: column;
@@ -161,6 +175,17 @@
 
 .auth-form.is-active {
     display: flex;
+}
+
+/* Ficha informativa dentro del login de Maestro */
+.teacher-portal-banner {
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--brand-gradient-soft);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
 }
 
 .form-group {
@@ -202,7 +227,10 @@
     color: var(--text-muted);
 }
 
-/* Separador "o continúa con" */
+.student-only-oauth.is-hidden {
+    display: none;
+}
+
 .auth-divider {
     display: flex;
     align-items: center;
@@ -220,7 +248,6 @@
     background: var(--border-subtle);
 }
 
-/* Bloque secundario cuando el usuario elige Google y debe ingresar su código de compra */
 .google-code-box {
     display: none;
     margin-top: 12px;
@@ -247,7 +274,6 @@
     color: var(--text-secondary);
 }
 
-/* Pie de formulario */
 .auth-footer-note {
     margin-top: 18px;
     text-align: center;
@@ -255,7 +281,36 @@
     color: var(--text-secondary);
 }
 
-/* Responsivo en pantallas pequeñas */
+/* Barra inferior dedicada a alternar hacia "¿Eres maestro?" */
+.teacher-switch-bar {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    justify-content: center;
+}
+
+.teacher-switch-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    transition: all var(--transition-fast);
+}
+
+.teacher-switch-btn:hover {
+    color: var(--text-accent);
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+    transform: translateY(-1px);
+}
+
 @media (max-width: 520px) {
     .auth-card {
         padding: 24px 18px;
