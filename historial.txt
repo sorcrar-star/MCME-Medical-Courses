@@ -4,10 +4,9 @@ TIPO: Plataforma LMS (Learning Management System) de Educación Médica Online
 ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
 ================================================================================
 
-[ESTRUCTURA DE DIRECTORIOS ACTUAL (v0.3.0)]
+[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v0.4.0)]
 /MCME-Medical-Courses
-  ├── historial.txt             --> Bitácora técnica y arquitectura del proyecto.
-  ├── index.html                --> Hub principal (Dashboard del estudiante) [Siguiente].
+  ├── historial.txt             --> Bitácora técnica y mapa de rutas/conexiones.
   ├── /assets                   --> Recursos multimedia (mcme-logo.svg y MCME.png).
   ├── /css                      --> Estilos globales y componentes compartidos:
   │     ├── variables.css       --> Tokens de diseño (celeste clínico, modo claro/oscuro).
@@ -15,42 +14,48 @@ ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
   │     ├── buttons.css         --> Estilos dedicados a botones y estados.
   │     └── carousel.css        --> Estructura base para carruseles del hub.
   ├── /js                       --> Lógica global compartida:
-  │     ├── theme.js            --> Controlador global de modo claro/oscuro en html y body.
+  │     ├── theme.js            --> Controlador global de modo claro/oscuro (html + body).
   │     └── users-mock.js       --> Simulador local de DB, sesiones y códigos de compra.
-  └── /login                    --> Módulo encapsulado de acceso y registro:
-        ├── login.html          --> Interfaz de login, registro y flujo Google.
-        ├── login.css           --> Estilos exclusivos de la vista de acceso.
-        ├── auth.js             --> Controlador de formularios, validación y sesión.
-        └── login-animations.js --> Micro-interacciones visuales y seguimiento de cursor.
+  ├── /login                    --> Módulo encapsulado de acceso y registro:
+  │     ├── login.html          --> Interfaz de login, registro y flujo Google.
+  │     ├── login.css           --> Estilos exclusivos de la vista de acceso.
+  │     ├── auth.js             --> Controlador de formularios y redirección a ../inicio/inicio.html.
+  │     └── login-animations.js --> Micro-interacciones visuales y seguimiento de cursor.
+  └── /inicio                   --> Módulo encapsulado del Hub Principal / Aula Virtual:
+        ├── inicio.html         --> Hub del alumno (navbar, progreso, carrusel, aula).
+        ├── inicio.css          --> Estilos exclusivos de la vista inicio.html.
+        ├── inicio.js           --> Guardia de sesión, catálogo, progreso y apuntes.
+        └── inicio-animations.js--> Animaciones de entrada suaves del hub.
+
+[MAPA DE RUTAS CLAVE PARA NO PERDER CONEXIONES]
+- Acceso desde login hacia inicio: "../inicio/inicio.html" (en login/auth.js).
+- Salida o guardia sin sesión desde inicio hacia login: "../login/login.html" (en inicio/inicio.js).
+- Claves de localStorage (Fase 1):
+  * "mcme_theme_preference"  --> Tema ("light" | "dark").
+  * "mcme_mock_users_v1"     --> Lista de usuarios simulados.
+  * "mcme_active_session_v1" --> Sesión activa del estudiante.
+  * "mcme_course_progress_v1"--> IDs de lecciones marcadas como completadas.
+  * "mcme_student_notes_v1"  --> Apuntes personales por ID de lección.
 
 [DECISIONES DE ARQUITECTURA]
-1. Cero dependencias externas pesadas: Garantiza máxima velocidad de carga,
-   mantenimiento sencillo y compatibilidad total a largo plazo.
-2. CSS Modular por Componente: Separación estricta de tokens (variables.css),
-   base (base.css) y componentes (buttons.css, carousel.css) para escalar sin
-   mezclar reglas.
-3. Encapsulación por Módulo Funcional: Cada sección principal vive en su
-   propia carpeta (ej. /login/) con su HTML, CSS y JS específicos, consumiendo
-   los recursos compartidos de /css, /js y /assets.
-4. Sistema de Diseño (Design Tokens): Variables CSS nativas con cambio
-   instantáneo y a pantalla completa entre Modo Claro y Modo Oscuro, estética
-   clínica celeste no plana (inspiración Apple/Google) y logotipo SVG adaptativo.
-5. Capa de Datos Desacoplada: En Fase 1 se utiliza js/users-mock.js y
-   localStorage. En Fase 2 (Backend), se reemplazará únicamente esta capa por
-   peticiones fetch() hacia API REST y base de datos real.
-6. Seguridad de Acceso: Validación mediante Códigos de Compra requeridos tanto
-   en registro tradicional como al crear/vincular cuenta mediante Google.
+1. Cero dependencias externas pesadas: Máxima velocidad de carga y longevidad.
+2. CSS Modular por Componente: variables.css, base.css, buttons.css, carousel.css.
+3. Encapsulación por Módulo Funcional: /login/ e /inicio/ tienen su propio HTML,
+   CSS y JS, consumiendo recursos compartidos en /css y /js.
+4. Estética Clínica Celeste No Plana: Degradados suaves, vidrio esmerilado,
+   logotipo SVG adaptativo y modo oscuro completo.
+5. Capa de Datos Desacoplada: Fase 1 usa localStorage/mocks; Fase 2 conectará
+   API REST y base de datos real sin reescribir las vistas.
+6. Validación por Código de Compra: Requerida tanto en registro tradicional como
+   al vincular/crear cuenta con Google.
 
 [HISTORIAL DE VERSIONES Y AVANCES]
-- v0.1.0 (Inicio): Creación de estructura de carpetas enterprise, configuración
-  de entorno local con Live Server, instalación/configuración de Git y creación
-  de bitácora historial.txt.
-- v0.2.0 (UI Acceso): Creación de css/variables.css, css/base.css,
-  css/buttons.css, css/carousel.css, css/login.css y login.html.
-- v0.2.1 (Ajuste de Marca): Sustitución de imagen por logotipo SVG adaptativo
-  sin fondo y actualización de textos de interfaz.
-- v0.3.0 (Módulo Login Completo y Encapsulado): Creación de carpeta /login/
-  (login.html, login.css, auth.js, login-animations.js), implementación de
-  js/theme.js (modo oscuro a pantalla completa), js/users-mock.js (DB local
-  simulada con usuario de prueba) y actualización de historial.txt.
+- v0.1.0 (Inicio): Estructura de carpetas, Live Server, Git e historial.txt.
+- v0.2.0 (UI Acceso): Estilos modulares iniciales y pantalla de acceso.
+- v0.2.1 (Ajuste de Marca): Logotipo SVG adaptativo sin fondo y textos ajustados.
+- v0.3.0 (Módulo Login Encapsulado): Carpeta /login/, modo oscuro global en
+  html/body, simulador de usuarios con prueba@gmail.com y animaciones.
+- v0.4.0 (Módulo Inicio / Hub Encapsulado): Creación de /inicio/ (inicio.html,
+  inicio.css, inicio.js, inicio-animations.js), conexión con /login/auth.js y
+  actualización del mapa de conexiones en historial.txt.
 ================================================================================

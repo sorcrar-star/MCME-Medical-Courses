@@ -1,6 +1,6 @@
 /* ==========================================================================
    MCME Medical Courses - Controlador de Autenticación y Registro
-   Archivo: js/auth.js
+   Archivo: login/auth.js
    Propósito: Gestionar pestañas de login/registro, validaciones de campos,
               flujo previo de código de compra con Google y redirección al hub.
    ========================================================================== */
@@ -8,7 +8,6 @@
 (function initAuthController() {
     const db = window.MCME_DB;
 
-    // Elementos de pestañas y formularios
     const tabLogin = document.getElementById("tabLogin");
     const tabRegister = document.getElementById("tabRegister");
     const inlineSwitchToRegister = document.getElementById("inlineSwitchToRegister");
@@ -18,47 +17,32 @@
     const authAlert = document.getElementById("authAlert");
     const authFooterNote = document.getElementById("authFooterNote");
 
-    // Campos de Inicio de Sesión
     const loginEmail = document.getElementById("loginEmail");
     const loginPassword = document.getElementById("loginPassword");
 
-    // Campos de Registro Completo
     const regEmail = document.getElementById("regEmail");
     const regNames = document.getElementById("regNames");
     const regBirthdate = document.getElementById("regBirthdate");
     const regCourseCode = document.getElementById("regCourseCode");
     const regPassword = document.getElementById("regPassword");
 
-    // Elementos del flujo con Google
     const googleAuthBtn = document.getElementById("googleAuthBtn");
     const googleCodeBox = document.getElementById("googleCodeBox");
     const googleCourseCode = document.getElementById("googleCourseCode");
     const googleConfirmCodeBtn = document.getElementById("googleConfirmCodeBtn");
 
-    /**
-     * Muestra un mensaje de alerta en la parte superior del formulario.
-     * @param {"error"|"info"|"success"} type
-     * @param {string} message
-     */
     function showAlert(type, message) {
         if (!authAlert) return;
         authAlert.className = "alert-banner is-visible alert-banner--" + type;
         authAlert.textContent = message;
     }
 
-    /**
-     * Oculta el banner de alerta.
-     */
     function hideAlert() {
         if (!authAlert) return;
         authAlert.className = "alert-banner";
         authAlert.textContent = "";
     }
 
-    /**
-     * Alterna entre la vista "Iniciar sesión" ("login") y "Crear cuenta" ("register").
-     * @param {"login"|"register"} mode
-     */
     function switchAuthMode(mode) {
         const isLogin = mode === "login";
 
@@ -90,9 +74,6 @@
         }
     }
 
-    /**
-     * Asocia eventos a los enlaces rápidos del pie de formulario.
-     */
     function bindInlineSwitch() {
         const toRegister = document.getElementById("inlineSwitchToRegister");
         const toLogin = document.getElementById("inlineSwitchToLogin");
@@ -105,27 +86,21 @@
         }
     }
 
-    /**
-     * Valida formato básico de correo electrónico.
-     * @param {string} email
-     * @returns {boolean}
-     */
     function isValidEmail(email) {
         return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || "").trim());
     }
 
     /**
-     * Redirige al Hub principal (index.html) tras iniciar sesión o activar cuenta.
+     * Redirige al Hub principal (/inicio/inicio.html) tras iniciar sesión o activar cuenta.
      * @param {string} message
      */
     function completeAuthAndRedirect(message) {
         showAlert("success", message + " Redirigiendo al Hub...");
         setTimeout(() => {
-            window.location.href = "index.html";
+            window.location.href = "../inicio/inicio.html";
         }, 700);
     }
 
-    // Eventos de pestañas superiores
     if (tabLogin) {
         tabLogin.addEventListener("click", () => switchAuthMode("login"));
     }
@@ -134,7 +109,6 @@
     }
     bindInlineSwitch();
 
-    // Envío de formulario: INICIAR SESIÓN
     if (loginForm) {
         loginForm.addEventListener("submit", (event) => {
             event.preventDefault();
@@ -168,7 +142,6 @@
         });
     }
 
-    // Envío de formulario: CREAR CUENTA (REGISTRO COMPLETO)
     if (registerForm) {
         registerForm.addEventListener("submit", (event) => {
             event.preventDefault();
@@ -222,8 +195,6 @@
         });
     }
 
-    // Flujo de GOOGLE: al hacer clic, abre el paso obligatorio del código de compra
-    // antes de conceder usuario/acceso (en Fase 2 aquí irá Google Identity Services).
     if (googleAuthBtn) {
         googleAuthBtn.addEventListener("click", () => {
             hideAlert();
@@ -243,7 +214,6 @@
         });
     }
 
-    // Confirmación del código de compra en el flujo de Google
     if (googleConfirmCodeBtn) {
         googleConfirmCodeBtn.addEventListener("click", () => {
             hideAlert();

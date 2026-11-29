@@ -1,0 +1,464 @@
+/* ==========================================================================
+   MCME Medical Courses - Vista: Hub Principal del Estudiante
+   Archivo: inicio/inicio.css
+   Propósito: Diseño del hub de cursos médicos online (barra superior,
+              progreso del alumno, carrusel de cursos/especialidades, aula
+              interactiva y notas rápidas) con estética celeste no plana.
+   ========================================================================== */
+
+.hub-page {
+    min-height: 100vh;
+    padding-bottom: 56px;
+}
+
+/* Barra superior fija con marca, buscador, tema y sesión */
+.hub-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 24px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+    backdrop-filter: var(--blur-surface);
+    -webkit-backdrop-filter: var(--blur-surface);
+}
+
+.hub-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text-primary);
+    flex-shrink: 0;
+}
+
+.hub-brand__logo {
+    width: 118px;
+    height: auto;
+    display: block;
+}
+
+.hub-brand__tag {
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-accent);
+    background: var(--bg-hover);
+    border: 1px solid var(--border-subtle);
+}
+
+/* Buscador central de cursos o temas médicos */
+.hub-search {
+    flex: 1;
+    max-width: 420px;
+}
+
+.hub-search__input {
+    width: 100%;
+    padding: 9px 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    font-size: 0.88rem;
+    color: var(--text-primary);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+}
+
+.hub-search__input::placeholder {
+    color: var(--text-muted);
+}
+
+.hub-search__input:focus {
+    outline: none;
+    border-color: var(--text-accent);
+    background: var(--bg-surface-elevated);
+    box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.14);
+}
+
+/* Acciones derechas: tema, alumno y cerrar sesión */
+.hub-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.hub-student-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--brand-gradient-soft);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* Contenedor principal del hub */
+.hub-container {
+    width: 100%;
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 28px 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+/* Sección de bienvenida y resumen de progreso */
+.hub-hero {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+    padding: 26px;
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: var(--blur-surface);
+    -webkit-backdrop-filter: var(--blur-surface);
+}
+
+.hub-hero__eyebrow {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-accent);
+    margin-bottom: 6px;
+}
+
+.hub-hero__title {
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.hub-hero__subtitle {
+    margin-top: 8px;
+    font-size: 0.94rem;
+    color: var(--text-secondary);
+    max-width: 58ch;
+}
+
+.hub-hero__meta {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.hub-hero__code-badge {
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-accent);
+    font-weight: 600;
+}
+
+/* Tarjeta lateral de progreso general */
+.hub-progress-card {
+    padding: 20px;
+    border-radius: var(--radius-md);
+    background: var(--brand-gradient-soft);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.hub-progress-card__top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.hub-progress-card__label {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+}
+
+.hub-progress-card__value {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--text-accent);
+}
+
+.progress-track {
+    width: 100%;
+    height: 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(14, 165, 233, 0.16);
+    overflow: hidden;
+}
+
+.progress-track__fill {
+    height: 100%;
+    width: 0%;
+    border-radius: var(--radius-pill);
+    background: var(--brand-gradient);
+    transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Encabezados de sección y filtros por especialidad */
+.hub-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.hub-section__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.hub-section__title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.hub-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.filter-chip {
+    padding: 6px 13px;
+    border-radius: var(--radius-pill);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    transition: all var(--transition-fast);
+}
+
+.filter-chip:hover,
+.filter-chip.is-active {
+    color: #ffffff;
+    background: var(--brand-gradient);
+    border-color: transparent;
+}
+
+/* Tarjetas de cursos dentro del carrusel */
+.course-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: var(--blur-surface);
+    -webkit-backdrop-filter: var(--blur-surface);
+    transition: transform var(--transition-base), border-color var(--transition-base);
+}
+
+.course-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-strong);
+}
+
+.course-card__specialty {
+    display: inline-block;
+    width: fit-content;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-accent);
+    background: var(--bg-hover);
+}
+
+.course-card__title {
+    margin-top: 8px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.course-card__desc {
+    margin-top: 6px;
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+}
+
+.course-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+/* Aula virtual interactiva: temario + visor de lección + apuntes */
+.classroom-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.lesson-list-card,
+.lesson-stage-card {
+    padding: 22px;
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: var(--blur-surface);
+    -webkit-backdrop-filter: var(--blur-surface);
+}
+
+.lesson-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.lesson-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    font-size: 0.86rem;
+    transition: all var(--transition-fast);
+}
+
+.lesson-item:hover,
+.lesson-item.is-selected {
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+}
+
+.lesson-item__status {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-accent);
+    white-space: nowrap;
+}
+
+.lesson-stage__badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-accent);
+    background: var(--bg-hover);
+    margin-bottom: 10px;
+}
+
+.lesson-stage__title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.lesson-stage__summary {
+    margin-top: 10px;
+    font-size: 0.94rem;
+    color: var(--text-secondary);
+}
+
+.lesson-stage__keybox {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: var(--radius-md);
+    background: var(--brand-gradient-soft);
+    border: 1px solid var(--border-subtle);
+}
+
+.lesson-stage__keybox-title {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+}
+
+.lesson-notes {
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.lesson-notes__textarea {
+    width: 100%;
+    min-height: 92px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.88rem;
+    resize: vertical;
+}
+
+.lesson-notes__textarea:focus {
+    outline: none;
+    border-color: var(--text-accent);
+    box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.14);
+}
+
+.lesson-stage__actions {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+/* Responsivo */
+@media (max-width: 900px) {
+    .hub-hero,
+    .classroom-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hub-search {
+        order: 3;
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .hub-navbar {
+        flex-wrap: wrap;
+        padding: 12px 16px;
+    }
+}
