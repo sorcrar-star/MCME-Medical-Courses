@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" width="300" height="84" fill="none">
+  <defs>
+    
+    <linearGradient id="mcmePulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+
+    
+    <filter id="pulseGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  
+  <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, &#39;SF Pro Display&#39;, &#39;Segoe UI&#39;, Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">
+    MC
+  </text>
+
+  
+  <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="url(#mcmePulseGrad)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#pulseGlow)" />
+
+  
+  <circle cx="172" cy="44" r="3" fill="#0ea5e9" />
+
+  
+  <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, &#39;SF Pro Display&#39;, &#39;Segoe UI&#39;, Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">
+    ME
+  </text>
+</svg>
