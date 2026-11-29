@@ -3,172 +3,339 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Inicio y Aula Virtual | MCME Medical Courses</title>
+    <title>Centro de Mando | MCME Medical Courses</title>
 
-    <!-- Estilos globales compartidos + carrusel + estilos propios de /inicio/ -->
+    <!--
+        Arquitectura CSS Modular:
+        Variables + Base + Botones + Sidebar Global + Estilos propios de /inicio/
+    -->
     <link rel="stylesheet" href="../css/variables.css" />
     <link rel="stylesheet" href="../css/base.css" />
     <link rel="stylesheet" href="../css/buttons.css" />
-    <link rel="stylesheet" href="../css/carousel.css" />
+    <link rel="stylesheet" href="../css/sidebar.css" />
     <link rel="stylesheet" href="inicio.css" />
 </head>
-<body class="hub-page">
-    <!-- Barra superior de navegación del Hub -->
-    <header class="hub-navbar">
-        <a href="inicio.html" class="hub-brand" aria-label="MCME Medical Courses Inicio">
-            <svg class="hub-brand__logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" role="img" aria-hidden="true">
-                <defs>
-                    <linearGradient id="mcmeHubPulse" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="#38bdf8" />
-                        <stop offset="50%" stop-color="#0ea5e9" />
-                        <stop offset="100%" stop-color="#0284c7" />
-                    </linearGradient>
-                </defs>
-                <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
-                <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="url(#mcmeHubPulse)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
-                <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
-                <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
-            </svg>
-            <span class="hub-brand__tag">HUB MÉDICO</span>
-        </a>
+<body>
+    <!-- Capa oscura para cerrar el menú en pantallas móviles -->
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
 
-        <div class="hub-search">
-            <input
-                type="search"
-                id="courseSearchInput"
-                class="hub-search__input"
-                placeholder="Buscar curso, especialidad o tema clínico..."
-                aria-label="Buscar curso o tema"
-            />
-        </div>
-
-        <div class="hub-actions">
-            <span class="hub-student-pill" id="studentBadgeName">Alumno MCME</span>
-
-            <button
-                type="button"
-                id="themeToggleBtn"
-                class="btn--theme"
-                aria-label="Cambiar entre modo claro y modo oscuro"
-            >
-                <span id="themeIcon" aria-hidden="true">🌙</span>
-                <span id="themeLabel">Modo oscuro</span>
-            </button>
-
-            <button type="button" id="logoutBtn" class="btn btn--secondary btn--sm">
-                Cerrar sesión
-            </button>
-        </div>
-    </header>
-
-    <main class="hub-container">
-        <!-- Bienvenida y resumen de avance -->
-        <section class="hub-hero" aria-labelledby="heroGreeting">
+    <div class="app-shell">
+        <!-- ==================================================================
+             PANEL LATERAL DE NAVEGACIÓN (Preparado para expansión futura)
+             ================================================================== -->
+        <aside id="appSidebar" class="app-sidebar" aria-label="Navegación principal de la plataforma">
             <div>
-                <span class="hub-hero__eyebrow">Plataforma de Formación Médica Continua</span>
-                <h1 id="heroGreeting" class="hub-hero__title">Hola, Alumno</h1>
-                <p class="hub-hero__subtitle">
-                    Explora tus cursos clínicos, avanza por lecciones estructuradas y guarda tus notas
-                    de estudio desde un entorno diseñado para concentrarte.
-                </p>
-                <div class="hub-hero__meta">
-                    <span id="heroCourseCode" class="hub-hero__code-badge">Código activo: MCME-2026-MED01</span>
-                    <span id="heroEmail"></span>
-                </div>
-            </div>
-
-            <aside class="hub-progress-card" aria-label="Progreso general del curso">
-                <div class="hub-progress-card__top">
-                    <span class="hub-progress-card__label">Avance global del programa</span>
-                    <span id="overallProgressText" class="hub-progress-card__value">0%</span>
-                </div>
-                <div class="progress-track">
-                    <div id="overallProgressBar" class="progress-track__fill"></div>
-                </div>
-                <a href="#classroomSection" class="btn btn--primary btn--sm">
-                    Ir al aula interactiva
+                <a href="inicio.html" class="app-sidebar__brand">
+                    <svg class="app-sidebar__logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" role="img" aria-label="MCME Medical Courses">
+                        <defs>
+                            <linearGradient id="mcmeSidePulse" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#38bdf8" />
+                                <stop offset="50%" stop-color="#0ea5e9" />
+                                <stop offset="100%" stop-color="#0284c7" />
+                            </linearGradient>
+                        </defs>
+                        <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
+                        <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="url(#mcmeSidePulse)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                        <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
+                        <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
+                    </svg>
+                    <span class="app-sidebar__badge">HUB</span>
                 </a>
-            </aside>
-        </section>
 
-        <!-- Carrusel de Cursos Médicos -->
-        <section class="hub-section" aria-labelledby="catalogTitle">
-            <div class="hub-section__header">
-                <h2 id="catalogTitle" class="hub-section__title">Cursos y Especialidades</h2>
-                <div class="hub-filters" role="group" aria-label="Filtrar por especialidad">
-                    <button type="button" class="filter-chip is-active" data-specialty="all">Todos</button>
-                    <button type="button" class="filter-chip" data-specialty="Cardiología">Cardiología</button>
-                    <button type="button" class="filter-chip" data-specialty="Urgencias">Urgencias</button>
-                    <button type="button" class="filter-chip" data-specialty="Medicina Interna">Medicina Interna</button>
-                    <button type="button" class="filter-chip" data-specialty="Farmacología">Farmacología</button>
-                </div>
-            </div>
-
-            <div class="mcme-carousel">
-                <div id="coursesCarouselTrack" class="mcme-carousel__track"></div>
-                <div class="mcme-carousel__controls">
-                    <button type="button" id="carouselPrevBtn" class="mcme-carousel__btn" aria-label="Curso anterior">
-                        ←
-                    </button>
-                    <button type="button" id="carouselNextBtn" class="mcme-carousel__btn" aria-label="Siguiente curso">
-                        →
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Aula Virtual Interactiva -->
-        <section id="classroomSection" class="hub-section" aria-labelledby="classroomTitle">
-            <div class="hub-section__header">
-                <h2 id="classroomTitle" class="hub-section__title">Aula Virtual de Estudio</h2>
-                <span id="activeCourseBadge" class="hub-hero__code-badge">Cardiología · Electrocardiografía Clínica Esencial</span>
-            </div>
-
-            <div class="classroom-grid">
-                <aside class="lesson-list-card">
-                    <h3>Temario del curso</h3>
-                    <ul id="lessonList" class="lesson-list"></ul>
-                </aside>
-
-                <article class="lesson-stage-card">
-                    <span class="lesson-stage__badge">Lección activa</span>
-                    <h3 id="lessonTitle" class="lesson-stage__title">Selecciona una lección</h3>
-                    <p id="lessonSummary" class="lesson-stage__summary"></p>
-
-                    <div class="lesson-stage__keybox">
-                        <p class="lesson-stage__keybox-title">Punto clínico clave</p>
-                        <p id="lessonKeyPoint"></p>
+                <nav class="app-sidebar__nav">
+                    <!-- Grupo Académico -->
+                    <div>
+                        <p class="app-sidebar__group-label">Área Académica</p>
+                        <ul class="app-sidebar__list">
+                            <li>
+                                <a href="inicio.html" class="app-sidebar__link is-active">
+                                    <span class="app-sidebar__link-left">
+                                        <span class="app-sidebar__icon" aria-hidden="true">🏠</span>
+                                        <span>Inicio</span>
+                                    </span>
+                                </a>
+                            </li>
+                            <li>
+                                <button type="button" class="app-sidebar__link" data-future-route="../cursos/cursos.html" data-module-name="Cursos y Módulos">
+                                    <span class="app-sidebar__link-left">
+                                        <span class="app-sidebar__icon" aria-hidden="true">📚</span>
+                                        <span>Cursos y Módulos</span>
+                                    </span>
+                                    <span class="app-sidebar__soon">Pronto</span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="app-sidebar__link" data-future-route="../calendario/calendario.html" data-module-name="Calendario Académico">
+                                    <span class="app-sidebar__link-left">
+                                        <span class="app-sidebar__icon" aria-hidden="true">📅</span>
+                                        <span>Calendario</span>
+                                    </span>
+                                    <span class="app-sidebar__soon">Pronto</span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="app-sidebar__link" data-future-route="../nube/nube.html" data-module-name="Nube de Videos">
+                                    <span class="app-sidebar__link-left">
+                                        <span class="app-sidebar__icon" aria-hidden="true">☁️</span>
+                                        <span>Nube (Videos)</span>
+                                    </span>
+                                    <span class="app-sidebar__soon">Pronto</span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="app-sidebar__link" data-future-route="../libreria/libreria.html" data-module-name="Librería Médica">
+                                    <span class="app-sidebar__link-left">
+                                        <span class="app-sidebar__icon" aria-hidden="true">📖</span>
+                                        <span>Librería</span>
+                                    </span>
+                                    <span class="app-sidebar__soon">Pronto</span>
+                                </button>
+                            </li>
+                        </ul>
                     </div>
 
-                    <div class="lesson-notes">
-                        <label for="lessonNotesTextarea" class="form-group__label">
-                            Apuntes personales de esta lección
-                        </label>
-                        <textarea
-                            id="lessonNotesTextarea"
-                            class="lesson-notes__textarea"
-                            placeholder="Escribe aquí tus notas, dudas o puntos clave de repaso..."
-                        ></textarea>
-                        <div class="lesson-stage__actions">
-                            <button type="button" id="saveNotesBtn" class="btn btn--secondary btn--sm">
-                                Guardar apuntes
-                            </button>
-                            <span id="notesSavedFeedback" class="form-group__hint"></span>
+                    <!-- Grupo Comunidad y Ayuda -->
+                    <div>
+                        <p class="app-sidebar__group-label">Comunidad y Ayuda</p>
+                        <ul class="app-sidebar__list">
+                            <li>
+                                <button type="button" class="app-sidebar__link" data-future-route="../foro/foro.html" data-module-name="Foro Clínico">
+                                    <span class="app-sidebar__link-left">
+                                        <span class="app-sidebar__icon" aria-hidden="true">💬</span>
+                                        <span>Foro</span>
+                                    </span>
+                                    <span class="app-sidebar__soon">Pronto</span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="app-sidebar__link" data-future-route="../chat/chat.html" data-module-name="Chat Rápido con Profesores">
+                                    <span class="app-sidebar__link-left">
+                                        <span class="app-sidebar__icon" aria-hidden="true">👨‍⚕️</span>
+                                        <span>Chat Profesores</span>
+                                    </span>
+                                    <span class="app-sidebar__soon">Pronto</span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="app-sidebar__link" data-future-route="../soporte/soporte.html" data-module-name="Área de Soporte">
+                                    <span class="app-sidebar__link-left">
+                                        <span class="app-sidebar__icon" aria-hidden="true">🛠️</span>
+                                        <span>Soporte</span>
+                                    </span>
+                                    <span class="app-sidebar__soon">Pronto</span>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Información del estudiante activo y cierre de sesión -->
+            <div class="app-sidebar__footer">
+                <div class="app-sidebar__user">
+                    <span id="sidebarStudentName" class="app-sidebar__user-name">Alumno MCME</span>
+                    <span id="sidebarStudentEmail" class="app-sidebar__user-email">correo@mcme.edu</span>
+                </div>
+                <button type="button" id="logoutBtn" class="btn btn--secondary btn--sm btn--full">
+                    Cerrar sesión
+                </button>
+            </div>
+        </aside>
+
+        <!-- ==================================================================
+             ÁREA PRINCIPAL DEL CENTRO DE MANDO (INICIO)
+             ================================================================== -->
+        <div class="dashboard-main">
+            <!-- Barra superior -->
+            <header class="dashboard-topbar">
+                <div class="dashboard-topbar__left">
+                    <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Abrir menú de navegación">
+                        ☰ Menú
+                    </button>
+                    <h1 id="welcomeHeaderTitle" class="dashboard-topbar__title">Panel del Estudiante</h1>
+                </div>
+
+                <div class="dashboard-topbar__right">
+                    <button
+                        type="button"
+                        id="themeToggleBtn"
+                        class="btn--theme"
+                        aria-label="Cambiar entre modo claro y modo oscuro"
+                    >
+                        <span id="themeIcon" aria-hidden="true">🌙</span>
+                        <span id="themeLabel">Modo oscuro</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Banner dinámico para avisos de racha o módulos en construcción -->
+            <div id="hubToast" class="alert-banner hub-toast" role="status" aria-live="polite"></div>
+
+            <main class="dashboard-content">
+                <!-- ==========================================================
+                     BLOQUE 1: CURSO ACTUAL + RACHA DE ESTUDIO
+                     ========================================================== -->
+                <section class="top-overview-grid" aria-label="Resumen de curso activo y racha">
+                    <!-- Tarjeta: Curso Actual -->
+                    <article class="dash-card">
+                        <div>
+                            <span id="currentCourseSpecialty" class="dash-card__eyebrow">Curso en progreso · Cardiología</span>
+                            <h2 id="currentCourseTitle" class="current-course__title">
+                                Electrocardiografía Clínica e Interpretación Crítica
+                            </h2>
+                            <p id="currentCourseNextStep" class="current-course__desc">
+                                Siguiente módulo: Módulo 3 — Síndromes Coronarios Agudos y lesión subepicárdica.
+                            </p>
                         </div>
-                    </div>
 
-                    <div class="lesson-stage__actions">
-                        <span id="lessonStatusLabel" class="form-group__hint">Estado: Pendiente por completar</span>
-                        <button type="button" id="toggleLessonCompleteBtn" class="btn btn--primary btn--sm">
-                            Marcar lección como completada
+                        <!-- Avance por número de módulos y por porcentaje -->
+                        <div class="course-metrics">
+                            <div class="course-metrics__header">
+                                <span id="courseModulesCounter" class="course-metrics__modules">
+                                    2 de 6 módulos completados
+                                </span>
+                                <span id="coursePercentCounter" class="course-metrics__percent">33%</span>
+                            </div>
+                            <div class="progress-bar" aria-hidden="true">
+                                <div id="courseProgressBar" class="progress-bar__fill"></div>
+                            </div>
+                        </div>
+
+                        <!-- Acciones rápidas que registran actividad y alimentan la racha -->
+                        <div>
+                            <div class="current-course__actions">
+                                <button type="button" id="completeModuleBtn" class="btn btn--primary btn--sm">
+                                    ✓ Marcar módulo actual como terminado
+                                </button>
+                                <button type="button" id="resetModulesBtn" class="btn btn--secondary btn--sm">
+                                    Reiniciar avance (Demo)
+                                </button>
+                            </div>
+
+                            <form id="quickNoteForm" class="quick-note-box" novalidate>
+                                <input
+                                    type="text"
+                                    id="quickNoteInput"
+                                    class="quick-note-box__input"
+                                    placeholder="Registra una nota rápida de hoy para mantener tu racha..."
+                                    required
+                                />
+                                <button type="submit" class="btn btn--secondary btn--sm">
+                                    Guardar nota
+                                </button>
+                            </form>
+                        </div>
+                    </article>
+
+                    <!-- Tarjeta: Racha de Estudio (Streak) -->
+                    <aside class="dash-card streak-card" aria-label="Racha diaria de estudio">
+                        <div>
+                            <span class="dash-card__eyebrow">Constancia Académica</span>
+                            <h2 class="dash-card__title" style="margin-top: 8px;">Racha de estudio</h2>
+                        </div>
+
+                        <div class="streak-display">
+                            <span class="streak-display__flame" aria-hidden="true">🔥</span>
+                            <div>
+                                <div id="streakDaysCount" class="streak-display__number">0</div>
+                                <div class="streak-display__unit">días consecutivos</div>
+                            </div>
+                        </div>
+
+                        <span id="streakTodayBadge" class="streak-status-pill streak-status-pill--pending">
+                            Sin actividad registrada hoy
+                        </span>
+
+                        <p id="streakLastAction" class="streak-hint">
+                            Registra una nota, termina un módulo o completa tu tarea actual para sumar hoy a tu racha.
+                        </p>
+                    </aside>
+                </section>
+
+                <!-- ==========================================================
+                     BLOQUE 2: MIS MATERIAS + TAREA ACTUAL + PROMEDIO ACTUAL
+                     ========================================================== -->
+                <section class="academic-grid" aria-label="Materias, tarea pendiente y promedio">
+                    <!-- Columna 1: Mis Materias -->
+                    <article class="dash-card">
+                        <div>
+                            <span class="dash-card__eyebrow">Semestre Activo</span>
+                            <h2 class="dash-card__title" style="margin-top: 8px;">Tus materias</h2>
+                        </div>
+
+                        <ul id="subjectsList" class="subjects-list">
+                            <!-- Se llena dinámicamente desde inicio.js -->
+                        </ul>
+                    </article>
+
+                    <!-- Columna 2: Tarea Actual -->
+                    <article class="dash-card">
+                        <div>
+                            <span class="dash-card__eyebrow">Entrega Prioritaria</span>
+                            <h2 class="dash-card__title" style="margin-top: 8px;">Tarea actual</h2>
+                        </div>
+
+                        <div class="task-box">
+                            <span id="currentTaskSubject" class="task-box__subject">Cardiología Clínica</span>
+                            <h3 id="currentTaskTitle" class="task-box__name">
+                                Análisis de caso: Paciente con dolor torácico y elevación del ST en V1-V4
+                            </h3>
+                            <p id="currentTaskDue" class="task-box__due">
+                                Fecha límite: Viernes 23:59 hrs
+                            </p>
+                        </div>
+
+                        <button type="button" id="toggleTaskBtn" class="btn btn--primary btn--sm btn--full">
+                            Marcar tarea como entregada
                         </button>
-                    </div>
-                </article>
-            </div>
-        </section>
-    </main>
+                    </article>
 
-    <!-- Scripts globales + scripts encapsulados en /inicio/ -->
+                    <!-- Columna 3: Herramienta de Promedio Actual -->
+                    <article class="dash-card">
+                        <div>
+                            <span class="dash-card__eyebrow">Rendimiento Académico</span>
+                            <h2 class="dash-card__title" style="margin-top: 8px;">Tu promedio actual</h2>
+                        </div>
+
+                        <div class="gpa-summary">
+                            <span class="gpa-summary__label">Promedio General (0 - 10)</span>
+                            <span id="gpaValue" class="gpa-summary__score">0.0</span>
+                        </div>
+
+                        <!-- Formulario para calcular/agregar nueva calificación -->
+                        <form id="gpaForm" class="gpa-form" novalidate>
+                            <input
+                                type="text"
+                                id="gpaSubjectInput"
+                                class="gpa-input"
+                                placeholder="Materia o examen..."
+                                required
+                            />
+                            <input
+                                type="number"
+                                id="gpaScoreInput"
+                                class="gpa-input"
+                                placeholder="Ej. 9.5"
+                                step="0.1"
+                                min="0"
+                                max="10"
+                                required
+                            />
+                            <button type="submit" class="btn btn--secondary btn--sm" style="grid-column: 1 / -1;">
+                                + Agregar calificación al cálculo
+                            </button>
+                        </form>
+
+                        <ul id="gpaGradesList" class="gpa-grades-list">
+                            <!-- Lista editable de calificaciones -->
+                        </ul>
+                    </article>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts globales compartidos + Scripts propios de /inicio/ -->
     <script src="../js/theme.js"></script>
     <script src="../js/users-mock.js"></script>
     <script src="inicio.js"></script>

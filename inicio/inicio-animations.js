@@ -1,11 +1,11 @@
 /* ==========================================================================
-   MCME Medical Courses - Animaciones del Hub Principal
+   MCME Medical Courses - Animaciones del Centro de Mando (Inicio)
    Archivo: inicio/inicio-animations.js
-   Propósito: Animaciones suaves de aparición escalonada en tarjetas y
-              secciones del hub, respetando preferencias de movimiento reducido.
+   Propósito: Aparición fluida y escalonada de los paneles del Dashboard
+              respetando la accesibilidad del sistema operativo.
    ========================================================================== */
 
-(function initHubAnimationsModule() {
+(function initDashboardAnimations() {
     const prefersReducedMotion =
         window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -13,17 +13,17 @@
         return;
     }
 
-    const animatedBlocks = document.querySelectorAll(".hub-hero, .hub-section");
+    const cards = document.querySelectorAll(".dash-card");
 
-    animatedBlocks.forEach((block, index) => {
-        block.style.opacity = "0";
-        block.style.transform = "translateY(12px)";
+    cards.forEach((card, index) => {
+        card.style.opacity = "0";
+        card.style.transform = "translateY(14px)";
 
         setTimeout(() => {
-            block.style.transition =
-                "opacity 380ms cubic-bezier(0.22, 1, 0.36, 1), transform 380ms cubic-bezier(0.22, 1, 0.36, 1)";
-            block.style.opacity = "1";
-            block.style.transform = "translateY(0)";
-        }, 70 * index);
+            card.style.transition =
+                "opacity 360ms cubic-bezier(0.22, 1, 0.36, 1), transform 360ms cubic-bezier(0.22, 1, 0.36, 1)";
+            card.style.opacity = "1";
+            card.style.transform = "translateY(0)";
+        }, 65 * index);
     });
 })();

@@ -1,119 +1,62 @@
 /* ==========================================================================
-   MCME Medical Courses - Controlador del Hub Principal
+   MCME Medical Courses - Controlador del Centro de Mando (Inicio)
    Archivo: inicio/inicio.js
-   Propósito: Proteger acceso mediante sesión activa, renderizar catálogo en
-              carrusel, filtrar cursos y operar el aula virtual con progreso
-              y apuntes locales (listos para sincronizar con Backend en Fase 2).
+   Propósito: Gestionar el Curso Actual (porcentaje y módulos), el Motor de
+              Racha Diaria, Materias inscritas, Tarea actual, Calculadora de
+              Promedio y navegación preparada hacia futuros módulos.
    ========================================================================== */
 
-(function initHubModule() {
+(function initDashboardModule() {
+    // Claves de almacenamiento local (Fase 1 - listas para migrar a DB en Fase 2)
     const SESSION_STORAGE_KEY = "mcme_active_session_v1";
-    const PROGRESS_STORAGE_KEY = "mcme_course_progress_v1";
-    const NOTES_STORAGE_KEY = "mcme_student_notes_v1";
+    const CURRENT_COURSE_STORAGE_KEY = "mcme_current_course_state_v1";
+    const STREAK_STORAGE_KEY = "mcme_study_streak_v1";
+    const TASK_STORAGE_KEY = "mcme_current_task_v1";
+    const GPA_STORAGE_KEY = "mcme_student_gpa_v1";
+    const QUICK_NOTES_STORAGE_KEY = "mcme_quick_notes_v1";
 
-    // Catálogo base de cursos médicos (en Fase 2 vendrá desde base de datos/API)
-    const COURSES_CATALOG = [
-        {
-            id: "crs-cardio-01",
-            specialty: "Cardiología",
-            title: "Electrocardiografía Clínica Esencial",
-            description: "Interpretación sistemática del ritmo, eje eléctrico, isquemia y arritmias frecuentes.",
-            duration: "8h 30m",
-            lessons: [
-                {
-                    id: "les-c1",
-                    title: "1. Anatomía eléctrica y ondas normales",
-                    summary: "Fundamentos de despolarización y repolarización auricular y ventricular en 12 derivaciones.",
-                    keyPoint: "Verifica siempre frecuencia, ritmo, eje y segmentos ST-T antes de emitir una impresión diagnóstica."
-                },
-                {
-                    id: "les-c2",
-                    title: "2. Identificación de isquemia y lesión miocárdica",
-                    summary: "Criterios clave de supradesnivel e infradesnivel del ST y cambios recíprocos.",
-                    keyPoint: "Correlaciona los hallazgos electrocardiográficos con la clínica del paciente y biomarcadores."
-                },
-                {
-                    id: "les-c3",
-                    title: "3. Enfoque práctico ante taquiarritmias",
-                    summary: "Diferenciación entre complejos angostos y anchos con estabilidad o inestabilidad hemodinámica.",
-                    keyPoint: "La estabilidad hemodinámica define la prioridad terapéutica inmediata."
-                }
-            ]
-        },
-        {
-            id: "crs-urgencias-02",
-            specialty: "Urgencias",
-            title: "Abordaje Inicial en Urgencias Médicas",
-            description: "Evaluación primaria ABCDE, estabilización inicial y toma de decisiones críticas.",
-            duration: "10h 00m",
-            lessons: [
-                {
-                    id: "les-u1",
-                    title: "1. Evaluación primaria ABCDE",
-                    summary: "Secuencia estructurada para detectar y tratar amenazas inminentes para la vida.",
-                    keyPoint: "No avances al siguiente paso sin asegurar y corregir el compromiso detectado previamente."
-                },
-                {
-                    id: "les-u2",
-                    title: "2. Reconocimiento temprano del choque",
-                    summary: "Perfusión tisular, lactato, presión de pulso y tipos principales de choque.",
-                    keyPoint: "El choque es una falla en el aporte/utilización de oxígeno a nivel celular, no solo hipotensión tardía."
-                }
-            ]
-        },
-        {
-            id: "crs-interna-03",
-            specialty: "Medicina Interna",
-            title: "Trastornos Ácido-Base y Electrolitos",
-            description: "Resolución metódica de gasometrías arteriales, brecha aniónica y desequilibrios hidroelectrolíticos.",
-            duration: "7h 15m",
-            lessons: [
-                {
-                    id: "les-m1",
-                    title: "1. Lectura ordenada de gasometría arterial",
-                    summary: "Paso a paso para determinar acidemia/alcalemia, componente primario y compensación.",
-                    keyPoint: "Comprueba siempre si la compensación es apropiada para detectar trastornos mixtos."
-                },
-                {
-                    id: "les-m2",
-                    title: "2. Sodio, potasio y reposición segura",
-                    summary: "Evaluación de osmolaridad, hipo/hipernatremia y riesgos eléctricos del potasio.",
-                    keyPoint: "Evita correcciones rápidas no controladas en trastornos crónicos para prevenir complicaciones neurológicas."
-                }
-            ]
-        },
-        {
-            id: "crs-farma-04",
-            specialty: "Farmacología",
-            title: "Farmacología Clínica Aplicada",
-            description: "Mecanismos de acción, interacciones relevantes y ajuste posológico en práctica médica.",
-            duration: "6h 45m",
-            lessons: [
-                {
-                    id: "les-f1",
-                    title: "1. Farmacocinética en insuficiencia renal y hepática",
-                    summary: "Depuración, volumen de distribución y precauciones al prescribir fármacos de eliminación renal.",
-                    keyPoint: "Revisa función renal y posible nefrotoxicidad antes de indicar esquemas prolongados."
-                }
-            ]
-        }
+    // Datos base iniciales para demostración realista
+    const DEFAULT_COURSE = {
+        specialty: "Curso en progreso · Cardiología",
+        title: "Electrocardiografía Clínica e Interpretación Crítica",
+        totalModules: 6,
+        completedModules: 2,
+        moduleNames: [
+            "Módulo 1 — Bases electrofisiológicas y derivaciones",
+            "Módulo 2 — Ritmo sinusal, frecuencia y cálculo de eje",
+            "Módulo 3 — Síndromes Coronarios Agudos y lesión del ST",
+            "Módulo 4 — Bloqueos auriculoventriculares y de rama",
+            "Módulo 5 — Taquiarritmias supraventriculares y ventriculares",
+            "Módulo 6 — Integración clínica de casos complejos"
+        ]
+    };
+
+    const ENROLLED_SUBJECTS = [
+        { name: "Cardiología Clínica", professor: "Dr. R. Méndez", grade: "9.4" },
+        { name: "Farmacología Aplicada", professor: "Dra. L. Villalobos", grade: "8.9" },
+        { name: "Medicina de Urgencias", professor: "Dr. A. Navarro", grade: "9.6" },
+        { name: "Fisiopatología Sistémica", professor: "Dra. C. Ortega", grade: "9.1" }
+    ];
+
+    const DEFAULT_GRADES = [
+        { id: "g1", label: "Cardiología (Parcial 1)", score: 9.4 },
+        { id: "g2", label: "Farmacología (Parcial 1)", score: 8.9 },
+        { id: "g3", label: "Urgencias (Caso Clínico)", score: 9.6 },
+        { id: "g4", label: "Fisiopatología (Examen)", score: 9.1 }
     ];
 
     /**
-     * Lee la sesión activa desde localStorage.
-     * @returns {Object|null}
+     * Obtiene la sesión activa o redirige al login si no ha iniciado sesión.
      */
     function getActiveSession() {
         try {
             const raw = localStorage.getItem(SESSION_STORAGE_KEY);
             return raw ? JSON.parse(raw) : null;
         } catch (error) {
-            console.error("MCME Hub: Error leyendo sesión.", error);
             return null;
         }
     }
 
-    // Guardia de acceso: si no hay sesión activa, redirige al login encapsulado en /login/
     const activeSession = getActiveSession();
     if (!activeSession) {
         window.location.replace("../login/login.html");
@@ -121,320 +64,217 @@
     }
 
     // Referencias del DOM
-    const studentBadgeName = document.getElementById("studentBadgeName");
-    const heroGreeting = document.getElementById("heroGreeting");
-    const heroCourseCode = document.getElementById("heroCourseCode");
-    const heroEmail = document.getElementById("heroEmail");
-    const overallProgressText = document.getElementById("overallProgressText");
-    const overallProgressBar = document.getElementById("overallProgressBar");
+    const sidebarStudentName = document.getElementById("sidebarStudentName");
+    const sidebarStudentEmail = document.getElementById("sidebarStudentEmail");
+    const welcomeHeaderTitle = document.getElementById("welcomeHeaderTitle");
     const logoutBtn = document.getElementById("logoutBtn");
+    const hubToast = document.getElementById("hubToast");
 
-    const searchInput = document.getElementById("courseSearchInput");
-    const filterButtons = document.querySelectorAll(".filter-chip");
-    const carouselTrack = document.getElementById("coursesCarouselTrack");
-    const prevBtn = document.getElementById("carouselPrevBtn");
-    const nextBtn = document.getElementById("carouselNextBtn");
+    const appSidebar = document.getElementById("appSidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+    const futureLinks = document.querySelectorAll("[data-future-route]");
 
-    const activeCourseBadge = document.getElementById("activeCourseBadge");
-    const lessonListEl = document.getElementById("lessonList");
-    const lessonTitleEl = document.getElementById("lessonTitle");
-    const lessonSummaryEl = document.getElementById("lessonSummary");
-    const lessonKeyPointEl = document.getElementById("lessonKeyPoint");
-    const toggleLessonCompleteBtn = document.getElementById("toggleLessonCompleteBtn");
-    const lessonStatusLabel = document.getElementById("lessonStatusLabel");
-    const notesTextarea = document.getElementById("lessonNotesTextarea");
-    const saveNotesBtn = document.getElementById("saveNotesBtn");
-    const notesSavedFeedback = document.getElementById("notesSavedFeedback");
+    const currentCourseSpecialty = document.getElementById("currentCourseSpecialty");
+    const currentCourseTitle = document.getElementById("currentCourseTitle");
+    const currentCourseNextStep = document.getElementById("currentCourseNextStep");
+    const courseModulesCounter = document.getElementById("courseModulesCounter");
+    const coursePercentCounter = document.getElementById("coursePercentCounter");
+    const courseProgressBar = document.getElementById("courseProgressBar");
+    const completeModuleBtn = document.getElementById("completeModuleBtn");
+    const resetModulesBtn = document.getElementById("resetModulesBtn");
 
-    let selectedSpecialty = "all";
-    let searchQuery = "";
-    let currentCourse = COURSES_CATALOG[0];
-    let currentLesson = COURSES_CATALOG[0].lessons[0];
+    const quickNoteForm = document.getElementById("quickNoteForm");
+    const quickNoteInput = document.getElementById("quickNoteInput");
+
+    const streakDaysCount = document.getElementById("streakDaysCount");
+    const streakTodayBadge = document.getElementById("streakTodayBadge");
+    const streakLastAction = document.getElementById("streakLastAction");
+
+    const subjectsList = document.getElementById("subjectsList");
+    const toggleTaskBtn = document.getElementById("toggleTaskBtn");
+    const currentTaskDue = document.getElementById("currentTaskDue");
+
+    const gpaValue = document.getElementById("gpaValue");
+    const gpaForm = document.getElementById("gpaForm");
+    const gpaSubjectInput = document.getElementById("gpaSubjectInput");
+    const gpaScoreInput = document.getElementById("gpaScoreInput");
+    const gpaGradesList = document.getElementById("gpaGradesList");
+
+    let toastTimer = null;
 
     /**
-     * Obtiene el arreglo de IDs de lecciones completadas.
-     * @returns {Array<string>}
+     * Muestra una notificación limpia en la parte superior del panel.
+     * @param {"info"|"success"|"error"} type
+     * @param {string} message
      */
-    function getCompletedLessons() {
+    function showToast(type, message) {
+        if (!hubToast) return;
+        hubToast.className = `alert-banner hub-toast is-visible alert-banner--${type}`;
+        hubToast.textContent = message;
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            hubToast.className = "alert-banner hub-toast";
+        }, 4200);
+    }
+
+    /**
+     * Devuelve la fecha local de hoy en formato YYYY-MM-DD para controlar la racha.
+     * @returns {string}
+     */
+    function getTodayDateString() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+    }
+
+    /**
+     * Calcula la diferencia en días calendario entre dos fechas YYYY-MM-DD.
+     */
+    function diffDays(dateStrA, dateStrB) {
+        const a = new Date(dateStrA + "T00:00:00");
+        const b = new Date(dateStrB + "T00:00:00");
+        const msPerDay = 1000 * 60 * 60 * 24;
+        return Math.round((b - a) / msPerDay);
+    }
+
+    /* ==========================================================================
+       1. MOTOR DE RACHA DIARIA (STREAK ENGINE)
+       ========================================================================== */
+    function getStreakState() {
         try {
-            const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
-            const parsed = raw ? JSON.parse(raw) : [];
-            return Array.isArray(parsed) ? parsed : [];
-        } catch (error) {
-            return [];
-        }
-    }
+            const raw = localStorage.getItem(STREAK_STORAGE_KEY);
+            const parsed = raw ? JSON.parse(raw) : { count: 0, lastDate: null, lastAction: "" };
 
-    /**
-     * Guarda la lista de lecciones completadas.
-     * @param {Array<string>} ids
-     */
-    function saveCompletedLessons(ids) {
-        localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(ids));
-    }
-
-    /**
-     * Obtiene el mapa de notas por lección.
-     * @returns {Object}
-     */
-    function getNotesMap() {
-        try {
-            const raw = localStorage.getItem(NOTES_STORAGE_KEY);
-            return raw ? JSON.parse(raw) : {};
-        } catch (error) {
-            return {};
-        }
-    }
-
-    /**
-     * Guarda el mapa de notas.
-     * @param {Object} map
-     */
-    function saveNotesMap(map) {
-        localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(map));
-    }
-
-    /**
-     * Calcula y actualiza el porcentaje total de progreso del estudiante.
-     */
-    function updateOverallProgress() {
-        const totalLessons = COURSES_CATALOG.reduce((acc, course) => acc + course.lessons.length, 0);
-        const completed = getCompletedLessons();
-        const validCompletedCount = completed.filter((id) =>
-            COURSES_CATALOG.some((c) => c.lessons.some((l) => l.id === id))
-        ).length;
-
-        const percent = totalLessons > 0 ? Math.round((validCompletedCount / totalLessons) * 100) : 0;
-
-        if (overallProgressText) {
-            overallProgressText.textContent = `${percent}%`;
-        }
-        if (overallProgressBar) {
-            overallProgressBar.style.width = `${percent}%`;
-        }
-    }
-
-    /**
-     * Renderiza las tarjetas de cursos filtradas dentro del carrusel.
-     */
-    function renderCoursesCarousel() {
-        if (!carouselTrack) return;
-
-        const filtered = COURSES_CATALOG.filter((course) => {
-            const matchesSpecialty =
-                selectedSpecialty === "all" || course.specialty === selectedSpecialty;
-            const text = `${course.title} ${course.specialty} ${course.description}`.toLowerCase();
-            const matchesSearch = !searchQuery || text.includes(searchQuery.toLowerCase());
-            return matchesSpecialty && matchesSearch;
-        });
-
-        carouselTrack.innerHTML = "";
-
-        if (filtered.length === 0) {
-            carouselTrack.innerHTML =
-                '<div class="course-card"><p class="course-card__desc">No se encontraron cursos con ese filtro.</p></div>';
-            return;
-        }
-
-        filtered.forEach((course) => {
-            const slide = document.createElement("article");
-            slide.className = "mcme-carousel__slide course-card";
-            slide.innerHTML = `
-                <div>
-                    <span class="course-card__specialty">${course.specialty}</span>
-                    <h3 class="course-card__title">${course.title}</h3>
-                    <p class="course-card__desc">${course.description}</p>
-                </div>
-                <div class="course-card__footer">
-                    <span>${course.lessons.length} lecciones · ${course.duration}</span>
-                    <button type="button" class="btn btn--primary btn--sm" data-open-course="${course.id}">
-                        Abrir curso
-                    </button>
-                </div>
-            `;
-
-            const openBtn = slide.querySelector("[data-open-course]");
-            if (openBtn) {
-                openBtn.addEventListener("click", () => {
-                    selectCourse(course.id);
-                    const classroomEl = document.getElementById("classroomSection");
-                    if (classroomEl) {
-                        classroomEl.scrollIntoView({ behavior: "smooth" });
-                    }
-                });
+            // Si dejó pasar más de 1 día sin actividad, la racha se reinicia a 0
+            if (parsed.lastDate) {
+                const gap = diffDays(parsed.lastDate, getTodayDateString());
+                if (gap > 1) {
+                    return { count: 0, lastDate: null, lastAction: "Tu racha anterior expiró por inactividad." };
+                }
             }
-
-            carouselTrack.appendChild(slide);
-        });
-    }
-
-    /**
-     * Selecciona un curso y carga su primera lección en el aula virtual.
-     * @param {string} courseId
-     */
-    function selectCourse(courseId) {
-        const found = COURSES_CATALOG.find((c) => c.id === courseId) || COURSES_CATALOG[0];
-        currentCourse = found;
-        currentLesson = found.lessons[0];
-
-        if (activeCourseBadge) {
-            activeCourseBadge.textContent = `${found.specialty} · ${found.title}`;
-        }
-
-        renderLessonsList();
-        renderCurrentLesson();
-    }
-
-    /**
-     * Renderiza el temario de lecciones del curso activo.
-     */
-    function renderLessonsList() {
-        if (!lessonListEl || !currentCourse) return;
-        const completed = getCompletedLessons();
-        lessonListEl.innerHTML = "";
-
-        currentCourse.lessons.forEach((lesson) => {
-            const isCompleted = completed.includes(lesson.id);
-            const isSelected = currentLesson && currentLesson.id === lesson.id;
-
-            const li = document.createElement("li");
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = `lesson-item ${isSelected ? "is-selected" : ""}`;
-            btn.innerHTML = `
-                <span>${lesson.title}</span>
-                <span class="lesson-item__status">${isCompleted ? "✓ Completada" : "Pendiente"}</span>
-            `;
-
-            btn.addEventListener("click", () => {
-                currentLesson = lesson;
-                renderLessonsList();
-                renderCurrentLesson();
-            });
-
-            li.appendChild(btn);
-            lessonListEl.appendChild(li);
-        });
-    }
-
-    /**
-     * Muestra los detalles, estado y apuntes de la lección seleccionada.
-     */
-    function renderCurrentLesson() {
-        if (!currentLesson) return;
-
-        const completed = getCompletedLessons();
-        const isCompleted = completed.includes(currentLesson.id);
-        const notesMap = getNotesMap();
-
-        if (lessonTitleEl) lessonTitleEl.textContent = currentLesson.title;
-        if (lessonSummaryEl) lessonSummaryEl.textContent = currentLesson.summary;
-        if (lessonKeyPointEl) lessonKeyPointEl.textContent = currentLesson.keyPoint;
-
-        if (lessonStatusLabel) {
-            lessonStatusLabel.textContent = isCompleted
-                ? "Estado: Lección completada"
-                : "Estado: Pendiente por completar";
-        }
-
-        if (toggleLessonCompleteBtn) {
-            toggleLessonCompleteBtn.textContent = isCompleted
-                ? "Marcar como pendiente"
-                : "Marcar lección como completada";
-        }
-
-        if (notesTextarea) {
-            notesTextarea.value = notesMap[currentLesson.id] || "";
-        }
-        if (notesSavedFeedback) {
-            notesSavedFeedback.textContent = "";
+            return parsed;
+        } catch (error) {
+            return { count: 0, lastDate: null, lastAction: "" };
         }
     }
 
-    // Inicializar datos de perfil en el hub
-    if (studentBadgeName) {
-        studentBadgeName.textContent = activeSession.names || "Alumno MCME";
-    }
-    if (heroGreeting) {
-        heroGreeting.textContent = `Hola, ${activeSession.names || "Alumno"}`;
-    }
-    if (heroCourseCode) {
-        heroCourseCode.textContent = `Código activo: ${activeSession.courseCode || "MCME-2026-MED01"}`;
-    }
-    if (heroEmail) {
-        heroEmail.textContent = activeSession.email || "";
+    function registerStudyActivity(actionDescription) {
+        const today = getTodayDateString();
+        const state = getStreakState();
+
+        if (state.lastDate === today) {
+            // Ya había sumado racha hoy; solo actualizamos su última acción
+            state.lastAction = `Último avance hoy: ${actionDescription}`;
+        } else if (state.lastDate && diffDays(state.lastDate, today) === 1) {
+            // Día consecutivo perfecto
+            state.count += 1;
+            state.lastDate = today;
+            state.lastAction = `¡Racha incrementada hoy! (${actionDescription})`;
+        } else {
+            // Primer día de racha nueva
+            state.count = 1;
+            state.lastDate = today;
+            state.lastAction = `¡Iniciaste racha hoy! (${actionDescription})`;
+        }
+
+        localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(state));
+        renderStreak();
     }
 
-    // Cerrar sesión y regresar al login
-    if (logoutBtn) {
-        logoutBtn.addEventListener("click", () => {
-            localStorage.removeItem(SESSION_STORAGE_KEY);
-            window.location.href = "../login/login.html";
-        });
+    function renderStreak() {
+        const state = getStreakState();
+        const today = getTodayDateString();
+        const activeToday = state.lastDate === today;
+
+        if (streakDaysCount) {
+            streakDaysCount.textContent = String(state.count);
+        }
+
+        if (streakTodayBadge) {
+            streakTodayBadge.className = activeToday
+                ? "streak-status-pill streak-status-pill--active"
+                : "streak-status-pill streak-status-pill--pending";
+            streakTodayBadge.textContent = activeToday
+                ? "✓ Racha asegurada hoy"
+                : "Pendiente de registrar avance hoy";
+        }
+
+        if (streakLastAction && state.lastAction) {
+            streakLastAction.textContent = state.lastAction;
+        }
     }
 
-    // Filtros por especialidad
-    filterButtons.forEach((btn) => {
-        btn.addEventListener("click", () => {
-            filterButtons.forEach((b) => b.classList.remove("is-active"));
-            btn.classList.add("is-active");
-            selectedSpecialty = btn.getAttribute("data-specialty") || "all";
-            renderCoursesCarousel();
-        });
-    });
-
-    // Buscador en tiempo real
-    if (searchInput) {
-        searchInput.addEventListener("input", (event) => {
-            searchQuery = event.target.value.trim();
-            renderCoursesCarousel();
-        });
+    /* ==========================================================================
+       2. CURSO ACTUAL (PORCENTAJE Y MÓDULOS COMPLETADOS)
+       ========================================================================== */
+    function getCourseState() {
+        try {
+            const raw = localStorage.getItem(CURRENT_COURSE_STORAGE_KEY);
+            return raw ? JSON.parse(raw) : { ...DEFAULT_COURSE };
+        } catch (error) {
+            return { ...DEFAULT_COURSE };
+        }
     }
 
-    // Controles del carrusel
-    if (prevBtn && carouselTrack) {
-        prevBtn.addEventListener("click", () => {
-            carouselTrack.scrollBy({ left: -340, behavior: "smooth" });
-        });
-    }
-    if (nextBtn && carouselTrack) {
-        nextBtn.addEventListener("click", () => {
-            carouselTrack.scrollBy({ left: 340, behavior: "smooth" });
-        });
+    function saveCourseState(state) {
+        localStorage.setItem(CURRENT_COURSE_STORAGE_KEY, JSON.stringify(state));
     }
 
-    // Marcar / desmarcar lección completada
-    if (toggleLessonCompleteBtn) {
-        toggleLessonCompleteBtn.addEventListener("click", () => {
-            if (!currentLesson) return;
-            const completed = getCompletedLessons();
-            const exists = completed.includes(currentLesson.id);
-            const updated = exists
-                ? completed.filter((id) => id !== currentLesson.id)
-                : [...completed, currentLesson.id];
+    function renderCurrentCourse() {
+        const course = getCourseState();
+        const percent = Math.round((course.completedModules / course.totalModules) * 100);
 
-            saveCompletedLessons(updated);
-            updateOverallProgress();
-            renderLessonsList();
-            renderCurrentLesson();
-        });
+        if (currentCourseSpecialty) currentCourseSpecialty.textContent = course.specialty;
+        if (currentCourseTitle) currentCourseTitle.textContent = course.title;
+
+        if (courseModulesCounter) {
+            courseModulesCounter.textContent = `${course.completedModules} de ${course.totalModules} módulos completados`;
+        }
+        if (coursePercentCounter) {
+            coursePercentCounter.textContent = `${percent}%`;
+        }
+        if (courseProgressBar) {
+            courseProgressBar.style.width = `${percent}%`;
+        }
+
+        if (currentCourseNextStep) {
+            if (course.completedModules >= course.totalModules) {
+                currentCourseNextStep.textContent =
+                    "🎉 ¡Felicidades! Has completado todos los módulos de este curso.";
+                if (completeModuleBtn) completeModuleBtn.disabled = true;
+            } else {
+                const nextModuleTitle = course.moduleNames[course.completedModules];
+                currentCourseNextStep.textContent = `Siguiente módulo: ${nextModuleTitle}`;
+                if (completeModuleBtn) completeModuleBtn.disabled = false;
+            }
+        }
     }
 
-    // Guardar apuntes de estudio de la lección actual
-    if (saveNotesBtn && notesTextarea) {
-        saveNotesBtn.addEventListener("click", () => {
-            if (!currentLesson) return;
-            const notesMap = getNotesMap();
-            notesMap[currentLesson.id] = notesTextarea.value;
-            saveNotesMap(notesMap);
-            if (notesSavedFeedback) {
-                notesSavedFeedback.textContent = "✓ Apuntes guardados localmente.";
+    if (completeModuleBtn) {
+        completeModuleBtn.addEventListener("click", () => {
+            const course = getCourseState();
+            if (course.completedModules < course.totalModules) {
+                course.completedModules += 1;
+                saveCourseState(course);
+                renderCurrentCourse();
+                registerStudyActivity(`Módulo ${course.completedModules} completado`);
+                showToast("success", `Avance guardado: llevas ${course.completedModules} de ${course.totalModules} módulos.`);
             }
         });
     }
 
-    // Renderizado inicial
-    updateOverallProgress();
-    renderCoursesCarousel();
-    selectCourse(COURSES_CATALOG[0].id);
-})();
+    if (resetModulesBtn) {
+        resetModulesBtn.addEventListener("click", () => {
+            saveCourseState({ ...DEFAULT_COURSE, completedModules: 0 });
+            renderCurrentCourse();
+            showToast("info", "Progreso de demostración reiniciado a 0 módulos.");
+        });
+    }
+
+    // Nota rápida de estudio (suma racha)
+    if (quickNoteForm && quickNoteInput) {
+        quickNoteForm.addEventListener("submit", (event) => {
