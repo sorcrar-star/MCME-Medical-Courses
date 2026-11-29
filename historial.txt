@@ -8,24 +8,37 @@ ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
 /MCME-Medical-Courses
   ├── historial.txt       --> Bitácora técnica y arquitectura del proyecto.
   ├── login.html          --> Pantalla de acceso, registro y vinculación Google.
-  ├── index.html          --> Hub principal (Dashboard del estudiante).
+  ├── index.html          --> Hub principal (Dashboard del estudiante) [Pendiente].
   ├── /assets             --> Recursos multimedia (Logotipo: MCME.png).
-  ├── /css                --> Hojas de estilo globales, temas (Light/Dark) y UI.
-  └── /js                 --> Lógica de negocio, simulación de DB y autenticación.
+  ├── /css
+  │     ├── variables.css --> Tokens de diseño (celeste clínico, modo claro/oscuro).
+  │     ├── base.css      --> Reset global, tipografía base y alertas.
+  │     ├── buttons.css   --> Estilos dedicados a botones y estados.
+  │     ├── carousel.css  --> Estructura base para carruseles del hub.
+  │     └── login.css     --> Estilos exclusivos de la vista de login/registro.
+  └── /js                 --> Lógica de negocio, simulación de DB y autenticación [Siguiente].
 
 [DECISIONES DE ARQUITECTURA]
 1. Cero dependencias externas pesadas: Garantiza máxima velocidad de carga,
    mantenimiento sencillo y compatibilidad total a largo plazo.
-2. Sistema de Diseño (Design Tokens): Uso de variables CSS nativas para
+2. CSS Modular por Componente: Se separa variables.css y base.css de componentes
+   dedicados (buttons.css, carousel.css, login.css) para evitar colapsos
+   conforme crezca la plataforma.
+3. Sistema de Diseño (Design Tokens): Uso de variables CSS nativas para
    permitir cambio instantáneo entre Modo Claro y Modo Oscuro, manteniendo una
    estética clínica premium (tonos celestes suaves, degradados tipo Apple/Google).
-3. Capa de Datos Desacoplada: En Fase 1 se utiliza un archivo JS simulado y
-   LocalStorage. En Fase 2 (Backend), solo se modificará la capa de servicios
-   en /js para conectar con API REST / Base de Datos real sin tocar el HTML/CSS.
-4. Seguridad de Acceso: Validación mediante Códigos de Compra únicos requeridos
-   tanto en registro tradicional como en registro mediante Google OAuth.
+4. Capa de Datos Desacoplada: En Fase 1 se utiliza almacenamiento local y
+   archivos de datos simulados. En Fase 2 (Backend), solo se modificará la capa
+   de servicios en /js para conectar con API REST / Base de Datos real.
+5. Seguridad de Acceso: Validación mediante Códigos de Compra requeridos tanto
+   en registro tradicional como al crear/vincular cuenta mediante Google.
 
 [HISTORIAL DE VERSIONES Y AVANCES]
 - v0.1.0 (Inicio): Creación de estructura de carpetas enterprise, configuración
-  de entorno local con Live Server y creación de bitácora historial.txt.
+  de entorno local con Live Server, instalación/configuración de Git y creación
+  de bitácora historial.txt.
+- v0.2.0 (UI Acceso): Creación de css/variables.css, css/base.css,
+  css/buttons.css, css/carousel.css, css/login.css y login.html con soporte
+  para logo MCME.png, cambio de tema claro/oscuro, registro completo y flujo
+  previo de código de compra con Google.
 ================================================================================
