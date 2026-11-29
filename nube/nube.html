@@ -2,16 +2,19 @@
 <html lang="es" data-theme="light">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <title>Nube Multimedia | MCME Medical Courses</title>
 
-    <!-- Reutiliza variables, base, botones, sidebar y carruseles globales -->
-    <link rel="stylesheet" href="../css/variables.css" />
-    <link rel="stylesheet" href="../css/base.css" />
-    <link rel="stylesheet" href="../css/buttons.css" />
-    <link rel="stylesheet" href="../css/sidebar.css" />
-    <link rel="stylesheet" href="../css/carousel.css" />
-    <link rel="stylesheet" href="nube.css" />
+    <link rel="stylesheet" href="../css/variables.css?v=0.6.0" />
+    <link rel="stylesheet" href="../css/base.css?v=0.6.0" />
+    <link rel="stylesheet" href="../css/buttons.css?v=0.6.0" />
+    <link rel="stylesheet" href="../css/sidebar.css?v=0.6.0" />
+    <link rel="stylesheet" href="../css/carousel.css?v=0.6.0" />
+    <link rel="stylesheet" href="nube.css?v=0.6.0" />
+    <link rel="stylesheet" href="../css/responsive.css?v=0.6.0" />
 </head>
 <body data-page="nube">
     <div id="globalSidebarMount"></div>
@@ -25,7 +28,7 @@
                             type="button"
                             id="sidebarToggleBtn"
                             class="sidebar-trigger-btn"
-                            aria-label="Abrir menú (Ctrl+B)"
+                            aria-label="Abrir menú"
                         >
                             <span class="sidebar-trigger-btn__bars" aria-hidden="true">
                                 <span></span>
@@ -48,7 +51,6 @@
                     </div>
 
                     <div class="cloud-topbar__right">
-                        <!-- Solo visible cuando inicia sesión un Maestro -->
                         <button
                             type="button"
                             id="openUploadStudioBtn"
@@ -74,7 +76,6 @@
             <main class="cloud-content">
                 <div id="cloudToast" class="alert-banner" role="status" aria-live="polite"></div>
 
-                <!-- ESTUDIO DE CARGA DOCENTE (Solo para rol Maestro, con etiquetas obligatorias) -->
                 <section id="teacherUploadStudio" class="teacher-upload-panel" aria-label="Subir nueva videoclase">
                     <div>
                         <span class="v-tag">Estudio Docente MCME</span>
@@ -137,7 +138,7 @@
                                 <option value="">Selecciona nivel...</option>
                                 <option value="Básico">Básico</option>
                                 <option value="Intermedio">Intermedio</option>
-                                <option value="Avanzado">Avanzado</option>
+                                <option value="Avanzado">Avanzado</button>
                             </select>
                         </div>
 
@@ -172,7 +173,6 @@
                     </form>
                 </section>
 
-                <!-- CLASE DESTACADA ESTILO NETFLIX -->
                 <section id="cloudBillboard" class="cloud-billboard" aria-label="Clase destacada">
                     <div id="billboardTags" class="cloud-billboard__tags"></div>
                     <h1 id="billboardTitle" class="cloud-billboard__title">Cargando catálogo...</h1>
@@ -184,7 +184,6 @@
                     </div>
                 </section>
 
-                <!-- FILTROS POR NIVEL -->
                 <div class="cloud-filters-bar">
                     <div class="level-pills" role="group" aria-label="Filtrar por nivel">
                         <button type="button" class="level-pill is-active" data-level="all">Todos los niveles</button>
@@ -194,13 +193,11 @@
                     </div>
                 </div>
 
-                <!-- CONTENEDOR DINÁMICO DE CARRUSELES POR MATERIA -->
                 <div id="cloudRowsContainer" style="display: flex; flex-direction: column; gap: 28px;"></div>
             </main>
         </div>
     </div>
 
-    <!-- REPRODUCTOR MODAL -->
     <div id="playerModal" class="player-modal" aria-hidden="true">
         <div class="player-dialog">
             <div class="player-dialog__top">
@@ -212,14 +209,15 @@
                     Cerrar ✕
                 </button>
             </div>
-            <video id="cloudVideoElement" class="player-video" controls></video>
+            <video id="cloudVideoElement" class="player-video" controls playsinline webkit-playsinline></video>
         </div>
     </div>
 
-    <script src="../js/theme.js"></script>
-    <script src="../js/users-mock.js"></script>
-    <script src="../js/academic-store.js"></script>
-    <script src="../js/sidebar.js"></script>
-    <script src="nube.js"></script>
+    <script src="../js/responsive-device.js?v=0.6.0"></script>
+    <script src="../js/theme.js?v=0.6.0"></script>
+    <script src="../js/users-mock.js?v=0.6.0"></script>
+    <script src="../js/academic-store.js?v=0.6.0"></script>
+    <script src="../js/sidebar.js?v=0.6.0"></script>
+    <script src="nube.js?v=0.6.0"></script>
 </body>
 </html>

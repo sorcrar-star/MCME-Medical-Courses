@@ -1,9 +1,10 @@
 /* ==========================================================================
-   MCME Medical Courses - Componente Global Reutilizable: Sidebar Inteligente
+   MCME Medical Courses - Componente Global: Sidebar + Dock Móvil + Gestos
    Archivo: js/sidebar.js
-   Propósito: Renderizar el panel lateral adaptando sus herramientas según el
-              rol activo ("student" vs "teacher"), incluyendo Nube activa,
-              herramienta "Apps" y atajo de teclado Ctrl+B.
+   Versión: v0.6.0
+   Propósito: Renderizar el cajón lateral según rol ("student" | "teacher"),
+              inyectar automáticamente la barra inferior estilo App en móviles
+              y soportar gestos táctiles Swipe en Android, iPhone e iPad.
    ========================================================================== */
 
 (function initGlobalSidebarModule() {
@@ -26,8 +27,8 @@
     const session = getSessionData();
     const isTeacher = Boolean(session && session.role === "teacher");
     const homeHref = isTeacher ? "../maestro/maestro.html" : "../inicio/inicio.html";
+    const homeId = isTeacher ? "maestro" : "inicio";
 
-    // Construcción dinámica de grupos según el rol del usuario
     const navGroups = [];
 
     if (isTeacher) {
@@ -118,6 +119,7 @@
     const userEmail = (session && session.email) || "correo@mcme.edu";
     const roleLabel = isTeacher ? "Catedrático / Maestro" : "Estudiante";
 
+    // Incluye tanto el cajón lateral como el Dock Inferior Automático para celulares
     mountPoint.innerHTML = `
         <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
 
@@ -148,8 +150,7 @@
                         type="button"
                         id="sidebarCloseBtn"
                         class="app-sidebar__close"
-                        aria-label="Cerrar menú lateral (Escape o Ctrl+B)"
-                        title="Cerrar menú (Esc)"
+                        aria-label="Cerrar menú lateral"
                     >
                         ✕
                     </button>
@@ -171,12 +172,38 @@
                 </button>
             </div>
         </aside>
+
+        <!-- Barra inferior táctil automática en teléfonos Android / iOS -->
+        <nav class="mobile-bottom-dock" aria-label="Acceso rápido móvil">
+            <a href="${homeHref}" class="mobile-bottom-dock__item ${activePageId === homeId ? "is-active" : ""}">
+                <span class="mobile-bottom-dock__icon" aria-hidden="true">${isTeacher ? "🩺" : "🏠"}</span>
+                <span>Inicio</span>
+            </a>
+            <a href="../nube/nube.html" class="mobile-bottom-dock__item ${activePageId === "nube" ? "is-active" : ""}">
+                <span class="mobile-bottom-dock__icon" aria-hidden="true">☁️</span>
+                <span>Nube</span>
+            </a>
+            <button
+                type="button"
+                class="mobile-bottom-dock__item"
+                data-future-route="../cursos/cursos.html"
+                data-module-name="Cursos y Módulos"
+            >
+                <span class="mobile-bottom-dock__icon" aria-hidden="true">📚</span>
+                <span>Cursos</span>
+            </button>
+            <button type="button" id="mobileDockMenuBtn" class="mobile-bottom-dock__item">
+                <span class="mobile-bottom-dock__icon" aria-hidden="true">☰</span>
+                <span>Menú</span>
+            </button>
+        </nav>
     `;
 
     const appSidebar = document.getElementById("appSidebar");
     const sidebarOverlay = document.getElementById("sidebarOverlay");
     const sidebarCloseBtn = document.getElementById("sidebarCloseBtn");
     const sidebarToggleBtn = document.getElementById("sidebarToggleBtn");
+    const mobileDockMenuBtn = document.getElementById("mobileDockMenuBtn");
     const logoutBtn = document.getElementById("logoutBtn");
     const futureLinks = mountPoint.querySelectorAll("[data-future-route]");
 
@@ -211,9 +238,16 @@
             toggleSidebar();
         });
     }
+    if (mobileDockMenuBtn) {
+        mobileDockMenuBtn.addEventListener("click", (event) => {
+            event.stopPropagation();
+            toggleSidebar();
+        });
+    }
     if (sidebarCloseBtn) sidebarCloseBtn.addEventListener("click", closeSidebar);
     if (sidebarOverlay) sidebarOverlay.addEventListener("click", closeSidebar);
 
+    // Atajos de teclado en escritorio / iPad con teclado (Ctrl+B / Cmd+B / Esc)
     document.addEventListener("keydown", (event) => {
         const isCtrlOrCmdB =
             (event.ctrlKey || event.metaKey) &&
@@ -231,6 +265,43 @@
             closeSidebar();
         }
     });
+
+    // Gestos táctiles nativos (Swipe desde el borde izquierdo para abrir / hacia la izquierda para cerrar)
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    document.addEventListener(
+        "touchstart",
+        (event) => {
+            if (!event.touches || event.touches.length !== 1) return;
+            touchStartX = event.touches[0].clientX;
+            touchStartY = event.touches[0].clientY;
+        },
+        { passive: true }
+    );
+
+    document.addEventListener(
+        "touchend",
+        (event) => {
+            if (!event.changedTouches || event.changedTouches.length !== 1) return;
+            const deltaX = event.changedTouches[0].clientX - touchStartX;
+            const deltaY = Math.abs(event.changedTouches[0].clientY - touchStartY);
+
+            // Evita interferir con scroll vertical normal
+            if (deltaY > 60) return;
+
+            const isOpen = appSidebar && appSidebar.classList.contains("is-open");
+
+            // Deslizar desde el borde izquierdo (primeros 28px) hacia la derecha abre el menú
+            if (!isOpen && touchStartX <= 28 && deltaX > 65) {
+                openSidebar();
+            } else if (isOpen && deltaX < -65) {
+                // Deslizar hacia la izquierda cierra el menú abierto
+                closeSidebar();
+            }
+        },
+        { passive: true }
+    );
 
     if (logoutBtn) {
         logoutBtn.addEventListener("click", () => {

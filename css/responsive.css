@@ -1,0 +1,283 @@
+/* ==========================================================================
+   MCME Medical Courses - Componente Global: Adaptación Móvil y Tabletas
+   Archivo: css/responsive.css
+   Versión: v0.6.0
+   Propósito: Optimizar automáticamente todas las vistas para Android, iOS
+              (iPhone) y iPadOS (iPad), respetando Safe Areas, ergonomía táctil
+              de 44px, prevención de auto-zoom en iOS y barra móvil inferior.
+   ========================================================================== */
+
+:root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --mobile-dock-height: 68px;
+}
+
+/* Ergonomía general para pantallas táctiles (Android, iPhone y iPad) */
+html[data-touch="true"] {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+}
+
+html[data-touch="true"] body {
+    overscroll-behavior-y: none;
+}
+
+/* CRÍTICO PARA iOS / iPadOS: evita que Safari haga zoom brusco al tocar inputs */
+html[data-os="ios"] input,
+html[data-os="ios"] select,
+html[data-os="ios"] textarea,
+html[data-os="ipados"] input,
+html[data-os="ipados"] select,
+html[data-os="ipados"] textarea,
+html[data-viewport="mobile"] input,
+html[data-viewport="mobile"] select,
+html[data-viewport="mobile"] textarea {
+    font-size: 16px !important;
+}
+
+/* Área mínima táctil recomendada por Apple HIG y Google Material (44px) */
+html[data-touch="true"] .btn,
+html[data-touch="true"] .btn--sm,
+html[data-touch="true"] .sidebar-trigger-btn,
+html[data-touch="true"] .btn--theme,
+html[data-touch="true"] .app-sidebar__link {
+    min-height: 44px;
+}
+
+/* Deslizamiento nativo suave en carruseles para dedos en iOS y Android */
+.mcme-carousel__track {
+    -webkit-overflow-scrolling: touch;
+}
+
+html[data-touch="true"] .mcme-carousel__controls {
+    display: none;
+}
+
+/* ==========================================================================
+   BARRA INFERIOR FLOTANTE ESTILO APP NATIVA (Solo activa en Teléfonos)
+   ========================================================================== */
+.mobile-bottom-dock {
+    display: none;
+}
+
+html[data-viewport="mobile"] .mobile-bottom-dock {
+    position: fixed;
+    left: max(12px, var(--safe-left));
+    right: max(12px, var(--safe-right));
+    bottom: calc(10px + var(--safe-bottom));
+    height: var(--mobile-dock-height);
+    z-index: 80;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    padding: 6px 8px;
+    border-radius: 22px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 18px 42px -10px rgba(2, 18, 36, 0.38);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+}
+
+.mobile-bottom-dock__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 100%;
+    border-radius: 16px;
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-size: 0.68rem;
+    font-weight: 700;
+    transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.mobile-bottom-dock__item:active {
+    transform: scale(0.94);
+}
+
+.mobile-bottom-dock__icon {
+    font-size: 1.18rem;
+    line-height: 1;
+}
+
+.mobile-bottom-dock__item.is-active {
+    color: var(--text-accent);
+    background: var(--brand-gradient-soft);
+}
+
+/* Deja espacio inferior en páginas internas para que el dock nunca tape botones */
+html[data-viewport="mobile"] .dashboard-main,
+html[data-viewport="mobile"] .teacher-main,
+html[data-viewport="mobile"] .cloud-main {
+    padding-bottom: calc(var(--mobile-dock-height) + var(--safe-bottom) + 34px) !important;
+}
+
+/* ==========================================================================
+   VISTA TABLETA / iPad (Portrait & Landscape: 768px - 1180px o data-viewport="tablet")
+   ========================================================================== */
+html[data-viewport="tablet"] .dashboard-topbar__inner,
+html[data-viewport="tablet"] .teacher-topbar__inner,
+html[data-viewport="tablet"] .cloud-topbar__inner {
+    padding: calc(12px + var(--safe-top)) max(22px, var(--safe-right)) 12px max(22px, var(--safe-left));
+}
+
+html[data-viewport="tablet"] .dashboard-content,
+html[data-viewport="tablet"] .teacher-content,
+html[data-viewport="tablet"] .cloud-content {
+    padding-left: max(22px, var(--safe-left));
+    padding-right: max(22px, var(--safe-right));
+    gap: 22px;
+}
+
+html[data-viewport="tablet"] .bento-row-primary,
+html[data-viewport="tablet"] .teacher-row-top {
+    grid-template-columns: 1.35fr 1fr;
+    gap: 18px;
+}
+
+html[data-viewport="tablet"] .bento-row-secondary,
+html[data-viewport="tablet"] .teacher-row-bottom {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+/* En iPad la tercera tarjeta ocupa el ancho inferior limpio para no apretarse */
+html[data-viewport="tablet"] .bento-row-secondary > :last-child,
+html[data-viewport="tablet"] .teacher-row-bottom > :last-child {
+    grid-column: 1 / -1;
+}
+
+html[data-viewport="tablet"] .video-tile {
+    min-width: 265px;
+    max-width: 285px;
+}
+
+/* ==========================================================================
+   VISTA TELÉFONO / CELULAR (Android & iPhone: data-viewport="mobile")
+   ========================================================================== */
+html[data-viewport="mobile"] .auth-page {
+    min-height: calc(var(--app-vh, 1vh) * 100);
+    justify-content: flex-start;
+    padding: calc(16px + var(--safe-top)) max(14px, var(--safe-left)) calc(28px + var(--safe-bottom)) max(14px, var(--safe-right));
+}
+
+html[data-viewport="mobile"] .auth-card {
+    padding: 22px 18px;
+    border-radius: 20px;
+}
+
+html[data-viewport="mobile"] .dashboard-topbar__inner,
+html[data-viewport="mobile"] .teacher-topbar__inner,
+html[data-viewport="mobile"] .cloud-topbar__inner {
+    padding: calc(10px + var(--safe-top)) max(14px, var(--safe-right)) 10px max(14px, var(--safe-left));
+    gap: 10px;
+}
+
+/* Compacta botones de cabecera en celulares para que nunca se encimen */
+html[data-viewport="mobile"] #themeLabel,
+html[data-viewport="mobile"] .teacher-role-chip {
+    display: none;
+}
+
+html[data-viewport="mobile"] .btn--theme {
+    padding: 8px 12px;
+}
+
+html[data-viewport="mobile"] .dashboard-topbar__brand-mini,
+html[data-viewport="mobile"] .teacher-topbar__brand-mini {
+    width: 82px;
+}
+
+html[data-viewport="mobile"] .dashboard-content,
+html[data-viewport="mobile"] .teacher-content,
+html[data-viewport="mobile"] .cloud-content,
+html[data-viewport="mobile"] .hub-toast-wrap,
+html[data-viewport="mobile"] .teacher-toast-wrap {
+    padding-left: max(14px, var(--safe-left));
+    padding-right: max(14px, var(--safe-right));
+}
+
+html[data-viewport="mobile"] .dashboard-content,
+html[data-viewport="mobile"] .teacher-content,
+html[data-viewport="mobile"] .cloud-content {
+    padding-top: 20px;
+    gap: 18px;
+}
+
+html[data-viewport="mobile"] .bento-row-primary,
+html[data-viewport="mobile"] .bento-row-secondary,
+html[data-viewport="mobile"] .teacher-row-top,
+html[data-viewport="mobile"] .teacher-row-bottom {
+    grid-template-columns: 1fr !important;
+    gap: 16px;
+}
+
+html[data-viewport="mobile"] .dash-card,
+html[data-viewport="mobile"] .t-card {
+    padding: 20px 18px;
+    border-radius: 20px;
+    gap: 16px;
+}
+
+html[data-viewport="mobile"] .welcome-banner__title,
+html[data-viewport="mobile"] .teacher-welcome__title {
+    font-size: 1.48rem;
+}
+
+html[data-viewport="mobile"] .current-course__title {
+    font-size: 1.28rem;
+}
+
+html[data-viewport="mobile"] .current-course__actions,
+html[data-viewport="mobile"] .zoom-actions,
+html[data-viewport="mobile"] .pacing-actions {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+html[data-viewport="mobile"] .current-course__actions .btn,
+html[data-viewport="mobile"] .zoom-actions .btn,
+html[data-viewport="mobile"] .pacing-actions .btn {
+    width: 100%;
+}
+
+/* Cajón lateral adaptado al Notch / Safe Area de iPhone y Android */
+html[data-viewport="mobile"] .app-sidebar {
+    top: calc(8px + var(--safe-top));
+    bottom: calc(8px + var(--safe-bottom));
+    left: max(8px, var(--safe-left));
+    width: calc(100vw - 24px);
+    max-width: 320px;
+    padding: 18px 16px;
+}
+
+/* Nube en teléfonos */
+html[data-viewport="mobile"] .cloud-search-wrap {
+    order: 3;
+    min-width: 100%;
+    max-width: 100%;
+}
+
+html[data-viewport="mobile"] .cloud-billboard {
+    padding: 24px 20px;
+    border-radius: 20px;
+}
+
+html[data-viewport="mobile"] .cloud-billboard__title {
+    font-size: 1.38rem;
+}
+
+html[data-viewport="mobile"] .video-tile {
+    min-width: 250px;
+    max-width: 265px;
+}
+
+html[data-viewport="mobile"] .gpa-drawer {
+    grid-template-columns: 1fr;
+}

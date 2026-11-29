@@ -4,7 +4,7 @@ TIPO: Plataforma LMS (Learning Management System) de Educación Médica Online
 ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
 ================================================================================
 
-[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v0.5.2)]
+[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v0.6.0)]
 /MCME-Medical-Courses
   ├── historial.txt             --> Bitácora técnica y mapa maestro de rutas.
   ├── /assets                   --> Recursos multimedia (mcme-logo.svg y MCME.png).
@@ -13,40 +13,30 @@ ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
   │     ├── base.css            --> Reset global, lienzo full-screen y alertas.
   │     ├── buttons.css         --> Estilos dedicados a botones y estados.
   │     ├── sidebar.css         --> Cajón lateral flotante (Drawer) + kbd Ctrl+B.
-  │     └── carousel.css        --> Carruseles horizontales activos en /nube/.
+  │     ├── carousel.css        --> Carruseles horizontales con soporte táctil.
+  │     └── responsive.css      --> Adaptación automática iOS, iPadOS y Android + Dock móvil.
   ├── /js                       --> Lógica global compartida:
+  │     ├── responsive-device.js--> Detección automática de OS/Viewport y --app-vh real.
   │     ├── theme.js            --> Controlador global de modo claro/oscuro.
   │     ├── users-mock.js       --> DB usuarios, roles y motor OTP recuperación de clave.
   │     ├── academic-store.js   --> Store relacional compartido Maestro <-> Alumnos.
-  │     └── sidebar.js          --> Sidebar dinámico por rol + Apps + Nube activa.
-  ├── /login                    --> Acceso Estudiante, Registro, Maestro y Recuperación:
-  │     ├── login.html          --> Formularios con Ver/Ocultar clave y asistente 3 pasos.
-  │     ├── login.css           --> Estilos de acceso, ojo vectorial y flujo OTP.
-  │     ├── auth.js             --> Controlador de acceso por rol y cambio de contraseña.
-  │     └── login-animations.js --> Micro-interacciones visuales.
-  ├── /inicio                   --> Centro de Mando del Estudiante:
-  │     ├── inicio.html, inicio.css, inicio.js, inicio-animations.js
-  ├── /maestro                  --> Centro de Mando del Maestro / Profesor:
-  │     ├── maestro.html, maestro.css, maestro.js
-  └── /nube                     --> Plataforma de Videoclases estilo Streaming (Netflix):
-        ├── nube.html, nube.css, nube.js
+  │     └── sidebar.js          --> Sidebar por rol + Dock inferior móvil + gestos Swipe.
+  ├── /login                    --> Acceso Estudiante, Registro, Maestro y Recuperación.
+  ├── /inicio                   --> Centro de Mando del Estudiante.
+  ├── /maestro                  --> Centro de Mando del Maestro / Profesor.
+  └── /nube                     --> Plataforma de Videoclases estilo Streaming (Netflix).
 
-[CONTRATO PREPARADO PARA BACKEND (RECUPERACIÓN DE CONTRASEÑA - FASE 2)]
-1. POST /api/auth/forgot-password   -> Recibe { email }, envía OTP por correo SMTP/API.
-2. POST /api/auth/verify-reset-code -> Recibe { email, code }, valida expiración (10 min).
-3. POST /api/auth/reset-password    -> Recibe { email, code, newPassword }, hashea clave
-                                       en base de datos SQL e invalida token OTP.
-* En Fase 1 Local usa "mcme_password_reset_tokens_v1" y bandeja simulada en UI.
-
-[CREDENCIALES INICIALES DE PRUEBA (EDITABLES CON RECUPERACIÓN)]
-- Estudiante: prueba@gmail.com  | Contraseña inicial: Hola1234 -> /inicio/inicio.html
-- Maestro:    maestro@gmail.com | Contraseña inicial: Hola1234 -> /maestro/maestro.html
+[SOPORTE AUTOMÁTICO MÓVIL Y TABLETA (v0.6.0)]
+- Atributos dinámicos en <html>: data-os ("ios" | "ipados" | "android" | "desktop-os"),
+  data-viewport ("mobile" | "tablet" | "desktop"), data-touch y data-orientation.
+- Safe Areas activas (env(safe-area-inset-*)) para Notch/Dynamic Island en iOS.
+- Prevención de auto-zoom en Safari iOS (inputs forzados a 16px en pantallas táctiles).
+- Reproducción inline de video en iPhone/iPad (playsinline).
+- Barra inferior flotante automática (.mobile-bottom-dock) en celulares y gestos Swipe.
 
 [HISTORIAL DE VERSIONES]
-- v0.1.0 - v0.4.3: Cimientos, CSS modular, Login, Centro de Mando Alumno y Sidebar Ctrl+B.
-- v0.5.0 - v0.5.1: Ecosistema Maestro, academic-store.js, Nube estilo Netflix y blindaje de errores.
-- v0.5.2 (Ver/Ocultar Contraseña + Recuperación OTP 3 Pasos): Botón vectorial universal
-  para mostrar/ocultar contraseñas en todos los formularios (Alumno y Maestro) y flujo
-  completo de recuperación de contraseña por código de seguridad de 6 dígitos que
-  reescribe la base de datos local y deja listo el contrato para Backend.
+- v0.1.0 - v0.5.2: Cimientos, Login, Roles Alumno/Maestro, Recuperación OTP y Nube.
+- v0.6.0 (Ecosistema Móvil y Tableta iOS/iPadOS/Android): Creación de
+  js/responsive-device.js y css/responsive.css, activación automática de vistas
+  para teléfonos y tabletas, barra inferior táctil y gestos Swipe en todas las páginas.
 ================================================================================
