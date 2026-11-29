@@ -1,7 +1,7 @@
 /* ==========================================================================
-   MCME Medical Courses - Controlador del Panel de Maestro (Datos Reales)
+   MCME Medical Courses - Controlador Bento del Maestro (Con "Ver más")
    Archivo: maestro/maestro.js
-   Versión: v0.6.1
+   Versión: v0.6.2
    ========================================================================== */
 
 (function initTeacherDashboard() {
@@ -36,13 +36,13 @@
     const zoomUrlInput = document.getElementById("zoomUrlInput");
 
     const pacingBodyArea = document.getElementById("pacingBodyArea");
-    const studentsCountPill = document.getElementById("studentsCountPill");
-    const studentsStatusList = document.getElementById("studentsStatusList");
 
-    const chatsCountPill = document.getElementById("chatsCountPill");
+    const studentsSeeMoreBtn = document.getElementById("studentsSeeMoreBtn");
+    const studentsPrimaryList = document.getElementById("studentsPrimaryList");
+    const studentsMorePanel = document.getElementById("studentsMorePanel");
+    const studentsExtraList = document.getElementById("studentsExtraList");
+
     const teacherChatsBody = document.getElementById("teacherChatsBody");
-
-    const mentionsCountPill = document.getElementById("mentionsCountPill");
     const forumMentionsBody = document.getElementById("forumMentionsBody");
 
     let toastTimer = null;
@@ -64,13 +64,13 @@
         }
     });
 
-    function buildDevPlaceholderHTML(targetFeature, requiredCodeWork) {
+    function buildSoftPendingBox(featureLabel, targetModuleInCode) {
         return `
-            <div class="dev-empty-state">
-                <span class="dev-empty-state__badge">Pendiente de conexión</span>
-                <p class="dev-empty-state__msg">
-                    Para que se muestre <strong>${targetFeature}</strong> aquí, se tiene que trabajar
-                    <span class="dev-empty-state__code">${requiredCodeWork}</span> en el código.
+            <div class="soft-pending-box">
+                <span class="soft-pending-box__title">Sin ${featureLabel.toLowerCase()} activos</span>
+                <p class="soft-pending-box__note">
+                    Para que se muestre ${featureLabel} aquí, se tiene que trabajar
+                    <span class="soft-pending-box__route">${targetModuleInCode}</span> en el código.
                 </p>
             </div>
         `;
@@ -81,9 +81,9 @@
         const nextClass = store.getNextLiveClass();
 
         if (!nextClass) {
-            liveClassDisplayArea.innerHTML = buildDevPlaceholderHTML(
-                "tu Siguiente Clase automática desde la agenda",
-                "/calendario/calendario.html (o pulsa '+ Configurar clase' arriba para registrar una clase real ahora)"
+            liveClassDisplayArea.innerHTML = buildSoftPendingBox(
+                "tu Siguiente Clase automática",
+                "Calendario (/calendario/) o pulsa '+ Programar' arriba"
             );
             return;
         }
@@ -101,7 +101,7 @@
                     Copiar enlace
                 </button>
                 <button type="button" id="clearZoomRealBtn" class="btn--link" style="font-size: 0.8rem; margin-left: auto;">
-                    Finalizar sesión
+                    Archivar
                 </button>
             </div>
         `;
@@ -112,23 +112,22 @@
         if (copyBtn) {
             copyBtn.addEventListener("click", () => {
                 if (navigator.clipboard) navigator.clipboard.writeText(nextClass.zoomUrl);
-                showToast("success", "Enlace copiado al portapapeles.");
+                showToast("success", "Enlace de Zoom copiado.");
             });
         }
         if (clearBtn) {
             clearBtn.addEventListener("click", () => {
                 store.clearNextLiveClass();
                 renderNextClass();
-                showToast("info", "Sesión de Zoom archivada.");
+                showToast("info", "Sesión archivada.");
             });
         }
     }
 
     if (toggleScheduleZoomBtn && zoomConfigForm) {
         toggleScheduleZoomBtn.addEventListener("click", () => {
-            const willOpen = zoomConfigForm.style.display === "none";
-            zoomConfigForm.style.display = willOpen ? "flex" : "none";
-            toggleScheduleZoomBtn.textContent = willOpen ? "Cerrar" : "+ Configurar clase";
+            const expanded = zoomConfigForm.classList.toggle("is-expanded");
+            toggleScheduleZoomBtn.textContent = expanded ? "Ocultar ▴" : "+ Programar ▾";
         });
 
         zoomConfigForm.addEventListener("submit", (event) => {
@@ -145,11 +144,25 @@
             }
 
             zoomConfigForm.reset();
-            zoomConfigForm.style.display = "none";
-            toggleScheduleZoomBtn.textContent = "+ Configurar clase";
+            zoomConfigForm.classList.remove("is-expanded");
+            toggleScheduleZoomBtn.textContent = "+ Programar ▾";
             renderNextClass();
-            showToast("success", "Siguiente clase vía Zoom programada.");
+            showToast("success", "Clase vía Zoom programada.");
         });
+    }
+
+    function buildStudentItemHTML(stu) {
+        return `
+            <li class="feed-item">
+                <div class="feed-item__top">
+                    <span class="feed-item__name">${stu.names}</span>
+                    <span class="status-badge ${stu.isBehind ? "status-badge--behind" : "status-badge--ontrack"}">
+                        ${stu.isBehind ? "Atrasado" : "Al día"}
+                    </span>
+                </div>
+                <span class="feed-item__meta">${stu.email} · Código: ${stu.courseCode}</span>
+            </li>
+        `;
     }
 
     function renderPacingAndStudents() {
@@ -157,9 +170,9 @@
 
         if (pacingBodyArea) {
             if (pacing.totalModules === 0 && pacing.totalTasks === 0) {
-                pacingBodyArea.innerHTML = buildDevPlaceholderHTML(
-                    "el cierre oficial de Módulos y Tareas",
-                    "/cursos/crear-curso.html y /cursos/crear-modulo.html"
+                pacingBodyArea.innerHTML = buildSoftPendingBox(
+                    "el cierre de Módulos y Tareas",
+                    "Creación de Curso y Módulos (/cursos/)"
                 );
             } else {
                 pacingBodyArea.innerHTML = `
@@ -178,63 +191,48 @@
         }
 
         const report = store.getStudentsProgressReport();
-        if (studentsCountPill) {
-            studentsCountPill.textContent = `${report.length} ${report.length === 1 ? "alumno" : "alumnos"}`;
+        if (!studentsPrimaryList) return;
+
+        // Muestra solo los primeros 2 alumnos a la vista y el resto bajo "Ver más"
+        const firstTwo = report.slice(0, 2);
+        const rest = report.slice(2);
+
+        studentsPrimaryList.innerHTML = firstTwo.map(buildStudentItemHTML).join("");
+
+        if (rest.length > 0 && studentsSeeMoreBtn && studentsExtraList) {
+            studentsSeeMoreBtn.style.display = "inline-flex";
+            studentsSeeMoreBtn.textContent = `Ver ${rest.length} más ▾`;
+            studentsExtraList.innerHTML = rest.map(buildStudentItemHTML).join("");
+        } else if (studentsSeeMoreBtn) {
+            studentsSeeMoreBtn.style.display = "none";
         }
+    }
 
-        if (!studentsStatusList) return;
-        studentsStatusList.innerHTML = "";
-
-        if (report.length === 0) {
-            studentsStatusList.innerHTML = `
-                <li>${buildDevPlaceholderHTML("alumnos inscritos", "nuevos registros reales desde /login/login.html")}</li>
-            `;
-            return;
-        }
-
-        report.forEach((stu) => {
-            const li = document.createElement("li");
-            li.className = "feed-item";
-            li.innerHTML = `
-                <div class="feed-item__top">
-                    <span class="feed-item__name">${stu.names}</span>
-                    <span class="status-badge ${stu.isBehind ? "status-badge--behind" : "status-badge--ontrack"}">
-                        ${stu.isBehind ? "Atrasado" : "Al día"}
-                    </span>
-                </div>
-                <p class="feed-item__text">
-                    Correo real: ${stu.email} · Código vinculado: <strong>${stu.courseCode}</strong>
-                </p>
-                <span class="feed-item__meta">
-                    Módulos completados: ${stu.completedModules} · Tareas entregadas: ${stu.completedTasks}
-                </span>
-            `;
-            studentsStatusList.appendChild(li);
+    if (studentsSeeMoreBtn && studentsMorePanel) {
+        studentsSeeMoreBtn.addEventListener("click", () => {
+            const expanded = studentsMorePanel.classList.toggle("is-expanded");
+            studentsSeeMoreBtn.textContent = expanded ? "Ver menos ▴" : "Ver más ▾";
         });
     }
 
     function renderChats() {
         const inbox = store.getTeacherInbox();
-        if (chatsCountPill) chatsCountPill.textContent = `${inbox.length} mensajes`;
         if (!teacherChatsBody) return;
-
         if (inbox.length === 0) {
-            teacherChatsBody.innerHTML = buildDevPlaceholderHTML(
-                "los Chats reales enviados por alumnos",
-                "/chat/chat.html (Módulo de Chat Rápido con Profesores)"
+            teacherChatsBody.innerHTML = buildSoftPendingBox(
+                "los Chats recibidos de alumnos",
+                "Chat Rápido con Profesores (/chat/chat.html)"
             );
         }
     }
 
     function renderMentions() {
         const mentions = store.getForumMentions();
-        if (mentionsCountPill) mentionsCountPill.textContent = `${mentions.length} menciones`;
         if (!forumMentionsBody) return;
-
         if (mentions.length === 0) {
-            forumMentionsBody.innerHTML = buildDevPlaceholderHTML(
-                "las Etiquetas y menciones (@Maestro) de alumnos",
-                "/foro/foro.html (Módulo de Foro Clínico)"
+            forumMentionsBody.innerHTML = buildSoftPendingBox(
+                "las Etiquetas y menciones del foro",
+                "Foro Clínico (/foro/foro.html)"
             );
         }
     }

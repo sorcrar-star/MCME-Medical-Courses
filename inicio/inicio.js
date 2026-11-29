@@ -1,7 +1,10 @@
 /* ==========================================================================
-   MCME Medical Courses - Controlador del Centro de Mando (Datos Reales)
+   MCME Medical Courses - Controlador Bento Interactivo (Inicio)
    Archivo: inicio/inicio.js
-   Versión: v0.6.1
+   Versión: v0.6.2
+   Propósito: Alimentar las tarjetas Bento con información real manteniendo la
+              vista limpia (mostrando resumen inmediato + botón "Ver más" para
+              detalles adicionales) y avisos suaves de módulos pendientes.
    ========================================================================== */
 
 (function initDashboardModule() {
@@ -33,26 +36,29 @@
     const currentCourseBody = document.getElementById("currentCourseBody");
     const quickNoteForm = document.getElementById("quickNoteForm");
     const quickNoteInput = document.getElementById("quickNoteInput");
+    const notesCountHint = document.getElementById("notesCountHint");
+    const toggleNotesMoreBtn = document.getElementById("toggleNotesMoreBtn");
+    const notesMorePanel = document.getElementById("notesMorePanel");
 
     const streakDaysCount = document.getElementById("streakDaysCount");
     const streakTodayBadge = document.getElementById("streakTodayBadge");
     const streakLastAction = document.getElementById("streakLastAction");
 
-    const taskSummaryBadge = document.getElementById("taskSummaryBadge");
-    const taskDisclosureBody = document.getElementById("taskDisclosureBody");
+    const subjectsSeeMoreBtn = document.getElementById("subjectsSeeMoreBtn");
+    const subjectsVisibleArea = document.getElementById("subjectsVisibleArea");
+    const subjectsMorePanel = document.getElementById("subjectsMorePanel");
 
-    const subjectsSummaryBadge = document.getElementById("subjectsSummaryBadge");
-    const subjectsDisclosureBody = document.getElementById("subjectsDisclosureBody");
+    const taskCardBody = document.getElementById("taskCardBody");
 
-    const gpaSummaryPill = document.getElementById("gpaSummaryPill");
-    const gpaEmptyNotice = document.getElementById("gpaEmptyNotice");
+    const gpaValue = document.getElementById("gpaValue");
+    const gpaCountLabel = document.getElementById("gpaCountLabel");
+    const gpaTopPreview = document.getElementById("gpaTopPreview");
+    const toggleGpaMoreBtn = document.getElementById("toggleGpaMoreBtn");
+    const gpaMorePanel = document.getElementById("gpaMorePanel");
     const gpaForm = document.getElementById("gpaForm");
     const gpaSubjectInput = document.getElementById("gpaSubjectInput");
     const gpaScoreInput = document.getElementById("gpaScoreInput");
     const gpaGradesList = document.getElementById("gpaGradesList");
-
-    const notesSummaryBadge = document.getElementById("notesSummaryBadge");
-    const notesDisclosureBody = document.getElementById("notesDisclosureBody");
 
     let toastTimer = null;
 
@@ -73,13 +79,17 @@
         }
     });
 
-    function buildDevPlaceholderHTML(targetFeature, requiredCodeWork) {
+    /**
+     * Tarjeta suave estilo Apple/Google cuando un bloque aún espera que
+     * construyamos su módulo alimentador en el código.
+     */
+    function buildSoftPendingBox(featureLabel, targetModuleInCode) {
         return `
-            <div class="dev-empty-state">
-                <span class="dev-empty-state__badge">Pendiente de conexión</span>
-                <p class="dev-empty-state__msg">
-                    Para que se muestre <strong>${targetFeature}</strong> aquí, se tiene que trabajar
-                    <span class="dev-empty-state__code">${requiredCodeWork}</span> en el código.
+            <div class="soft-pending-box">
+                <span class="soft-pending-box__title">Sin ${featureLabel.toLowerCase()} activos</span>
+                <p class="soft-pending-box__note">
+                    Para que se muestre ${featureLabel} aquí, se tiene que trabajar
+                    <span class="soft-pending-box__route">${targetModuleInCode}</span> en el código.
                 </p>
             </div>
         `;
@@ -99,12 +109,15 @@
         return Math.round((b - a) / (1000 * 60 * 60 * 24));
     }
 
+    /* ==========================================================================
+       1. MOTOR DE RACHA DIARIA REAL
+       ========================================================================== */
     function getStreakState() {
         try {
             const raw = localStorage.getItem(STREAK_STORAGE_KEY + userKeySuffix);
             const parsed = raw ? JSON.parse(raw) : { count: 0, lastDate: null, lastAction: "" };
             if (parsed.lastDate && diffDays(parsed.lastDate, getTodayDateString()) > 1) {
-                return { count: 0, lastDate: null, lastAction: "La racha anterior se reinició por inactividad." };
+                return { count: 0, lastDate: null, lastAction: "Tu racha anterior expiró por inactividad." };
             }
             return parsed;
         } catch (error) {
@@ -117,7 +130,7 @@
         const state = getStreakState();
 
         if (state.lastDate === today) {
-            state.lastAction = `Última actividad hoy: ${actionDescription}`;
+            state.lastAction = `Último avance hoy: ${actionDescription}`;
         } else if (state.lastDate && diffDays(state.lastDate, today) === 1) {
             state.count += 1;
             state.lastDate = today;
@@ -125,7 +138,7 @@
         } else {
             state.count = 1;
             state.lastDate = today;
-            state.lastAction = `Actividad registrada hoy: ${actionDescription}`;
+            state.lastAction = `¡Racha encendida hoy! (${actionDescription})`;
         }
 
         localStorage.setItem(STREAK_STORAGE_KEY + userKeySuffix, JSON.stringify(state));
@@ -141,29 +154,27 @@
             streakTodayBadge.className = activeToday
                 ? "streak-status-pill streak-status-pill--active"
                 : "streak-status-pill streak-status-pill--pending";
-            streakTodayBadge.textContent = activeToday ? "✓ Racha activa hoy" : "Sin avance hoy";
+            streakTodayBadge.textContent = activeToday ? "✓ Racha activa hoy" : "Pendiente hoy";
         }
         if (streakLastAction && state.lastAction) {
             streakLastAction.textContent = state.lastAction;
         }
     }
 
+    /* ==========================================================================
+       2. CURSO ACTUAL + APUNTES RÁPIDOS CON "VER MÁS"
+       ========================================================================== */
     function renderCurrentCourse() {
         if (!currentCourseBody) return;
         const activeCourse = store ? store.getActiveCourseForStudent() : null;
 
         if (!activeCourse) {
             currentCourseBody.innerHTML = `
-                <div>
-                    <span class="dash-card__eyebrow">Curso en Progreso · Código vinculado: ${activeSession.courseCode || "N/A"}</span>
-                    <h2 class="dash-card__title" style="margin-top: 6px;">Aún no hay un curso publicado</h2>
+                <div style="margin-bottom: 14px;">
+                    <span class="dash-card__eyebrow">Curso en Progreso · Código ${activeSession.courseCode || "Activo"}</span>
+                    <h2 class="current-course__title">Tu próximo curso médico</h2>
                 </div>
-                <div style="margin-top: 14px;">
-                    ${buildDevPlaceholderHTML(
-                        "el Curso Actual y su porcentaje de módulos",
-                        "/cursos/crear-curso.html, /cursos/crear-modulo.html y /cursos/cursos.html"
-                    )}
-                </div>
+                ${buildSoftPendingBox("el Curso Actual y avance de módulos", "Creación de Curso y Módulos (/cursos/)")}
             `;
             return;
         }
@@ -174,7 +185,7 @@
         const percent = totalModules > 0 ? Math.round((completed / totalModules) * 100) : 0;
 
         currentCourseBody.innerHTML = `
-            <div>
+            <div style="margin-bottom: 14px;">
                 <span class="dash-card__eyebrow">${activeCourse.specialty || "Curso Activo"}</span>
                 <h2 class="current-course__title">${activeCourse.title}</h2>
             </div>
@@ -190,143 +201,6 @@
         `;
     }
 
-    function renderTaskDisclosure() {
-        const currentTask = store ? store.getCurrentTask() : null;
-        if (!currentTask) {
-            if (taskSummaryBadge) taskSummaryBadge.textContent = "Pendiente en código";
-            if (taskDisclosureBody) {
-                taskDisclosureBody.innerHTML = buildDevPlaceholderHTML(
-                    "la Tarea Actual asignada por el profesor",
-                    "el publicador de tareas en /maestro/maestro.js y /cursos/crear-modulo.html"
-                );
-            }
-            return;
-        }
-
-        if (taskSummaryBadge) taskSummaryBadge.textContent = "1 activa";
-        if (taskDisclosureBody) {
-            taskDisclosureBody.innerHTML = `
-                <div class="task-clean">
-                    <span class="task-clean__subject">${currentTask.subject}</span>
-                    <h3 class="task-clean__title">${currentTask.title}</h3>
-                    <p class="task-clean__due">${currentTask.dueLabel}</p>
-                </div>
-            `;
-        }
-    }
-
-    function renderSubjectsDisclosure() {
-        const courses = store ? store.getCourses() : [];
-        if (courses.length === 0) {
-            if (subjectsSummaryBadge) subjectsSummaryBadge.textContent = "0 materias";
-            if (subjectsDisclosureBody) {
-                subjectsDisclosureBody.innerHTML = buildDevPlaceholderHTML(
-                    "el listado real de Tus Materias y calificaciones oficiales",
-                    "/cursos/crear-curso.html y la vinculación por código de compra en base de datos"
-                );
-            }
-            return;
-        }
-
-        if (subjectsSummaryBadge) subjectsSummaryBadge.textContent = `${courses.length} activas`;
-        if (subjectsDisclosureBody) {
-            subjectsDisclosureBody.innerHTML = `
-                <ul class="subjects-list">
-                    ${courses
-                        .map(
-                            (c) => `
-                        <li class="subject-item">
-                            <div>
-                                <span class="subject-item__name">${c.title}</span>
-                                <span class="subject-item__prof">${c.instructor || "Cátedra MCME"}</span>
-                            </div>
-                            <span class="subject-item__grade">${c.specialty || "Activa"}</span>
-                        </li>
-                    `
-                        )
-                        .join("")}
-                </ul>
-            `;
-        }
-    }
-
-    function getGrades() {
-        try {
-            const raw = localStorage.getItem(GPA_STORAGE_KEY + userKeySuffix);
-            const parsed = raw ? JSON.parse(raw) : [];
-            return Array.isArray(parsed) ? parsed : [];
-        } catch (error) {
-            return [];
-        }
-    }
-
-    function saveGrades(list) {
-        localStorage.setItem(GPA_STORAGE_KEY + userKeySuffix, JSON.stringify(list));
-    }
-
-    function renderGPA() {
-        const grades = getGrades();
-
-        if (grades.length === 0) {
-            if (gpaSummaryPill) gpaSummaryPill.textContent = "Sin calificaciones";
-            if (gpaGradesList) gpaGradesList.innerHTML = "";
-            if (gpaEmptyNotice) {
-                gpaEmptyNotice.innerHTML = buildDevPlaceholderHTML(
-                    "el Promedio Oficial automático",
-                    "el sistema de evaluaciones/calificaciones docentes (o registra abajo tus notas manualmente)"
-                );
-            }
-            return;
-        }
-
-        if (gpaEmptyNotice) gpaEmptyNotice.innerHTML = "";
-        const avg = grades.reduce((acc, g) => acc + Number(g.score), 0) / grades.length;
-        if (gpaSummaryPill) gpaSummaryPill.textContent = `Promedio: ${avg.toFixed(2)}`;
-
-        if (gpaGradesList) {
-            gpaGradesList.innerHTML = "";
-            grades.forEach((item) => {
-                const li = document.createElement("li");
-                li.className = "gpa-grade-row";
-                li.innerHTML = `
-                    <span>${item.label} · <strong>${Number(item.score).toFixed(1)}</strong></span>
-                    <button type="button" class="gpa-remove-btn" data-remove-grade="${item.id}" aria-label="Eliminar">✕</button>
-                `;
-                gpaGradesList.appendChild(li);
-            });
-
-            gpaGradesList.querySelectorAll("[data-remove-grade]").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    const id = btn.getAttribute("data-remove-grade");
-                    saveGrades(getGrades().filter((g) => g.id !== id));
-                    renderGPA();
-                });
-            });
-        }
-    }
-
-    if (gpaForm) {
-        gpaForm.addEventListener("submit", (event) => {
-            event.preventDefault();
-            const label = gpaSubjectInput ? gpaSubjectInput.value.trim() : "";
-            const rawScore = gpaScoreInput ? parseFloat(gpaScoreInput.value) : NaN;
-
-            if (!label || Number.isNaN(rawScore) || rawScore < 0 || rawScore > 10) {
-                showToast("error", "Ingresa el nombre de la evaluación y una nota entre 0.0 y 10.0.");
-                return;
-            }
-
-            const grades = getGrades();
-            grades.push({ id: "g-" + Date.now(), label, score: Number(rawScore.toFixed(1)) });
-            saveGrades(grades);
-            renderGPA();
-
-            gpaSubjectInput.value = "";
-            gpaScoreInput.value = "";
-            showToast("success", "Calificación registrada en tu promedio.");
-        });
-    }
-
     function getQuickNotes() {
         try {
             const raw = localStorage.getItem(QUICK_NOTES_STORAGE_KEY + userKeySuffix);
@@ -337,34 +211,44 @@
         }
     }
 
-    function renderNotesDisclosure() {
+    function renderQuickNotes() {
         const notes = getQuickNotes();
-        if (notesSummaryBadge) {
-            notesSummaryBadge.textContent = `${notes.length} ${notes.length === 1 ? "nota" : "notas"}`;
-        }
-        if (!notesDisclosureBody) return;
-
-        if (notes.length === 0) {
-            notesDisclosureBody.innerHTML = `
-                <p class="streak-hint">Aún no has guardado apuntes rápidos con tu cuenta (${activeSession.email}).</p>
-            `;
-            return;
+        if (notesCountHint) {
+            notesCountHint.textContent =
+                notes.length === 0
+                    ? "Sin apuntes rápidos aún"
+                    : `${notes.length} ${notes.length === 1 ? "apunte guardado" : "apuntes guardados"}`;
         }
 
-        notesDisclosureBody.innerHTML = `
-            <ul class="gpa-Grades-compact">
-                ${notes
-                    .map(
-                        (n) => `
-                    <li class="gpa-grade-row">
-                        <span>${n.text}</span>
-                        <span style="font-size: 0.74rem; color: var(--text-muted);">${n.dateLabel}</span>
-                    </li>
-                `
-                    )
-                    .join("")}
-            </ul>
-        `;
+        if (toggleNotesMoreBtn && notesMorePanel) {
+            if (notes.length === 0) {
+                toggleNotesMoreBtn.style.display = "none";
+                notesMorePanel.classList.remove("is-expanded");
+            } else {
+                toggleNotesMoreBtn.style.display = "inline-flex";
+                notesMorePanel.innerHTML = `
+                    <ul class="gpa-Grades-compact">
+                        ${notes
+                            .map(
+                                (n) => `
+                            <li class="gpa-grade-row">
+                                <span>${n.text}</span>
+                                <span style="font-size: 0.72rem; color: var(--text-muted);">${n.dateLabel}</span>
+                            </li>
+                        `
+                            )
+                            .join("")}
+                    </ul>
+                `;
+            }
+        }
+    }
+
+    if (toggleNotesMoreBtn && notesMorePanel) {
+        toggleNotesMoreBtn.addEventListener("click", () => {
+            const expanded = notesMorePanel.classList.toggle("is-expanded");
+            toggleNotesMoreBtn.textContent = expanded ? "Ocultar apuntes ▴" : "Ver apuntes ▾";
+        });
     }
 
     if (quickNoteForm && quickNoteInput) {
@@ -383,15 +267,208 @@
 
             quickNoteInput.value = "";
             registerStudyActivity("Apunte rápido guardado");
-            renderNotesDisclosure();
-            showToast("success", "Apunte real guardado y racha actualizada.");
+            renderQuickNotes();
+            showToast("success", "Apunte guardado y racha actualizada.");
+        });
+    }
+
+    /* ==========================================================================
+       3. TUS MATERIAS (Muestra máximo 2 y botón "Ver más" si hay más)
+       ========================================================================== */
+    function renderSubjectsCard() {
+        if (!subjectsVisibleArea) return;
+        const courses = store ? store.getCourses() : [];
+
+        if (courses.length === 0) {
+            if (subjectsSeeMoreBtn) subjectsSeeMoreBtn.style.display = "none";
+            subjectsVisibleArea.innerHTML = buildSoftPendingBox(
+                "Tus Materias inscritas",
+                "Creación de Curso (/cursos/crear-curso.html)"
+            );
+            return;
+        }
+
+        const primaryItems = courses.slice(0, 2);
+        const extraItems = courses.slice(2);
+
+        subjectsVisibleArea.innerHTML = `
+            <ul class="subjects-list">
+                ${primaryItems
+                    .map(
+                        (c) => `
+                    <li class="subject-item">
+                        <div>
+                            <span class="subject-item__name">${c.title}</span>
+                            <span class="subject-item__prof">${c.instructor || "Cátedra MCME"}</span>
+                        </div>
+                        <span class="subject-item__grade">${c.specialty || "Activa"}</span>
+                    </li>
+                `
+                    )
+                    .join("")}
+            </ul>
+        `;
+
+        if (extraItems.length > 0 && subjectsSeeMoreBtn && subjectsMorePanel) {
+            subjectsSeeMoreBtn.style.display = "inline-flex";
+            subjectsSeeMoreBtn.textContent = `Ver ${extraItems.length} más ▾`;
+            subjectsMorePanel.innerHTML = `
+                <ul class="subjects-list">
+                    ${extraItems
+                        .map(
+                            (c) => `
+                        <li class="subject-item">
+                            <div>
+                                <span class="subject-item__name">${c.title}</span>
+                                <span class="subject-item__prof">${c.instructor || "Cátedra MCME"}</span>
+                            </div>
+                            <span class="subject-item__grade">${c.specialty || "Activa"}</span>
+                        </li>
+                    `
+                        )
+                        .join("")}
+                </ul>
+            `;
+        }
+    }
+
+    if (subjectsSeeMoreBtn && subjectsMorePanel) {
+        subjectsSeeMoreBtn.addEventListener("click", () => {
+            const expanded = subjectsMorePanel.classList.toggle("is-expanded");
+            subjectsSeeMoreBtn.textContent = expanded ? "Ver menos ▴" : "Ver más ▾";
+        });
+    }
+
+    /* ==========================================================================
+       4. TAREA ACTUAL
+       ========================================================================== */
+    function renderTaskCard() {
+        if (!taskCardBody) return;
+        const currentTask = store ? store.getCurrentTask() : null;
+
+        if (!currentTask) {
+            taskCardBody.innerHTML = buildSoftPendingBox(
+                "la Tarea Actual",
+                "Asignación de Tareas en Módulos (/cursos/crear-modulo.html)"
+            );
+            return;
+        }
+
+        taskCardBody.innerHTML = `
+            <div class="soft-pending-box">
+                <span class="soft-pending-box__route">${currentTask.subject}</span>
+                <span class="soft-pending-box__title">${currentTask.title}</span>
+                <p class="soft-pending-box__note">${currentTask.dueLabel}</p>
+            </div>
+        `;
+    }
+
+    /* ==========================================================================
+       5. PROMEDIO ACTUAL CON DESPLEGABLE INTERNO "+ EVALUAR / VER MÁS"
+       ========================================================================== */
+    function getGrades() {
+        try {
+            const raw = localStorage.getItem(GPA_STORAGE_KEY + userKeySuffix);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function saveGrades(list) {
+        localStorage.setItem(GPA_STORAGE_KEY + userKeySuffix, JSON.stringify(list));
+    }
+
+    function renderGPA() {
+        const grades = getGrades();
+
+        if (grades.length === 0) {
+            if (gpaValue) gpaValue.textContent = "—";
+            if (gpaCountLabel) gpaCountLabel.textContent = "Escala 0 – 10";
+            if (gpaGradesList) gpaGradesList.innerHTML = "";
+            if (gpaTopPreview) {
+                gpaTopPreview.innerHTML = `
+                    <p class="streak-hint">
+                        Pulsa <strong>+ Evaluar</strong> arriba para simular tu promedio (o conecta calificaciones docentes en el código).
+                    </p>
+                `;
+            }
+            return;
+        }
+
+        const avg = grades.reduce((acc, g) => acc + Number(g.score), 0) / grades.length;
+        if (gpaValue) gpaValue.textContent = avg.toFixed(2);
+        if (gpaCountLabel) {
+            gpaCountLabel.textContent = `${grades.length} ${grades.length === 1 ? "evaluación" : "evaluaciones"}`;
+        }
+
+        const latest = grades[grades.length - 1];
+        if (gpaTopPreview) {
+            gpaTopPreview.innerHTML = `
+                <div class="gpa-grade-row">
+                    <span>Última: ${latest.label}</span>
+                    <strong>${Number(latest.score).toFixed(1)}</strong>
+                </div>
+            `;
+        }
+
+        if (gpaGradesList) {
+            gpaGradesList.innerHTML = "";
+            grades.forEach((item) => {
+                const li = document.createElement("li");
+                li.className = "gpa-grade-row";
+                li.innerHTML = `
+                    <span>${item.label} · <strong>${Number(item.score).toFixed(1)}</strong></span>
+                    <button type="button" class="gpa-remove-btn" data-remove-grade="${item.id}" aria-label="Quitar">✕</button>
+                `;
+                gpaGradesList.appendChild(li);
+            });
+
+            gpaGradesList.querySelectorAll("[data-remove-grade]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const id = btn.getAttribute("data-remove-grade");
+                    saveGrades(getGrades().filter((g) => g.id !== id));
+                    renderGPA();
+                });
+            });
+        }
+    }
+
+    if (toggleGpaMoreBtn && gpaMorePanel) {
+        toggleGpaMoreBtn.addEventListener("click", () => {
+            const expanded = gpaMorePanel.classList.toggle("is-expanded");
+            toggleGpaMoreBtn.textContent = expanded ? "Ocultar ▴" : "+ Evaluar ▾";
+            if (expanded && gpaSubjectInput) gpaSubjectInput.focus();
+        });
+    }
+
+    if (gpaForm) {
+        gpaForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const label = gpaSubjectInput ? gpaSubjectInput.value.trim() : "";
+            const rawScore = gpaScoreInput ? parseFloat(gpaScoreInput.value) : NaN;
+
+            if (!label || Number.isNaN(rawScore) || rawScore < 0 || rawScore > 10) {
+                showToast("error", "Ingresa el nombre y una calificación entre 0.0 y 10.0.");
+                return;
+            }
+
+            const grades = getGrades();
+            grades.push({ id: "g-" + Date.now(), label, score: Number(rawScore.toFixed(1)) });
+            saveGrades(grades);
+            renderGPA();
+
+            gpaSubjectInput.value = "";
+            gpaScoreInput.value = "";
+            showToast("success", "Promedio actualizado.");
         });
     }
 
     renderCurrentCourse();
+    renderQuickNotes();
     renderStreak();
-    renderTaskDisclosure();
-    renderSubjectsDisclosure();
+    renderSubjectsCard();
+    renderTaskCard();
     renderGPA();
-    renderNotesDisclosure();
 })();

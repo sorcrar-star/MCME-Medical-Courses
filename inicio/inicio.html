@@ -8,13 +8,13 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <title>Inicio | MCME Medical Courses</title>
 
-    <link rel="stylesheet" href="../css/variables.css?v=0.6.1" />
-    <link rel="stylesheet" href="../css/base.css?v=0.6.1" />
-    <link rel="stylesheet" href="../css/buttons.css?v=0.6.1" />
-    <link rel="stylesheet" href="../css/sidebar.css?v=0.6.1" />
-    <link rel="stylesheet" href="../css/accordion.css?v=0.6.1" />
-    <link rel="stylesheet" href="inicio.css?v=0.6.1" />
-    <link rel="stylesheet" href="../css/responsive.css?v=0.6.1" />
+    <link rel="stylesheet" href="../css/variables.css?v=0.6.2" />
+    <link rel="stylesheet" href="../css/base.css?v=0.6.2" />
+    <link rel="stylesheet" href="../css/buttons.css?v=0.6.2" />
+    <link rel="stylesheet" href="../css/sidebar.css?v=0.6.2" />
+    <link rel="stylesheet" href="../css/accordion.css?v=0.6.2" />
+    <link rel="stylesheet" href="inicio.css?v=0.6.2" />
+    <link rel="stylesheet" href="../css/responsive.css?v=0.6.2" />
 </head>
 <body data-page="inicio">
     <div id="globalSidebarMount"></div>
@@ -24,6 +24,7 @@
 
     <div class="app-shell">
         <div class="dashboard-main">
+            <!-- Barra superior: Logo primero en la esquina superior izquierda -->
             <header class="dashboard-topbar">
                 <div class="dashboard-topbar__inner">
                     <div class="dashboard-topbar__left">
@@ -61,6 +62,9 @@
                     </div>
 
                     <div class="dashboard-topbar__right">
+                        <a href="../nube/nube.html" class="btn btn--secondary btn--sm">
+                            ☁️ Nube
+                        </a>
                         <button
                             type="button"
                             id="themeToggleBtn"
@@ -79,8 +83,12 @@
             </div>
 
             <main class="dashboard-content">
+                <!-- ==========================================================
+                     FILA BENTO 1: CURSO ACTUAL + RACHA DIARIA
+                     ========================================================== -->
                 <section class="bento-row-primary" aria-label="Curso activo y racha diaria">
-                    <article class="dash-card" data-interactive-card id="currentCourseCard">
+                    <!-- Tarjeta Protagonista: Curso Actual + Apuntes con "Ver más" -->
+                    <article class="dash-card" data-interactive-card>
                         <div id="currentCourseBody"></div>
 
                         <div class="course-footer-bar">
@@ -89,19 +97,32 @@
                                     type="text"
                                     id="quickNoteInput"
                                     class="quick-note-box__input"
-                                    placeholder="Registra un apunte real de estudio para sumar racha hoy..."
+                                    placeholder="Escribe un apunte rápido de hoy para encender tu racha..."
                                     required
                                 />
-                                <button type="submit" class="btn btn--secondary btn--sm">
-                                    Guardar nota
+                                <button type="submit" class="btn btn--primary btn--sm">
+                                    Guardar
                                 </button>
                             </form>
+
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                                <span id="notesCountHint" style="font-size: 0.78rem; color: var(--text-muted);">
+                                    0 apuntes guardados
+                                </span>
+                                <button type="button" id="toggleNotesMoreBtn" class="btn-see-more" style="display: none;">
+                                    Ver apuntes ▾
+                                </button>
+                            </div>
+
+                            <!-- Se despliega solo al pulsar "Ver apuntes" -->
+                            <div id="notesMorePanel" class="card-more-panel"></div>
                         </div>
                     </article>
 
+                    <!-- Tarjeta Interactiva: Racha Diaria -->
                     <aside class="dash-card" data-interactive-card aria-label="Racha de estudio">
                         <div>
-                            <span class="dash-card__eyebrow">Constancia Real</span>
+                            <span class="dash-card__eyebrow">Constancia</span>
                             <h2 class="dash-card__title">Racha diaria</h2>
                         </div>
 
@@ -115,108 +136,105 @@
 
                         <div style="display: flex; flex-direction: column; gap: 8px;">
                             <span id="streakTodayBadge" class="streak-status-pill streak-status-pill--pending">
-                                Sin avance hoy
+                                Pendiente hoy
                             </span>
                             <p id="streakLastAction" class="streak-hint">
-                                Tu racha sube al guardar notas reales o avanzar en módulos/tareas publicados.
+                                Registra un apunte o avanza en un módulo hoy para sumar racha.
                             </p>
                         </div>
                     </aside>
                 </section>
 
-                <section class="disclosure-stack" aria-label="Herramientas académicas desplegables">
-                    <details class="mcme-disclosure">
-                        <summary class="mcme-disclosure__summary">
-                            <div class="mcme-disclosure__heading">
-                                <span class="mcme-disclosure__eyebrow">Entregas</span>
-                                <span class="mcme-disclosure__title">Tarea actual</span>
+                <!-- ==========================================================
+                     FILA BENTO 2: MATERIAS + TAREA ACTUAL + PROMEDIO INTERACTIVO
+                     ========================================================== -->
+                <section class="bento-row-secondary" aria-label="Materias, tarea y promedio">
+                    <!-- Tarjeta 1: Tus Materias (muestra resumen y "Ver más" si crece) -->
+                    <article class="dash-card" data-interactive-card>
+                        <div class="dash-card__header">
+                            <div>
+                                <span class="dash-card__eyebrow">Plan de Estudios</span>
+                                <h2 class="dash-card__title">Tus materias</h2>
                             </div>
-                            <div class="mcme-disclosure__meta">
-                                <span id="taskSummaryBadge" class="mcme-disclosure__pill">Sin asignar</span>
-                                <span class="mcme-disclosure__chevron" aria-hidden="true">▾</span>
-                            </div>
-                        </summary>
-                        <div id="taskDisclosureBody" class="mcme-disclosure__body"></div>
-                    </details>
+                            <button type="button" id="subjectsSeeMoreBtn" class="btn-see-more" style="display: none;">
+                                Ver más ▾
+                            </button>
+                        </div>
 
-                    <details class="mcme-disclosure">
-                        <summary class="mcme-disclosure__summary">
-                            <div class="mcme-disclosure__heading">
-                                <span class="mcme-disclosure__eyebrow">Plan de Estudios</span>
-                                <span class="mcme-disclosure__title">Tus materias inscritas</span>
-                            </div>
-                            <div class="mcme-disclosure__meta">
-                                <span id="subjectsSummaryBadge" class="mcme-disclosure__pill">0 activas</span>
-                                <span class="mcme-disclosure__chevron" aria-hidden="true">▾</span>
-                            </div>
-                        </summary>
-                        <div id="subjectsDisclosureBody" class="mcme-disclosure__body"></div>
-                    </details>
+                        <div id="subjectsVisibleArea"></div>
+                        <div id="subjectsMorePanel" class="card-more-panel"></div>
+                    </article>
 
-                    <details class="mcme-disclosure">
-                        <summary class="mcme-disclosure__summary">
-                            <div class="mcme-disclosure__heading">
-                                <span class="mcme-disclosure__eyebrow">Rendimiento</span>
-                                <span class="mcme-disclosure__title">Promedio actual y simulador</span>
+                    <!-- Tarjeta 2: Tarea Actual -->
+                    <article class="dash-card" data-interactive-card>
+                        <div class="dash-card__header">
+                            <div>
+                                <span class="dash-card__eyebrow">Prioridad</span>
+                                <h2 class="dash-card__title">Tarea actual</h2>
                             </div>
-                            <div class="mcme-disclosure__meta">
-                                <span id="gpaSummaryPill" class="mcme-disclosure__pill">Sin notas</span>
-                                <span class="mcme-disclosure__chevron" aria-hidden="true">▾</span>
+                        </div>
+
+                        <div id="taskCardBody"></div>
+                    </article>
+
+                    <!-- Tarjeta 3: Promedio Actual con "Ver más / Calcular" -->
+                    <article class="dash-card" data-interactive-card>
+                        <div class="dash-card__header">
+                            <div>
+                                <span class="dash-card__eyebrow">Rendimiento</span>
+                                <h2 class="dash-card__title">Promedio actual</h2>
                             </div>
-                        </summary>
-                        <div class="mcme-disclosure__body">
-                            <div id="gpaEmptyNotice"></div>
+                            <button type="button" id="toggleGpaMoreBtn" class="btn-see-more">
+                                + Evaluar ▾
+                            </button>
+                        </div>
+
+                        <div class="gpa-hero">
+                            <span id="gpaCountLabel" class="gpa-hero__label">Sin evaluaciones</span>
+                            <span id="gpaValue" class="gpa-hero__score">—</span>
+                        </div>
+
+                        <div id="gpaTopPreview"></div>
+
+                        <!-- Panel expandible "Ver más / Evaluar" para no saturar la tarjeta -->
+                        <div id="gpaMorePanel" class="card-more-panel">
                             <ul id="gpaGradesList" class="gpa-Grades-compact"></ul>
 
-                            <form id="gpaForm" class="gpa-drawer is-open" novalidate>
+                            <form id="gpaForm" class="gpa-form-grid" novalidate>
                                 <input
                                     type="text"
                                     id="gpaSubjectInput"
                                     class="gpa-input"
-                                    placeholder="Nombre de evaluación real..."
+                                    placeholder="Materia o examen..."
                                     required
                                 />
                                 <input
                                     type="number"
                                     id="gpaScoreInput"
                                     class="gpa-input"
-                                    placeholder="0 - 10"
+                                    placeholder="9.5"
                                     step="0.1"
                                     min="0"
                                     max="10"
                                     required
                                 />
                                 <button type="submit" class="btn btn--secondary btn--sm" style="grid-column: 1 / -1;">
-                                    + Registrar calificación
+                                    Guardar calificación
                                 </button>
                             </form>
                         </div>
-                    </details>
-
-                    <details class="mcme-disclosure">
-                        <summary class="mcme-disclosure__summary">
-                            <div class="mcme-disclosure__heading">
-                                <span class="mcme-disclosure__eyebrow">Bitácora Personal</span>
-                                <span class="mcme-disclosure__title">Mis apuntes rápidos</span>
-                            </div>
-                            <div class="mcme-disclosure__meta">
-                                <span id="notesSummaryBadge" class="mcme-disclosure__pill">0 notas</span>
-                                <span class="mcme-disclosure__chevron" aria-hidden="true">▾</span>
-                            </div>
-                        </summary>
-                        <div id="notesDisclosureBody" class="mcme-disclosure__body"></div>
-                    </details>
+                    </article>
                 </section>
             </main>
         </div>
     </div>
 
-    <script src="../js/responsive-device.js?v=0.6.1"></script>
-    <script src="../js/theme.js?v=0.6.1"></script>
-    <script src="../js/users-mock.js?v=0.6.1"></script>
-    <script src="../js/academic-store.js?v=0.6.1"></script>
-    <script src="../js/sidebar.js?v=0.6.1"></script>
-    <script src="inicio.js?v=0.6.1"></script>
-    <script src="inicio-animations.js?v=0.6.1"></script>
+    <script src="../js/responsive-device.js?v=0.6.2"></script>
+    <script src="../js/theme.js?v=0.6.2"></script>
+    <script src="../js/users-mock.js?v=0.6.2"></script>
+    <script src="../js/academic-store.js?v=0.6.2"></script>
+    <script src="../js/sidebar.js?v=0.6.2"></script>
+    <script src="inicio.js?v=0.6.2"></script>
+    <script src="inicio-animations.js?v=0.6.2"></script>
 </body>
 </html>

@@ -1,8 +1,9 @@
 /* ==========================================================================
-   MCME Medical Courses - Vista: Centro de Mando Minimalista (Apple / Google UI)
+   MCME Medical Courses - Vista: Inicio Bento Minimalista (Apple / Google UI)
    Archivo: inicio/inicio.css
-   Propósito: Distribución Bento limpia, aireada, sin saturación visual y con
-              efectos de iluminación/selección al interactuar con el cursor.
+   Versión: v0.6.2
+   Propósito: Cuadrícula viva, intuitiva y sin sobresaturación, con tarjetas
+              interactivas Spotlight, métricas claras y botones "Ver más".
    ========================================================================== */
 
 .dashboard-main {
@@ -11,14 +12,13 @@
     padding-bottom: 72px;
 }
 
-/* Luces ambientales sutiles de fondo */
 .hub-ambient {
     position: fixed;
     border-radius: var(--radius-pill);
     pointer-events: none;
     z-index: 0;
-    filter: blur(90px);
-    opacity: 0.65;
+    filter: blur(95px);
+    opacity: 0.6;
 }
 
 .hub-ambient--left {
@@ -37,7 +37,7 @@
     background: radial-gradient(circle, rgba(2, 132, 199, 0.18) 0%, transparent 72%);
 }
 
-/* Barra superior minimalista flotante */
+/* Barra superior traslúcida */
 .dashboard-topbar {
     position: sticky;
     top: 0;
@@ -45,29 +45,30 @@
     width: 100%;
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    background: rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.58);
     border-bottom: 1px solid var(--border-subtle);
     transition: background var(--transition-base);
 }
 
 [data-theme="dark"] .dashboard-topbar {
-    background: rgba(7, 17, 29, 0.62);
+    background: rgba(7, 17, 29, 0.65);
 }
 
 .dashboard-topbar__inner {
-    max-width: 1160px;
+    max-width: 1180px;
     margin: 0 auto;
-    padding: 14px 28px;
+    padding: 13px 28px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
 }
 
-.dashboard-topbar__left {
+.dashboard-topbar__left,
+.dashboard-topbar__right {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 14px;
 }
 
 .dashboard-topbar__brand-mini {
@@ -77,15 +78,8 @@
     color: var(--text-primary);
 }
 
-.dashboard-topbar__right {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-/* Notificación flotante limpia */
 .hub-toast-wrap {
-    max-width: 1160px;
+    max-width: 1180px;
     margin: 0 auto;
     padding: 0 28px;
 }
@@ -94,56 +88,23 @@
     margin-top: 16px;
 }
 
-/* Lienzo principal centrado con respiración generosa */
+/* Contenedor principal aireado */
 .dashboard-content {
     position: relative;
     z-index: 1;
     width: 100%;
-    max-width: 1160px;
+    max-width: 1180px;
     margin: 0 auto;
-    padding: 36px 28px 0;
+    padding: 30px 28px 0;
     display: flex;
     flex-direction: column;
-    gap: 28px;
+    gap: 24px;
 }
 
-/* Encabezado de saludo estilo Apple */
-.welcome-banner {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 0 4px;
-}
-
-.welcome-banner__eyebrow {
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-accent);
-}
-
-.welcome-banner__title {
-    font-size: 2rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    color: var(--text-primary);
-    margin-top: 2px;
-}
-
-.welcome-banner__sub {
-    font-size: 0.94rem;
-    color: var(--text-secondary);
-}
-
-/* ==========================================================================
-   TARJETAS BENTO INTERACTIVAS (Spotlight + Hover + Selección)
-   ========================================================================== */
+/* Tarjetas Bento Interactivas */
 .dash-card {
     position: relative;
-    padding: 28px;
+    padding: 26px;
     border-radius: 24px;
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
@@ -153,7 +114,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 20px;
+    gap: 18px;
     overflow: hidden;
     transition:
         transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -161,14 +122,13 @@
         box-shadow 280ms ease;
 }
 
-/* Luz sutil que sigue al cursor sobre cada tarjeta */
 .dash-card::before {
     content: "";
     position: absolute;
     inset: 0;
     background: radial-gradient(
-        420px circle at var(--glow-x, 50%) var(--glow-y, 0%),
-        rgba(56, 189, 248, 0.11),
+        400px circle at var(--glow-x, 50%) var(--glow-y, 0%),
+        rgba(56, 189, 248, 0.12),
         transparent 65%
     );
     opacity: 0;
@@ -186,7 +146,6 @@
     opacity: 1;
 }
 
-/* Estado visual al hacer clic / seleccionar una tarjeta */
 .dash-card.is-selected-card {
     border-color: var(--text-accent);
 }
@@ -198,13 +157,13 @@
 
 .dash-card__header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
 }
 
 .dash-card__eyebrow {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -212,44 +171,34 @@
 }
 
 .dash-card__title {
-    font-size: 1.2rem;
+    font-size: 1.18rem;
     font-weight: 700;
     letter-spacing: -0.015em;
     color: var(--text-primary);
-    margin-top: 4px;
+    margin-top: 3px;
 }
 
-/* ==========================================================================
-   FILA 1: CURSO ACTUAL (PROTAGONISTA) + RACHA DIARIA (COMPACTA Y LIMPIA)
-   ========================================================================== */
+/* Fila Bento 1: Curso en Progreso + Racha */
 .bento-row-primary {
     display: grid;
-    grid-template-columns: 1.85fr 1fr;
+    grid-template-columns: 1.75fr 1fr;
     gap: 24px;
     align-items: stretch;
 }
 
 .current-course__title {
-    font-size: 1.55rem;
+    font-size: 1.48rem;
     font-weight: 800;
     letter-spacing: -0.025em;
     color: var(--text-primary);
-    margin-top: 6px;
-    line-height: 1.22;
+    margin-top: 4px;
+    line-height: 1.24;
 }
 
-.current-course__desc {
-    font-size: 0.94rem;
-    color: var(--text-secondary);
-    margin-top: 8px;
-}
-
-/* Bloque de progreso minimalista sin caja recargada */
 .course-progress-clean {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding-top: 6px;
 }
 
 .course-progress-clean__stats {
@@ -260,13 +209,13 @@
 }
 
 .course-metrics__modules {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 600;
     color: var(--text-secondary);
 }
 
 .course-metrics__percent {
-    font-size: 1.75rem;
+    font-size: 1.85rem;
     font-weight: 800;
     letter-spacing: -0.03em;
     color: var(--text-accent);
@@ -288,21 +237,13 @@
     transition: width 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Barra unificada de acciones y nota rápida */
+/* Barra rápida de nota con botón "Ver apuntes" */
 .course-footer-bar {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 10px;
     padding-top: 14px;
     border-top: 1px solid var(--border-subtle);
-}
-
-.current-course__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
 }
 
 .quick-note-box {
@@ -312,11 +253,11 @@
 
 .quick-note-box__input {
     flex: 1;
-    padding: 10px 14px;
+    padding: 10px 15px;
     border-radius: var(--radius-pill);
     border: 1px solid var(--border-subtle);
     background: var(--bg-input);
-    font-size: 0.87rem;
+    font-size: 0.86rem;
     color: var(--text-primary);
     transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
 }
@@ -328,33 +269,32 @@
     box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.12);
 }
 
-/* Tarjeta de Racha estilo Apple Fitness */
+/* Racha estilo Apple Fitness */
 .streak-hero {
     display: flex;
     align-items: center;
     gap: 18px;
-    padding: 8px 0;
 }
 
 .streak-hero__icon {
-    width: 68px;
-    height: 68px;
+    width: 66px;
+    height: 66px;
     border-radius: 20px;
     background: var(--brand-gradient-soft);
     border: 1px solid var(--border-subtle);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2.1rem;
+    font-size: 2rem;
     transition: transform var(--transition-base);
 }
 
 .dash-card:hover .streak-hero__icon {
-    transform: scale(1.07) rotate(-4deg);
+    transform: scale(1.08) rotate(-4deg);
 }
 
 .streak-hero__number {
-    font-size: 2.6rem;
+    font-size: 2.55rem;
     font-weight: 800;
     letter-spacing: -0.04em;
     line-height: 1;
@@ -362,7 +302,7 @@
 }
 
 .streak-hero__unit {
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     font-weight: 600;
     color: var(--text-secondary);
     margin-top: 4px;
@@ -372,9 +312,9 @@
     display: inline-flex;
     align-items: center;
     width: fit-content;
-    padding: 6px 12px;
+    padding: 5px 12px;
     border-radius: var(--radius-pill);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 700;
 }
 
@@ -389,27 +329,24 @@
 }
 
 .streak-hint {
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     color: var(--text-muted);
     line-height: 1.45;
 }
 
-/* ==========================================================================
-   FILA 2: MATERIAS + TAREA ACTUAL + PROMEDIO MINIMALISTA
-   ========================================================================== */
+/* Fila Bento 2: 3 Tarjetas Vivas (Materias + Tarea + Promedio) */
 .bento-row-secondary {
     display: grid;
-    grid-template-columns: 1.15fr 1fr 1.05fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 24px;
     align-items: stretch;
 }
 
-/* Lista limpia de materias con micro-animación al pasar cursor o seleccionar */
 .subjects-list {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
 }
 
 .subject-item {
@@ -419,100 +356,57 @@
     gap: 12px;
     padding: 11px 14px;
     border-radius: var(--radius-md);
-    border: 1px solid transparent;
-    background: transparent;
-    cursor: pointer;
-    transition:
-        transform var(--transition-fast),
-        background var(--transition-fast),
-        border-color var(--transition-fast);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    transition: transform var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
 }
 
 .subject-item:hover {
     background: var(--bg-hover);
-    border-color: var(--border-subtle);
-    transform: translateX(4px);
-}
-
-.subject-item.is-selected {
-    background: var(--brand-gradient-soft);
     border-color: var(--border-strong);
+    transform: translateX(3px);
 }
 
 .subject-item__name {
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     font-weight: 700;
     color: var(--text-primary);
     display: block;
 }
 
 .subject-item__prof {
-    font-size: 0.77rem;
+    font-size: 0.76rem;
     color: var(--text-muted);
 }
 
 .subject-item__grade {
     padding: 4px 10px;
     border-radius: var(--radius-pill);
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     font-weight: 800;
     color: var(--text-accent);
-    background: var(--bg-input);
+    background: var(--bg-surface-elevated);
 }
 
-/* Tarea actual limpia */
-.task-clean {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 16px 18px;
-    border-radius: var(--radius-md);
-    background: var(--brand-gradient-soft);
-    border: 1px solid var(--border-subtle);
-    transition: transform var(--transition-fast);
-}
-
-.task-clean:hover {
-    transform: scale(1.01);
-}
-
-.task-clean__subject {
-    font-size: 0.74rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-accent);
-}
-
-.task-clean__title {
-    font-size: 0.98rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    line-height: 1.4;
-}
-
-.task-clean__due {
-    font-size: 0.82rem;
-    color: var(--text-secondary);
-}
-
-/* Promedio actual despejado con editor desplegable */
+/* Promedio limpio y protagonista */
 .gpa-hero {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    padding: 10px 4px;
-    border-bottom: 1px solid var(--border-subtle);
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: var(--brand-gradient-soft);
+    border: 1px solid var(--border-subtle);
 }
 
 .gpa-hero__label {
-    font-size: 0.86rem;
+    font-size: 0.84rem;
     font-weight: 600;
     color: var(--text-secondary);
 }
 
 .gpa-hero__score {
-    font-size: 2.5rem;
+    font-size: 2.35rem;
     font-weight: 800;
     letter-spacing: -0.04em;
     color: var(--text-accent);
@@ -522,9 +416,7 @@
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    max-height: 145px;
-    overflow-y: auto;
+    gap: 5px;
 }
 
 .gpa-grade-row {
@@ -533,14 +425,9 @@
     justify-content: space-between;
     padding: 7px 10px;
     border-radius: var(--radius-sm);
-    font-size: 0.83rem;
+    background: var(--bg-input);
+    font-size: 0.82rem;
     color: var(--text-secondary);
-    transition: background var(--transition-fast);
-}
-
-.gpa-grade-row:hover {
-    background: var(--bg-hover);
-    color: var(--text-primary);
 }
 
 .gpa-remove-btn {
@@ -549,7 +436,6 @@
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 6px;
-    transition: color var(--transition-fast), background var(--transition-fast);
 }
 
 .gpa-remove-btn:hover {
@@ -557,22 +443,15 @@
     background: rgba(239, 68, 68, 0.1);
 }
 
-/* Panel colapsable para agregar calificación sin saturar la tarjeta */
-.gpa-drawer {
-    display: none;
-    grid-template-columns: 1fr 84px;
-    gap: 8px;
-    padding-top: 8px;
-    border-top: 1px solid var(--border-subtle);
-}
-
-.gpa-drawer.is-open {
+.gpa-form-grid {
     display: grid;
+    grid-template-columns: 1fr 82px;
+    gap: 8px;
 }
 
 .gpa-input {
     width: 100%;
-    padding: 8px 12px;
+    padding: 9px 12px;
     border-radius: var(--radius-sm);
     border: 1px solid var(--border-subtle);
     background: var(--bg-input);
@@ -585,53 +464,12 @@
     border-color: var(--text-accent);
 }
 
-/* Micro-pulso visual al presionar botones interactivos */
 .pulse-select {
     animation: selectPop 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes selectPop {
-    0% {
-        transform: scale(1);
-    }
-    45% {
-        transform: scale(0.97);
-    }
-    100% {
-        transform: scale(1);
-    }
-}
-
-/* Responsivo limpio */
-@media (max-width: 1060px) {
-    .bento-row-primary,
-    .bento-row-secondary {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .bento-row-primary > :first-child {
-        grid-column: 1 / -1;
-    }
-}
-
-@media (max-width: 740px) {
-    .bento-row-primary,
-    .bento-row-secondary {
-        grid-template-columns: 1fr;
-    }
-
-    .dashboard-topbar__inner,
-    .dashboard-content,
-    .hub-toast-wrap {
-        padding-left: 16px;
-        padding-right: 16px;
-    }
-
-    .welcome-banner__title {
-        font-size: 1.55rem;
-    }
-
-    .quick-note-box {
-        flex-direction: column;
-    }
+    0% { transform: scale(1); }
+    45% { transform: scale(0.97); }
+    100% { transform: scale(1); }
 }

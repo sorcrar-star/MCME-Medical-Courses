@@ -8,13 +8,13 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <title>Panel de Maestro | MCME Medical Courses</title>
 
-    <link rel="stylesheet" href="../css/variables.css?v=0.6.1" />
-    <link rel="stylesheet" href="../css/base.css?v=0.6.1" />
-    <link rel="stylesheet" href="../css/buttons.css?v=0.6.1" />
-    <link rel="stylesheet" href="../css/sidebar.css?v=0.6.1" />
-    <link rel="stylesheet" href="../css/accordion.css?v=0.6.1" />
-    <link rel="stylesheet" href="maestro.css?v=0.6.1" />
-    <link rel="stylesheet" href="../css/responsive.css?v=0.6.1" />
+    <link rel="stylesheet" href="../css/variables.css?v=0.6.2" />
+    <link rel="stylesheet" href="../css/base.css?v=0.6.2" />
+    <link rel="stylesheet" href="../css/buttons.css?v=0.6.2" />
+    <link rel="stylesheet" href="../css/sidebar.css?v=0.6.2" />
+    <link rel="stylesheet" href="../css/accordion.css?v=0.6.2" />
+    <link rel="stylesheet" href="maestro.css?v=0.6.2" />
+    <link rel="stylesheet" href="../css/responsive.css?v=0.6.2" />
 </head>
 <body data-page="maestro">
     <div id="globalSidebarMount"></div>
@@ -78,6 +78,7 @@
             </div>
 
             <main class="teacher-content">
+                <!-- FILA BENTO 1: SIGUIENTE CLASE ZOOM + RITMO OFICIAL -->
                 <section class="teacher-row-top" aria-label="Siguiente clase y control de avance">
                     <article class="t-card">
                         <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
@@ -85,18 +86,18 @@
                                 <span class="t-card__eyebrow">Transmisión Síncrona</span>
                                 <h2 class="t-card__title">Siguiente clase vía Zoom</h2>
                             </div>
-                            <button type="button" id="toggleScheduleZoomBtn" class="btn--link" style="font-size: 0.82rem;">
-                                + Configurar clase
+                            <button type="button" id="toggleScheduleZoomBtn" class="btn-see-more">
+                                + Programar ▾
                             </button>
                         </div>
 
                         <div id="liveClassDisplayArea"></div>
 
-                        <form id="zoomConfigForm" style="display: none; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border-subtle);" novalidate>
+                        <form id="zoomConfigForm" class="card-more-panel" novalidate>
                             <input type="text" id="zoomTitleInput" class="form-group__input" placeholder="Tema de la clase en vivo..." style="padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--bg-input);" required />
                             <input type="text" id="zoomScheduleInput" class="form-group__input" placeholder="Horario (ej. Lunes 19:00 hrs)" style="padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--bg-input);" required />
                             <input type="url" id="zoomUrlInput" class="form-group__input" placeholder="https://zoom.us/j/..." style="padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--bg-input);" required />
-                            <button type="submit" class="btn btn--primary btn--sm">Guardar clase real</button>
+                            <button type="submit" class="btn btn--primary btn--sm">Guardar enlace Zoom</button>
                         </form>
                     </article>
 
@@ -109,60 +110,50 @@
                     </article>
                 </section>
 
-                <section class="disclosure-stack" aria-label="Bandejas docentes desplegables">
-                    <details class="mcme-disclosure" open>
-                        <summary class="mcme-disclosure__summary">
-                            <div class="mcme-disclosure__heading">
-                                <span class="mcme-disclosure__eyebrow">Base de Usuarios Real</span>
-                                <span class="mcme-disclosure__title">Alumnos inscritos y estado de atraso</span>
+                <!-- FILA BENTO 2: ALUMNOS REALES + CHATS + FORO (Con botón "Ver más" contextual) -->
+                <section class="teacher-row-bottom" aria-label="Seguimiento de alumnos, chats y foro">
+                    <article class="t-card">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                            <div>
+                                <span class="t-card__eyebrow">Monitoreo Real</span>
+                                <h2 class="t-card__title">Alumnos inscritos</h2>
                             </div>
-                            <div class="mcme-disclosure__meta">
-                                <span id="studentsCountPill" class="mcme-disclosure__pill">0 alumnos</span>
-                                <span class="mcme-disclosure__chevron" aria-hidden="true">▾</span>
-                            </div>
-                        </summary>
-                        <div class="mcme-disclosure__body">
-                            <ul id="studentsStatusList" class="clean-feed-list"></ul>
+                            <button type="button" id="studentsSeeMoreBtn" class="btn-see-more" style="display: none;">
+                                Ver más ▾
+                            </button>
                         </div>
-                    </details>
 
-                    <details class="mcme-disclosure">
-                        <summary class="mcme-disclosure__summary">
-                            <div class="mcme-disclosure__heading">
-                                <span class="mcme-disclosure__eyebrow">Mensajería Directa</span>
-                                <span class="mcme-disclosure__title">Chats recibidos de alumnos</span>
-                            </div>
-                            <div class="mcme-disclosure__meta">
-                                <span id="chatsCountPill" class="mcme-disclosure__pill">0 mensajes</span>
-                                <span class="mcme-disclosure__chevron" aria-hidden="true">▾</span>
-                            </div>
-                        </summary>
-                        <div id="teacherChatsBody" class="mcme-disclosure__body"></div>
-                    </details>
+                        <ul id="studentsPrimaryList" class="clean-feed-list"></ul>
+                        <div id="studentsMorePanel" class="card-more-panel">
+                            <ul id="studentsExtraList" class="clean-feed-list"></ul>
+                        </div>
+                    </article>
 
-                    <details class="mcme-disclosure">
-                        <summary class="mcme-disclosure__summary">
-                            <div class="mcme-disclosure__heading">
-                                <span class="mcme-disclosure__eyebrow">Comunidad Clínica</span>
-                                <span class="mcme-disclosure__title">Etiquetas y menciones en el foro</span>
-                            </div>
-                            <div class="mcme-disclosure__meta">
-                                <span id="mentionsCountPill" class="mcme-disclosure__pill">0 menciones</span>
-                                <span class="mcme-disclosure__chevron" aria-hidden="true">▾</span>
-                            </div>
-                        </summary>
-                        <div id="forumMentionsBody" class="mcme-disclosure__body"></div>
-                    </details>
+                    <article class="t-card">
+                        <div>
+                            <span class="t-card__eyebrow">Mensajería Directa</span>
+                            <h2 class="t-card__title">Chats de alumnos</h2>
+                        </div>
+                        <div id="teacherChatsBody"></div>
+                    </article>
+
+                    <article class="t-card">
+                        <div>
+                            <span class="t-card__eyebrow">Comunidad Clínica</span>
+                            <h2 class="t-card__title">Etiquetas en el foro</h2>
+                        </div>
+                        <div id="forumMentionsBody"></div>
+                    </article>
                 </section>
             </main>
         </div>
     </div>
 
-    <script src="../js/responsive-device.js?v=0.6.1"></script>
-    <script src="../js/theme.js?v=0.6.1"></script>
-    <script src="../js/users-mock.js?v=0.6.1"></script>
-    <script src="../js/academic-store.js?v=0.6.1"></script>
-    <script src="../js/sidebar.js?v=0.6.1"></script>
-    <script src="maestro.js?v=0.6.1"></script>
+    <script src="../js/responsive-device.js?v=0.6.2"></script>
+    <script src="../js/theme.js?v=0.6.2"></script>
+    <script src="../js/users-mock.js?v=0.6.2"></script>
+    <script src="../js/academic-store.js?v=0.6.2"></script>
+    <script src="../js/sidebar.js?v=0.6.2"></script>
+    <script src="maestro.js?v=0.6.2"></script>
 </body>
 </html>
