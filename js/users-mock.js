@@ -1,15 +1,23 @@
 /* ==========================================================================
-   MCME Medical Courses - Simulador de Base de Datos y Roles (Fase 1 - Local)
+   MCME Medical Courses - Simulador de Base de Datos, Roles y Recuperación
    Archivo: js/users-mock.js
-   Versión: v0.5.1
-   Propósito: Proveer cuentas iniciales de Alumno y Maestro, sincronizar
-              credenciales semilla en localStorage y validar inicios de sesión
-              devolviendo códigos y mensajes exactos de error.
+   Versión: v0.5.2
+   Propósito: Proveer cuentas de Alumno y Maestro, autenticación por rol y
+              motor de recuperación de contraseña por código OTP de seguridad
+              con expiración (10 min) y escritura directa en base de datos.
+   FUTURA CONEXIÓN (Fase 2 - Backend):
+   - POST /api/auth/forgot-password -> Envía correo real vía SMTP/Resend/SES.
+   - POST /api/auth/verify-reset-code -> Valida OTP en servidor.
+   - POST /api/auth/reset-password -> Hashea con Argon2/bcrypt y actualiza SQL.
    ========================================================================== */
 
 (function initMockDatabaseModule() {
     const USERS_STORAGE_KEY = "mcme_mock_users_v1";
     const SESSION_STORAGE_KEY = "mcme_active_session_v1";
+    const RESET_TOKENS_STORAGE_KEY = "mcme_password_reset_tokens_v1";
+
+    // Tiempo de vida del código de seguridad: 10 minutos
+    const RESET_CODE_TTL_MS = 10 * 60 * 1000;
 
     const VALID_COURSE_CODES = [
         "MCME-2026-MED01",
@@ -18,7 +26,6 @@
         "MCME-DEMO-123"
     ];
 
-    // Cuentas semilla oficiales de prueba
     const DEFAULT_USERS = [
         {
             id: "usr-demo-001",
@@ -45,10 +52,6 @@
         }
     ];
 
-    /**
-     * Lee la lista de usuarios y sincroniza las cuentas semilla para asegurar
-     * que maestro@gmail.com siempre tenga rol "teacher" y contraseña vigente.
-     */
     function getUsers() {
         try {
             const raw = localStorage.getItem(USERS_STORAGE_KEY);
@@ -68,7 +71,6 @@
                     users.push({ ...seedUser });
                     modified = true;
                 } else if (seedUser.email.toLowerCase() === "maestro@gmail.com") {
-                    // Garantiza que si maestro@gmail.com existía de una prueba previa, tenga rol teacher
                     if (users[index].role !== "teacher" || !users[index].password) {
                         users[index] = {
                             ...users[index],
@@ -204,9 +206,6 @@
         };
     }
 
-    /**
-     * Validación de inicio de sesión para Estudiantes.
-     */
     function authenticateUser(email, password) {
         const user = findUserByEmail(email);
 
@@ -250,9 +249,6 @@
         };
     }
 
-    /**
-     * Validación exclusiva para el Portal de Maestros / Catedráticos.
-     */
     function authenticateTeacher(email, password) {
         const user = findUserByEmail(email);
 
@@ -288,6 +284,178 @@
         };
     }
 
+    /* ==========================================================================
+       SISTEMA DE RECUPERACIÓN DE CONTRASEÑA (PREPARADO PARA BACKEND SMTP / API)
+       ========================================================================== */
+    function getResetTokensMap() {
+        try {
+            const raw = localStorage.getItem(RESET_TOKENS_STORAGE_KEY);
+            return raw ? JSON.parse(raw) : {};
+        } catch (error) {
+            return {};
+        }
+    }
+
+    function saveResetTokensMap(map) {
+        localStorage.setItem(RESET_TOKENS_STORAGE_KEY, JSON.stringify(map));
+    }
+
+    /**
+     * Paso 1: Genera un código de seguridad de 6 dígitos para el correo indicado.
+     * En Fase 2 (Backend): hará fetch('POST /api/auth/forgot-password', { email })
+     * y el servidor enviará el correo real sin exponer nunca el código en el cliente.
+     */
+    function requestPasswordReset(email) {
+        const cleanEmail = String(email || "").trim().toLowerCase();
+        const user = findUserByEmail(cleanEmail);
+
+        if (!user) {
+            return {
+                ok: false,
+                code: "EMAIL_NOT_FOUND",
+                message: "No existe ninguna cuenta registrada con ese correo electrónico."
+            };
+        }
+
+        if (user.provider === "google" && !user.password) {
+            return {
+                ok: false,
+                code: "GOOGLE_MANAGED",
+                message: "Esta cuenta inicia sesión mediante Google y no utiliza contraseña local."
+            };
+        }
+
+        // Genera código numérico aleatorio de 6 dígitos (100000 - 999999)
+        const securityCode = String(Math.floor(100000 + Math.random() * 900000));
+        const expiresAt = Date.now() + RESET_CODE_TTL_MS;
+
+        const tokensMap = getResetTokensMap();
+        tokensMap[cleanEmail] = {
+            code: securityCode,
+            expiresAt,
+            verified: false,
+            requestedAt: new Date().toISOString()
+        };
+        saveResetTokensMap(tokensMap);
+
+        return {
+            ok: true,
+            code: "RESET_CODE_SENT",
+            email: cleanEmail,
+            role: user.role || "student",
+            // Solo expuesto en Fase 1 Local para simular el correo recibido:
+            simulatedEmailCode: securityCode,
+            message: `Hemos enviado un código de seguridad de 6 dígitos a ${cleanEmail}.`
+        };
+    }
+
+    /**
+     * Paso 2: Verifica que el código ingresado coincida y no haya expirado.
+     */
+    function verifyPasswordResetCode(email, inputCode) {
+        const cleanEmail = String(email || "").trim().toLowerCase();
+        const cleanCode = String(inputCode || "").trim();
+        const tokensMap = getResetTokensMap();
+        const record = tokensMap[cleanEmail];
+
+        if (!record) {
+            return {
+                ok: false,
+                code: "NO_ACTIVE_REQUEST",
+                message: "No hay una solicitud activa para este correo. Solicita un código nuevo."
+            };
+        }
+
+        if (Date.now() > record.expiresAt) {
+            delete tokensMap[cleanEmail];
+            saveResetTokensMap(tokensMap);
+            return {
+                ok: false,
+                code: "CODE_EXPIRED",
+                message: "El código de seguridad ha expirado (10 min). Solicita uno nuevo."
+            };
+        }
+
+        if (record.code !== cleanCode) {
+            return {
+                ok: false,
+                code: "INVALID_SECURITY_CODE",
+                message: "El código de seguridad es incorrecto. Verifica los 6 dígitos."
+            };
+        }
+
+        record.verified = true;
+        tokensMap[cleanEmail] = record;
+        saveResetTokensMap(tokensMap);
+
+        return {
+            ok: true,
+            code: "CODE_VERIFIED",
+            message: "Código verificado correctamente. Ahora escribe tu nueva contraseña."
+        };
+    }
+
+    /**
+     * Paso 3: Revalida el código, actualiza la contraseña en la base de datos
+     * y consume/elimina el código de seguridad para que no pueda reutilizarse.
+     */
+    function completePasswordReset(email, inputCode, newPassword) {
+        const cleanEmail = String(email || "").trim().toLowerCase();
+        const cleanCode = String(inputCode || "").trim();
+        const tokensMap = getResetTokensMap();
+        const record = tokensMap[cleanEmail];
+
+        if (!record || !record.verified || record.code !== cleanCode) {
+            return {
+                ok: false,
+                code: "UNAUTHORIZED_RESET",
+                message: "Sesión de verificación no válida. Vuelve a validar tu código de seguridad."
+            };
+        }
+
+        if (Date.now() > record.expiresAt) {
+            delete tokensMap[cleanEmail];
+            saveResetTokensMap(tokensMap);
+            return {
+                ok: false,
+                code: "CODE_EXPIRED",
+                message: "El tiempo de seguridad expiró. Inicia el proceso nuevamente."
+            };
+        }
+
+        const users = getUsers();
+        const userIndex = users.findIndex(
+            (u) => String(u.email || "").trim().toLowerCase() === cleanEmail
+        );
+
+        if (userIndex === -1) {
+            return {
+                ok: false,
+                code: "USER_NOT_FOUND",
+                message: "No se encontró el usuario para actualizar su contraseña."
+            };
+        }
+
+        // Sobreescribe la contraseña en la base de datos local (en Fase 2 se guarda hash en SQL)
+        users[userIndex] = {
+            ...users[userIndex],
+            password: String(newPassword),
+            passwordUpdatedAt: new Date().toISOString()
+        };
+        saveUsers(users);
+
+        // Invalida el código OTP de un solo uso
+        delete tokensMap[cleanEmail];
+        saveResetTokensMap(tokensMap);
+
+        return {
+            ok: true,
+            code: "PASSWORD_UPDATED",
+            role: users[userIndex].role || "student",
+            message: "¡Contraseña actualizada con éxito! Ya puedes iniciar sesión con tu nueva clave."
+        };
+    }
+
     function setActiveSession(user) {
         const safeSession = {
             id: user.id,
@@ -310,6 +478,9 @@
         registerOrLinkGoogleUser,
         authenticateUser,
         authenticateTeacher,
+        requestPasswordReset,
+        verifyPasswordResetCode,
+        completePasswordReset,
         setActiveSession
     };
 })();

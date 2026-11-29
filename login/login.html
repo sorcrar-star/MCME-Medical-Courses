@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Acceso y Registro | MCME Medical Courses</title>
 
-    <link rel="stylesheet" href="../css/variables.css?v=0.5.1" />
-    <link rel="stylesheet" href="../css/base.css?v=0.5.1" />
-    <link rel="stylesheet" href="../css/buttons.css?v=0.5.1" />
-    <link rel="stylesheet" href="login.css?v=0.5.1" />
+    <link rel="stylesheet" href="../css/variables.css?v=0.5.2" />
+    <link rel="stylesheet" href="../css/base.css?v=0.5.2" />
+    <link rel="stylesheet" href="../css/buttons.css?v=0.5.2" />
+    <link rel="stylesheet" href="login.css?v=0.5.2" />
 </head>
 <body>
     <div class="auth-ambient auth-ambient--top" aria-hidden="true"></div>
@@ -80,10 +80,12 @@
                 </button>
             </div>
 
-            <!-- Banner central de notificaciones de error / éxito -->
+            <!-- Banner central de notificaciones -->
             <div id="authAlert" class="alert-banner" role="alert" aria-live="assertive"></div>
 
-            <!-- FORMULARIO 1: INICIAR SESIÓN ESTUDIANTE -->
+            <!-- ==============================================================
+                 FORMULARIO 1: INICIAR SESIÓN ESTUDIANTE
+                 ============================================================== -->
             <form id="loginForm" class="auth-form is-active" novalidate>
                 <div class="form-group">
                     <label for="loginEmail" class="form-group__label">Correo electrónico</label>
@@ -99,16 +101,39 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="loginPassword" class="form-group__label">Contraseña</label>
-                    <input
-                        type="password"
-                        id="loginPassword"
-                        name="password"
-                        class="form-group__input"
-                        placeholder="Ingresa tu contraseña"
-                        autocomplete="current-password"
-                        required
-                    />
+                    <div class="form-group__label-row">
+                        <label for="loginPassword" class="form-group__label">Contraseña</label>
+                        <button type="button" class="forgot-link-btn" data-open-recovery="student">
+                            ¿Olvidaste tu contraseña?
+                        </button>
+                    </div>
+                    <div class="password-field">
+                        <input
+                            type="password"
+                            id="loginPassword"
+                            name="password"
+                            class="form-group__input"
+                            placeholder="Ingresa tu contraseña"
+                            autocomplete="current-password"
+                            required
+                        />
+                        <button
+                            type="button"
+                            class="password-toggle-btn"
+                            data-toggle-password="loginPassword"
+                            aria-label="Mostrar contraseña"
+                            title="Mostrar u ocultar contraseña"
+                        >
+                            <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 <button type="submit" id="loginSubmitBtn" class="btn btn--primary btn--full">
@@ -116,7 +141,9 @@
                 </button>
             </form>
 
-            <!-- FORMULARIO 2: CREAR CUENTA ESTUDIANTE -->
+            <!-- ==============================================================
+                 FORMULARIO 2: CREAR CUENTA ESTUDIANTE
+                 ============================================================== -->
             <form id="registerForm" class="auth-form" novalidate>
                 <div class="form-group">
                     <label for="regEmail" class="form-group__label">Correo electrónico</label>
@@ -172,15 +199,33 @@
 
                 <div class="form-group">
                     <label for="regPassword" class="form-group__label">Contraseña</label>
-                    <input
-                        type="password"
-                        id="regPassword"
-                        name="password"
-                        class="form-group__input"
-                        placeholder="Crea una contraseña"
-                        autocomplete="new-password"
-                        required
-                    />
+                    <div class="password-field">
+                        <input
+                            type="password"
+                            id="regPassword"
+                            name="password"
+                            class="form-group__input"
+                            placeholder="Crea una contraseña"
+                            autocomplete="new-password"
+                            required
+                        />
+                        <button
+                            type="button"
+                            class="password-toggle-btn"
+                            data-toggle-password="regPassword"
+                            aria-label="Mostrar contraseña"
+                            title="Mostrar u ocultar contraseña"
+                        >
+                            <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 <button type="submit" id="registerSubmitBtn" class="btn btn--primary btn--full">
@@ -188,7 +233,9 @@
                 </button>
             </form>
 
-            <!-- FORMULARIO 3: ACCESO EXCLUSIVO PARA MAESTROS / CATEDRÁTICOS -->
+            <!-- ==============================================================
+                 FORMULARIO 3: ACCESO EXCLUSIVO PARA MAESTROS / CATEDRÁTICOS
+                 ============================================================== -->
             <form id="teacherLoginForm" class="auth-form" novalidate>
                 <div class="teacher-portal-banner">
                     <strong>Portal Docente MCME:</strong> Gestiona tus clases en Zoom, publica videos etiquetados en Nube y supervisa el ritmo de tus alumnos.
@@ -208,22 +255,191 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="teacherPassword" class="form-group__label">Contraseña de profesor</label>
-                    <input
-                        type="password"
-                        id="teacherPassword"
-                        name="teacherPassword"
-                        class="form-group__input"
-                        placeholder="Ingresa tu contraseña docente"
-                        autocomplete="current-password"
-                        required
-                    />
+                    <div class="form-group__label-row">
+                        <label for="teacherPassword" class="form-group__label">Contraseña de profesor</label>
+                        <button type="button" class="forgot-link-btn" data-open-recovery="teacher">
+                            ¿Olvidaste tu contraseña?
+                        </button>
+                    </div>
+                    <div class="password-field">
+                        <input
+                            type="password"
+                            id="teacherPassword"
+                            name="teacherPassword"
+                            class="form-group__input"
+                            placeholder="Ingresa tu contraseña docente"
+                            autocomplete="current-password"
+                            required
+                        />
+                        <button
+                            type="button"
+                            class="password-toggle-btn"
+                            data-toggle-password="teacherPassword"
+                            aria-label="Mostrar contraseña"
+                            title="Mostrar u ocultar contraseña"
+                        >
+                            <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 <button type="submit" id="teacherSubmitBtn" class="btn btn--primary btn--full">
                     Entrar al Panel de Maestro
                 </button>
             </form>
+
+            <!-- ==============================================================
+                 VISTA 4: ASISTENTE DE RECUPERACIÓN DE CONTRASEÑA (3 PASOS)
+                 Preparado para Backend SMTP/API + Simulador de Mail en Fase 1
+                 ============================================================== -->
+            <div id="recoveryContainer" class="auth-form" aria-label="Recuperación de contraseña">
+                <div class="recovery-stepper" aria-hidden="true">
+                    <span id="recDot1" class="recovery-stepper__dot is-current">1. Correo</span>
+                    <span>→</span>
+                    <span id="recDot2" class="recovery-stepper__dot">2. Código</span>
+                    <span>→</span>
+                    <span id="recDot3" class="recovery-stepper__dot">3. Nueva clave</span>
+                </div>
+
+                <!-- Simulación visual del correo que enviará el Backend en Fase 2 -->
+                <div id="simulatedMailBox" class="simulated-mail-box" aria-live="polite">
+                    <strong>📧 Bandeja Simulada (Modo Local sin Backend):</strong>
+                    <span>En producción este código llegará por correo electrónico. Tu código de seguridad es:</span>
+                    <div class="simulated-mail-box__code">
+                        <span id="simulatedCodeText">000000</span>
+                        <button type="button" id="copySimulatedCodeBtn" class="btn--link" style="font-size: 0.78rem; letter-spacing: normal;">
+                            Autocompletar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PASO 1: Solicitar código escribiendo el correo -->
+                <form id="recoveryStep1Form" class="recovery-step is-active" novalidate>
+                    <div class="form-group">
+                        <label for="recEmailInput" class="form-group__label">Correo de tu cuenta MCME</label>
+                        <input
+                            type="email"
+                            id="recEmailInput"
+                            class="form-group__input"
+                            placeholder="Escribe tu correo registrado..."
+                            autocomplete="email"
+                            required
+                        />
+                        <span class="form-group__hint">
+                            Enviaremos un código de seguridad de 6 dígitos para verificar tu identidad.
+                        </span>
+                    </div>
+
+                    <button type="submit" class="btn btn--primary btn--full">
+                        Enviar código de seguridad
+                    </button>
+                </form>
+
+                <!-- PASO 2: Ingresar el código recibido por correo -->
+                <form id="recoveryStep2Form" class="recovery-step" novalidate>
+                    <div class="form-group">
+                        <label for="recCodeInput" class="form-group__label">Código de seguridad (6 dígitos)</label>
+                        <input
+                            type="text"
+                            id="recCodeInput"
+                            class="form-group__input otp-code-input"
+                            placeholder="000000"
+                            maxlength="6"
+                            inputmode="numeric"
+                            autocomplete="one-time-code"
+                            required
+                        />
+                        <span class="form-group__hint">
+                            Revisa tu bandeja de entrada y coloca el código antes de que expire (10 min).
+                        </span>
+                    </div>
+
+                    <button type="submit" class="btn btn--primary btn--full">
+                        Verificar código
+                    </button>
+                    <button type="button" id="resendRecoveryCodeBtn" class="btn btn--secondary btn--sm btn--full">
+                        Reenviar nuevo código
+                    </button>
+                </form>
+
+                <!-- PASO 3: Definir nueva contraseña y confirmar -->
+                <form id="recoveryStep3Form" class="recovery-step" novalidate>
+                    <div class="form-group">
+                        <label for="recNewPassword" class="form-group__label">Nueva contraseña</label>
+                        <div class="password-field">
+                            <input
+                                type="password"
+                                id="recNewPassword"
+                                class="form-group__input"
+                                placeholder="Mínimo 6 caracteres"
+                                autocomplete="new-password"
+                                required
+                            />
+                            <button
+                                type="button"
+                                class="password-toggle-btn"
+                                data-toggle-password="recNewPassword"
+                                aria-label="Mostrar contraseña"
+                                title="Mostrar u ocultar contraseña"
+                            >
+                                <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recConfirmPassword" class="form-group__label">Confirmar nueva contraseña</label>
+                        <div class="password-field">
+                            <input
+                                type="password"
+                                id="recConfirmPassword"
+                                class="form-group__input"
+                                placeholder="Repite tu nueva contraseña"
+                                autocomplete="new-password"
+                                required
+                            />
+                            <button
+                                type="button"
+                                class="password-toggle-btn"
+                                data-toggle-password="recConfirmPassword"
+                                aria-label="Mostrar contraseña"
+                                title="Mostrar u ocultar contraseña"
+                            >
+                                <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn--primary btn--full">
+                        Guardar nueva contraseña
+                    </button>
+                </form>
+
+                <button type="button" id="cancelRecoveryBtn" class="btn--link" style="text-align: center; font-size: 0.84rem; margin-top: 4px;">
+                    ← Cancelar y volver al inicio de sesión
+                </button>
+            </div>
 
             <!-- Bloque Google (exclusivo para acceso de estudiantes) -->
             <div id="studentOAuthBlock" class="student-only-oauth">
@@ -260,7 +476,7 @@
             </div>
 
             <!-- Interruptor inferior: "¿Eres maestro?" <-> "Volver a acceso de alumnos" -->
-            <div class="teacher-switch-bar">
+            <div id="teacherSwitchBar" class="teacher-switch-bar">
                 <button type="button" id="toggleTeacherModeBtn" class="teacher-switch-btn">
                     <span aria-hidden="true">👨‍⚕️</span>
                     <span id="toggleTeacherModeLabel">¿Eres maestro? Inicia sesión aquí</span>
@@ -269,9 +485,9 @@
         </section>
     </main>
 
-    <script src="../js/theme.js?v=0.5.1"></script>
-    <script src="../js/users-mock.js?v=0.5.1"></script>
-    <script src="auth.js?v=0.5.1"></script>
-    <script src="login-animations.js?v=0.5.1"></script>
+    <script src="../js/theme.js?v=0.5.2"></script>
+    <script src="../js/users-mock.js?v=0.5.2"></script>
+    <script src="auth.js?v=0.5.2"></script>
+    <script src="login-animations.js?v=0.5.2"></script>
 </body>
 </html>

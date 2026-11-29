@@ -1,10 +1,10 @@
 /* ==========================================================================
-   MCME Medical Courses - Controlador de Autenticación (Alumnos y Maestros)
+   MCME Medical Courses - Controlador de Autenticación y Recuperación
    Archivo: login/auth.js
-   Versión: v0.5.1
-   Propósito: Gestionar login/registro de estudiantes y Portal de Maestros con
-              manejo robusto de errores, resaltado de campos inválidos y
-              redirección garantizada a /maestro/maestro.html o /inicio/inicio.html.
+   Versión: v0.5.2
+   Propósito: Gestionar login/registro de estudiantes, Portal Docente,
+              botones universales de Ver/Ocultar contraseña y flujo de 3 pasos
+              de recuperación por código de seguridad (listo para Backend).
    ========================================================================== */
 
 (function initAuthController() {
@@ -15,6 +15,7 @@
     const authSubtitle = document.getElementById("authSubtitle");
     const studentAuthSwitch = document.getElementById("studentAuthSwitch");
     const studentOAuthBlock = document.getElementById("studentOAuthBlock");
+    const teacherSwitchBar = document.getElementById("teacherSwitchBar");
 
     const tabLogin = document.getElementById("tabLogin");
     const tabRegister = document.getElementById("tabRegister");
@@ -22,6 +23,7 @@
     const loginForm = document.getElementById("loginForm");
     const registerForm = document.getElementById("registerForm");
     const teacherLoginForm = document.getElementById("teacherLoginForm");
+    const recoveryContainer = document.getElementById("recoveryContainer");
 
     const authAlert = document.getElementById("authAlert");
     const authFooterNote = document.getElementById("authFooterNote");
@@ -48,20 +50,70 @@
     const googleCourseCode = document.getElementById("googleCourseCode");
     const googleConfirmCodeBtn = document.getElementById("googleConfirmCodeBtn");
 
-    let currentMode = "login"; // "login" | "register" | "teacher"
+    // Elementos del flujo de Recuperación de Contraseña
+    const openRecoveryButtons = document.querySelectorAll("[data-open-recovery]");
+    const cancelRecoveryBtn = document.getElementById("cancelRecoveryBtn");
+    const recDot1 = document.getElementById("recDot1");
+    const recDot2 = document.getElementById("recDot2");
+    const recDot3 = document.getElementById("recDot3");
+    const simulatedMailBox = document.getElementById("simulatedMailBox");
+    const simulatedCodeText = document.getElementById("simulatedCodeText");
+    const copySimulatedCodeBtn = document.getElementById("copySimulatedCodeBtn");
 
-    /**
-     * Limpia bordes de error en todos los inputs al volver a escribir o cambiar de modo.
-     */
+    const recoveryStep1Form = document.getElementById("recoveryStep1Form");
+    const recoveryStep2Form = document.getElementById("recoveryStep2Form");
+    const recoveryStep3Form = document.getElementById("recoveryStep3Form");
+    const recEmailInput = document.getElementById("recEmailInput");
+    const recCodeInput = document.getElementById("recCodeInput");
+    const resendRecoveryCodeBtn = document.getElementById("resendRecoveryCodeBtn");
+    const recNewPassword = document.getElementById("recNewPassword");
+    const recConfirmPassword = document.getElementById("recConfirmPassword");
+
+    let currentMode = "login"; // "login" | "register" | "teacher" | "recovery"
+    let recoveryOriginMode = "login"; // Recuerda si vino desde alumno o desde maestro
+    let activeRecoveryEmail = "";
+    let verifiedSecurityCode = "";
+
+    /* ==========================================================================
+       UTILIDAD UNIVERSAL: VER / OCULTAR CONTRASEÑA (CERO DUPLICIDAD)
+       ========================================================================== */
+    function resetAllPasswordVisibility() {
+        document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
+            const inputId = btn.getAttribute("data-toggle-password");
+            const inputEl = document.getElementById(inputId);
+            if (inputEl) {
+                inputEl.type = "password";
+            }
+            btn.classList.remove("is-showing");
+            btn.setAttribute("aria-label", "Mostrar contraseña");
+        });
+    }
+
+    document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const inputId = btn.getAttribute("data-toggle-password");
+            const inputEl = document.getElementById(inputId);
+            if (!inputEl) return;
+
+            const willShow = inputEl.type === "password";
+            inputEl.type = willShow ? "text" : "password";
+            btn.classList.toggle("is-showing", willShow);
+            btn.setAttribute(
+                "aria-label",
+                willShow ? "Ocultar contraseña" : "Mostrar contraseña"
+            );
+        });
+    });
+
+    /* ==========================================================================
+       ALERTAS Y RESALTADO DE ERRORES
+       ========================================================================== */
     function clearInputErrorStyles() {
         document.querySelectorAll(".form-group__input").forEach((input) => {
             input.classList.remove("is-input-error");
         });
     }
 
-    /**
-     * Marca visualmente un input específico con borde rojo y anima la tarjeta.
-     */
     function flagInputError(inputEl) {
         if (inputEl) {
             inputEl.classList.add("is-input-error");
@@ -74,9 +126,6 @@
         }
     }
 
-    /**
-     * Muestra notificación visible con ícono según el tipo y asegura que quede a la vista.
-     */
     function showAlert(type, message) {
         if (!authAlert) return;
         const prefix = type === "error" ? "⚠️ " : type === "success" ? "✓ " : "ℹ️ ";
@@ -92,44 +141,77 @@
         authAlert.textContent = "";
     }
 
-    // Quitar el borde rojo en cuanto el usuario empiece a corregir el campo
     document.querySelectorAll(".form-group__input").forEach((input) => {
         input.addEventListener("input", () => {
             input.classList.remove("is-input-error");
         });
     });
 
+    /* ==========================================================================
+       NAVEGACIÓN ENTRE MODOS (ALUMNO / REGISTRO / MAESTRO / RECUPERACIÓN)
+       ========================================================================== */
+    function setRecoveryStep(stepNumber) {
+        if (recoveryStep1Form) recoveryStep1Form.classList.toggle("is-active", stepNumber === 1);
+        if (recoveryStep2Form) recoveryStep2Form.classList.toggle("is-active", stepNumber === 2);
+        if (recoveryStep3Form) recoveryStep3Form.classList.toggle("is-active", stepNumber === 3);
+
+        if (recDot1) recDot1.classList.toggle("is-current", stepNumber === 1);
+        if (recDot2) recDot2.classList.toggle("is-current", stepNumber === 2);
+        if (recDot3) recDot3.classList.toggle("is-current", stepNumber === 3);
+
+        if (stepNumber === 1 && simulatedMailBox) {
+            simulatedMailBox.classList.remove("is-visible");
+        }
+    }
+
     function switchAuthMode(mode) {
         currentMode = mode;
         const isTeacher = mode === "teacher";
         const isLogin = mode === "login";
         const isRegister = mode === "register";
+        const isRecovery = mode === "recovery";
 
         hideAlert();
+        resetAllPasswordVisibility();
 
         if (authCard) {
-            authCard.classList.toggle("is-teacher-mode", isTeacher);
+            authCard.classList.toggle(
+                "is-teacher-mode",
+                isTeacher || (isRecovery && recoveryOriginMode === "teacher")
+            );
         }
 
         if (authRoleBadge) {
-            authRoleBadge.textContent = isTeacher ? "Portal de Catedráticos" : "Bienvenido";
+            if (isRecovery) {
+                authRoleBadge.textContent = "Seguridad de Cuenta";
+            } else {
+                authRoleBadge.textContent = isTeacher ? "Portal de Catedráticos" : "Bienvenido";
+            }
         }
 
         if (authSubtitle) {
-            authSubtitle.textContent = isTeacher
-                ? "Acceso exclusivo para maestros y coordinadores médicos"
-                : "Accede a tu aula virtual o activa tu cuenta con tu código de curso";
+            if (isRecovery) {
+                authSubtitle.textContent =
+                    "Restablece tu contraseña mediante código de verificación enviado a tu correo";
+            } else if (isTeacher) {
+                authSubtitle.textContent = "Acceso exclusivo para maestros y coordinadores médicos";
+            } else {
+                authSubtitle.textContent =
+                    "Accede a tu aula virtual o activa tu cuenta con tu código de curso";
+            }
         }
 
         if (studentAuthSwitch) {
-            studentAuthSwitch.classList.toggle("is-hidden", isTeacher);
+            studentAuthSwitch.classList.toggle("is-hidden", isTeacher || isRecovery);
         }
-
         if (studentOAuthBlock) {
-            studentOAuthBlock.classList.toggle("is-hidden", isTeacher);
+            studentOAuthBlock.classList.toggle("is-hidden", isTeacher || isRecovery);
+        }
+        if (teacherSwitchBar) {
+            teacherSwitchBar.classList.toggle("is-hidden", isRecovery);
         }
 
-        if (tabLogin && tabRegister && !isTeacher) {
+        if (tabLogin && tabRegister && !isTeacher && !isRecovery) {
             tabLogin.classList.toggle("is-active", isLogin);
             tabLogin.setAttribute("aria-selected", String(isLogin));
 
@@ -140,14 +222,15 @@
         if (loginForm) loginForm.classList.toggle("is-active", isLogin);
         if (registerForm) registerForm.classList.toggle("is-active", isRegister);
         if (teacherLoginForm) teacherLoginForm.classList.toggle("is-active", isTeacher);
+        if (recoveryContainer) recoveryContainer.classList.toggle("is-active", isRecovery);
 
-        if (toggleTeacherModeLabel) {
+        if (toggleTeacherModeLabel && !isRecovery) {
             toggleTeacherModeLabel.textContent = isTeacher
                 ? "← ¿Eres estudiante? Volver al acceso de alumnos"
                 : "¿Eres maestro? Inicia sesión aquí";
         }
 
-        if (authFooterNote && !isTeacher) {
+        if (authFooterNote && !isTeacher && !isRecovery) {
             authFooterNote.innerHTML = isLogin
                 ? '¿Aún no tienes cuenta? <button type="button" id="inlineSwitchToRegister" class="btn--link">Créala aquí</button>'
                 : '¿Ya tienes una cuenta activa? <button type="button" id="inlineSwitchToLogin" class="btn--link">Inicia sesión</button>';
@@ -159,62 +242,14 @@
         const toRegister = document.getElementById("inlineSwitchToRegister");
         const toLogin = document.getElementById("inlineSwitchToLogin");
 
-        if (toRegister) {
-            toRegister.addEventListener("click", () => switchAuthMode("register"));
-        }
-        if (toLogin) {
-            toLogin.addEventListener("click", () => switchAuthMode("login"));
-        }
+        if (toRegister) toRegister.addEventListener("click", () => switchAuthMode("register"));
+        if (toLogin) toLogin.addEventListener("click", () => switchAuthMode("login"));
     }
 
     function isValidEmail(email) {
         return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || "").trim());
     }
 
-    /**
-     * Respaldo defensivo: valida al maestro incluso si el navegador tenía en caché
-     * una versión anterior de users-mock.js sin authenticateTeacher.
-     */
-    function verifyTeacherCredentialsSafe(email, password) {
-        if (db && typeof db.authenticateTeacher === "function") {
-            return db.authenticateTeacher(email, password);
-        }
-
-        // Respaldo de emergencia si el navegador aún no refrescó users-mock.js
-        const cleanEmail = String(email || "").trim().toLowerCase();
-        if (cleanEmail !== "maestro@gmail.com") {
-            return {
-                ok: false,
-                code: "TEACHER_NOT_FOUND",
-                message: "Correo docente no existente: verifica tu cuenta institucional (ej. maestro@gmail.com)."
-            };
-        }
-        if (String(password) !== "Hola1234") {
-            return {
-                ok: false,
-                code: "WRONG_PASSWORD",
-                message: "Contraseña de profesor equivocada. Inténtalo nuevamente."
-            };
-        }
-        return {
-            ok: true,
-            code: "TEACHER_AUTH_OK",
-            message: "Acceso docente verificado.",
-            user: {
-                id: "usr-teacher-001",
-                email: "maestro@gmail.com",
-                names: "Dr. Roberto Méndez (Maestro)",
-                specialty: "Cardiología Clínica",
-                courseCode: "DOCENTE-MCME-OFICIAL",
-                role: "teacher",
-                provider: "local"
-            }
-        };
-    }
-
-    /**
-     * Guarda sesión garantizando el rol correcto y redirige a la vista destino.
-     */
     function persistAndRedirect(user, forcedRole, message, submitBtn) {
         const finalUser = {
             ...user,
@@ -225,7 +260,6 @@
             db.setActiveSession(finalUser);
         }
 
-        // Respaldo directo en localStorage para garantizar que role="teacher" nunca se pierda
         localStorage.setItem(
             "mcme_active_session_v1",
             JSON.stringify({
@@ -270,9 +304,180 @@
 
     bindInlineSwitch();
 
-    // =========================================================================
-    // 1. INICIO DE SESIÓN ESTUDIANTE
-    // =========================================================================
+    /* ==========================================================================
+       CONTROLADOR DE RECUPERACIÓN DE CONTRASEÑA (ESTUDIANTES Y MAESTROS)
+       ========================================================================== */
+    openRecoveryButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const origin = btn.getAttribute("data-open-recovery");
+            recoveryOriginMode = origin === "teacher" ? "teacher" : "login";
+            activeRecoveryEmail = "";
+            verifiedSecurityCode = "";
+
+            if (recoveryStep1Form) recoveryStep1Form.reset();
+            if (recoveryStep2Form) recoveryStep2Form.reset();
+            if (recoveryStep3Form) recoveryStep3Form.reset();
+
+            // Prellena el correo si el usuario ya lo había empezado a escribir
+            if (recEmailInput) {
+                recEmailInput.value =
+                    recoveryOriginMode === "teacher"
+                        ? (teacherEmail && teacherEmail.value.trim()) || ""
+                        : (loginEmail && loginEmail.value.trim()) || "";
+            }
+
+            setRecoveryStep(1);
+            switchAuthMode("recovery");
+            if (recEmailInput) recEmailInput.focus();
+        });
+    });
+
+    if (cancelRecoveryBtn) {
+        cancelRecoveryBtn.addEventListener("click", () => {
+            switchAuthMode(recoveryOriginMode);
+        });
+    }
+
+    // Botón auxiliar en Fase 1 para autocompletar el código simulado con un clic
+    if (copySimulatedCodeBtn) {
+        copySimulatedCodeBtn.addEventListener("click", () => {
+            if (recCodeInput && simulatedCodeText) {
+                recCodeInput.value = simulatedCodeText.textContent.trim();
+                recCodeInput.focus();
+            }
+        });
+    }
+
+    function sendSecurityCodeToEmail(emailToUse) {
+        if (!isValidEmail(emailToUse)) {
+            showAlert("error", "Por favor ingresa un correo electrónico con formato válido.");
+            flagInputError(recEmailInput);
+            return;
+        }
+
+        // FUTURO BACKEND (Fase 2): reemplazar db.requestPasswordReset por
+        // await fetch('/api/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) })
+        const result = db.requestPasswordReset(emailToUse);
+        if (!result.ok) {
+            showAlert("error", result.message);
+            flagInputError(recEmailInput);
+            return;
+        }
+
+        activeRecoveryEmail = result.email;
+        setRecoveryStep(2);
+
+        if (simulatedMailBox && simulatedCodeText && result.simulatedEmailCode) {
+            simulatedCodeText.textContent = result.simulatedEmailCode;
+            simulatedMailBox.classList.add("is-visible");
+        }
+
+        showAlert("info", result.message);
+        if (recCodeInput) recCodeInput.focus();
+    }
+
+    // Paso 1: Enviar correo para generar código OTP
+    if (recoveryStep1Form) {
+        recoveryStep1Form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            hideAlert();
+            const email = recEmailInput ? recEmailInput.value.trim() : "";
+            sendSecurityCodeToEmail(email);
+        });
+    }
+
+    // Reenviar código en Paso 2
+    if (resendRecoveryCodeBtn) {
+        resendRecoveryCodeBtn.addEventListener("click", () => {
+            hideAlert();
+            if (activeRecoveryEmail) {
+                sendSecurityCodeToEmail(activeRecoveryEmail);
+            }
+        });
+    }
+
+    // Paso 2: Validar el código de seguridad de 6 dígitos
+    if (recoveryStep2Form) {
+        recoveryStep2Form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            hideAlert();
+
+            const enteredCode = recCodeInput ? recCodeInput.value.trim() : "";
+            if (!/^\d{6}$/.test(enteredCode)) {
+                showAlert("error", "El código de seguridad debe tener exactamente 6 dígitos numéricos.");
+                flagInputError(recCodeInput);
+                return;
+            }
+
+            const result = db.verifyPasswordResetCode(activeRecoveryEmail, enteredCode);
+            if (!result.ok) {
+                showAlert("error", result.message);
+                flagInputError(recCodeInput);
+                return;
+            }
+
+            verifiedSecurityCode = enteredCode;
+            if (simulatedMailBox) simulatedMailBox.classList.remove("is-visible");
+            setRecoveryStep(3);
+            showAlert("success", result.message);
+            if (recNewPassword) recNewPassword.focus();
+        });
+    }
+
+    // Paso 3: Escribir nueva contraseña, confirmar y editar la base de datos
+    if (recoveryStep3Form) {
+        recoveryStep3Form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            hideAlert();
+
+            const newPass = recNewPassword ? recNewPassword.value : "";
+            const confirmPass = recConfirmPassword ? recConfirmPassword.value : "";
+
+            if (newPass.length < 6) {
+                showAlert("error", "La nueva contraseña debe tener al menos 6 caracteres.");
+                flagInputError(recNewPassword);
+                return;
+            }
+
+            if (newPass !== confirmPass) {
+                showAlert("error", "Las contraseñas no coinciden. Verifica ambos campos.");
+                flagInputError(recConfirmPassword);
+                return;
+            }
+
+            const result = db.completePasswordReset(
+                activeRecoveryEmail,
+                verifiedSecurityCode,
+                newPass
+            );
+
+            if (!result.ok) {
+                showAlert("error", result.message);
+                return;
+            }
+
+            // Redirige automáticamente al portal correspondiente (Maestro o Estudiante)
+            // con su correo ya escrito para que entre de inmediato con la nueva clave
+            const targetMode = result.role === "teacher" ? "teacher" : "login";
+            switchAuthMode(targetMode);
+
+            if (targetMode === "teacher" && teacherEmail && teacherPassword) {
+                teacherEmail.value = activeRecoveryEmail;
+                teacherPassword.value = "";
+                teacherPassword.focus();
+            } else if (loginEmail && loginPassword) {
+                loginEmail.value = activeRecoveryEmail;
+                loginPassword.value = "";
+                loginPassword.focus();
+            }
+
+            showAlert("success", result.message);
+        });
+    }
+
+    /* ==========================================================================
+       1. INICIO DE SESIÓN ESTUDIANTE
+       ========================================================================== */
     if (loginForm) {
         loginForm.addEventListener("submit", (event) => {
             event.preventDefault();
@@ -312,14 +517,14 @@
                 );
             } catch (err) {
                 console.error("Error en login de alumno:", err);
-                showAlert("error", "Ocurrió un problema al validar tu sesión. Recarga la página con Ctrl + F5.");
+                showAlert("error", "Ocurrió un problema al validar tu sesión. Recarga con Ctrl + F5.");
             }
         });
     }
 
-    // =========================================================================
-    // 2. INICIO DE SESIÓN EXCLUSIVO DE MAESTRO (maestro@gmail.com / Hola1234)
-    // =========================================================================
+    /* ==========================================================================
+       2. INICIO DE SESIÓN MAESTRO
+       ========================================================================== */
     if (teacherLoginForm) {
         teacherLoginForm.addEventListener("submit", (event) => {
             event.preventDefault();
@@ -336,7 +541,7 @@
                 }
 
                 if (!isValidEmail(email)) {
-                    showAlert("error", "El formato del correo docente no es válido (ejemplo: maestro@gmail.com).");
+                    showAlert("error", "El formato del correo docente no es válido.");
                     flagInputError(teacherEmail);
                     return;
                 }
@@ -347,7 +552,7 @@
                     return;
                 }
 
-                const result = verifyTeacherCredentialsSafe(email, password);
+                const result = db.authenticateTeacher(email, password);
 
                 if (!result.ok) {
                     showAlert("error", result.message);
@@ -367,70 +572,65 @@
                 );
             } catch (err) {
                 console.error("Error en login de maestro:", err);
-                showAlert("error", "Error al procesar el acceso docente. Presiona Ctrl + F5 e intenta de nuevo.");
+                showAlert("error", "Error al procesar el acceso docente. Presiona Ctrl + F5.");
             }
         });
     }
 
-    // =========================================================================
-    // 3. REGISTRO DE NUEVO ESTUDIANTE
-    // =========================================================================
+    /* ==========================================================================
+       3. REGISTRO DE ESTUDIANTE
+       ========================================================================== */
     if (registerForm) {
         registerForm.addEventListener("submit", (event) => {
             event.preventDefault();
             hideAlert();
 
-            try {
-                const email = regEmail ? regEmail.value.trim() : "";
-                const names = regNames ? regNames.value.trim() : "";
-                const birthdate = regBirthdate ? regBirthdate.value.trim() : "";
-                const courseCode = regCourseCode ? regCourseCode.value.trim() : "";
-                const password = regPassword ? regPassword.value : "";
+            const email = regEmail ? regEmail.value.trim() : "";
+            const names = regNames ? regNames.value.trim() : "";
+            const birthdate = regBirthdate ? regBirthdate.value.trim() : "";
+            const courseCode = regCourseCode ? regCourseCode.value.trim() : "";
+            const password = regPassword ? regPassword.value : "";
 
-                if (!isValidEmail(email)) {
-                    showAlert("error", "Ingresa un correo electrónico válido.");
-                    flagInputError(regEmail);
-                    return;
-                }
-                if (names.length < 3) {
-                    showAlert("error", "Ingresa tus nombres y apellidos completos.");
-                    flagInputError(regNames);
-                    return;
-                }
-                if (!birthdate) {
-                    showAlert("error", "Selecciona tu fecha de nacimiento.");
-                    flagInputError(regBirthdate);
-                    return;
-                }
-                if (!db.isValidCourseCode(courseCode)) {
-                    showAlert("error", "Código de compra no válido. Usa ej. MCME-2026-MED01.");
-                    flagInputError(regCourseCode);
-                    return;
-                }
-                if (password.length < 6) {
-                    showAlert("error", "La contraseña debe tener al menos 6 caracteres.");
-                    flagInputError(regPassword);
-                    return;
-                }
-
-                const result = db.registerUser({ email, names, birthdate, courseCode, password });
-                if (!result.ok) {
-                    showAlert("error", result.message);
-                    flagInputError(regEmail);
-                    return;
-                }
-
-                persistAndRedirect(result.user, "student", result.message, null);
-            } catch (err) {
-                console.error("Error en registro:", err);
-                showAlert("error", "No se pudo completar el registro. Recarga con Ctrl + F5.");
+            if (!isValidEmail(email)) {
+                showAlert("error", "Ingresa un correo electrónico válido.");
+                flagInputError(regEmail);
+                return;
             }
+            if (names.length < 3) {
+                showAlert("error", "Ingresa tus nombres y apellidos completos.");
+                flagInputError(regNames);
+                return;
+            }
+            if (!birthdate) {
+                showAlert("error", "Selecciona tu fecha de nacimiento.");
+                flagInputError(regBirthdate);
+                return;
+            }
+            if (!db.isValidCourseCode(courseCode)) {
+                showAlert("error", "Código de compra no válido. Usa ej. MCME-2026-MED01.");
+                flagInputError(regCourseCode);
+                return;
+            }
+            if (password.length < 6) {
+                showAlert("error", "La contraseña debe tener al menos 6 caracteres.");
+                flagInputError(regPassword);
+                return;
+            }
+
+            const result = db.registerUser({ email, names, birthdate, courseCode, password });
+            if (!result.ok) {
+                showAlert("error", result.message);
+                flagInputError(regEmail);
+                return;
+            }
+
+            persistAndRedirect(result.user, "student", result.message, null);
         });
     }
 
-    // =========================================================================
-    // 4. VINCULACIÓN CON GOOGLE (ESTUDIANTE)
-    // =========================================================================
+    /* ==========================================================================
+       4. VINCULACIÓN CON GOOGLE (ESTUDIANTE)
+       ========================================================================== */
     if (googleAuthBtn) {
         googleAuthBtn.addEventListener("click", () => {
             hideAlert();
