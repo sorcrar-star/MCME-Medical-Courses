@@ -9,7 +9,7 @@ ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
   ├── historial.txt       --> Bitácora técnica y arquitectura del proyecto.
   ├── login.html          --> Pantalla de acceso, registro y vinculación Google.
   ├── index.html          --> Hub principal (Dashboard del estudiante) [Pendiente].
-  ├── /assets             --> Recursos multimedia (Logotipo: MCME.png).
+  ├── /assets             --> Recursos multimedia (Logotipo SVG adaptativo y MCME.png).
   ├── /css
   │     ├── variables.css --> Tokens de diseño (celeste clínico, modo claro/oscuro).
   │     ├── base.css      --> Reset global, tipografía base y alertas.
@@ -27,10 +27,13 @@ ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
 3. Sistema de Diseño (Design Tokens): Uso de variables CSS nativas para
    permitir cambio instantáneo entre Modo Claro y Modo Oscuro, manteniendo una
    estética clínica premium (tonos celestes suaves, degradados tipo Apple/Google).
-4. Capa de Datos Desacoplada: En Fase 1 se utiliza almacenamiento local y
+4. Logotipo Vectorial Adaptativo (SVG): Integra el pulso clínico y las siglas
+   MCME sin fondo recortado, adaptando el color de las letras automáticamente
+   entre modo claro y modo oscuro.
+5. Capa de Datos Desacoplada: En Fase 1 se utiliza almacenamiento local y
    archivos de datos simulados. En Fase 2 (Backend), solo se modificará la capa
    de servicios en /js para conectar con API REST / Base de Datos real.
-5. Seguridad de Acceso: Validación mediante Códigos de Compra requeridos tanto
+6. Seguridad de Acceso: Validación mediante Códigos de Compra requeridos tanto
    en registro tradicional como al crear/vincular cuenta mediante Google.
 
 [HISTORIAL DE VERSIONES Y AVANCES]
@@ -39,6 +42,9 @@ ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
   de bitácora historial.txt.
 - v0.2.0 (UI Acceso): Creación de css/variables.css, css/base.css,
   css/buttons.css, css/carousel.css, css/login.css y login.html con soporte
-  para logo MCME.png, cambio de tema claro/oscuro, registro completo y flujo
-  previo de código de compra con Google.
+  para cambio de tema claro/oscuro, registro completo y flujo previo de código
+  de compra con Google.
+- v0.2.1 (Ajuste de Marca): Sustitución del recuadro PNG por logotipo SVG
+  adaptativo sin fondo en login.html y css/login.css, más actualización de
+  historial.txt.
 ================================================================================
