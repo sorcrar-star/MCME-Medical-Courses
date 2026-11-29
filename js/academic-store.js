@@ -1,209 +1,106 @@
 /* ==========================================================================
-   MCME Medical Courses - Capa de Datos Académicos Compartida (Store)
+   MCME Medical Courses - Capa de Datos Académicos Reales (Store)
    Archivo: js/academic-store.js
-   Propósito: Fuente única de verdad entre Maestro y Alumnos en Fase 1 (Local).
-              Diseñada con estructuras normalizadas e IDs únicos para migrar
-              directamente a tablas SQL / endpoints REST en Fase 2 (Backend).
+   Versión: v0.6.1
+   Propósito: Almacenar únicamente registros reales creados en la plataforma
+              y cruzar en tiempo real los usuarios reales de users-mock.js.
+              Cuando una colección está vacía, las vistas informan qué módulo
+              del código falta construir para alimentarla.
    ========================================================================== */
 
 (function initAcademicStore() {
+    // Claves v2 limpias sin datos ficticios pre-cargados
     const STORE_KEYS = {
-        CLOUD_VIDEOS: "mcme_db_cloud_videos_v1",
-        OFFICIAL_PACING: "mcme_db_official_pacing_v1",
-        NEXT_CLASS: "mcme_db_next_live_class_v1",
-        TEACHER_INBOX: "mcme_db_teacher_inbox_v1",
-        FORUM_MENTIONS: "mcme_db_forum_mentions_v1",
-        STUDENT_ROSTER: "mcme_db_student_roster_v1"
+        COURSES: "mcme_real_courses_v2",
+        TASKS: "mcme_real_tasks_v2",
+        NEXT_CLASS: "mcme_real_next_class_v2",
+        CLOUD_VIDEOS: "mcme_real_cloud_videos_v2",
+        TEACHER_INBOX: "mcme_real_teacher_inbox_v2",
+        FORUM_MENTIONS: "mcme_real_forum_mentions_v2",
+        OFFICIAL_PACING: "mcme_real_official_pacing_v2",
+        STUDENT_PROGRESS_MAP: "mcme_real_student_progress_v2"
     };
 
-    // 1. Semilla inicial de videos para Nube (estilo Netflix con etiquetas obligatorias)
-    const SEED_VIDEOS = [
-        {
-            id: "vid-101",
-            title: "Interpretación rápida de supradesnivel del ST",
-            topic: "Síndrome Coronario Agudo",
-            subject: "Cardiología",
-            moduleTag: "Módulo 3",
-            level: "Intermedio",
-            duration: "24 min",
-            instructor: "Dr. Roberto Méndez",
-            videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-            featured: true,
-            createdAt: "2026-11-20T14:00:00.000Z"
-        },
-        {
-            id: "vid-102",
-            title: "Fisiología del potencial de acción cardíaco",
-            topic: "Electrofisiología Celular",
-            subject: "Cardiología",
-            moduleTag: "Módulo 1",
-            level: "Básico",
-            duration: "19 min",
-            instructor: "Dr. Roberto Méndez",
-            videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
-            featured: false,
-            createdAt: "2026-11-18T10:30:00.000Z"
-        },
-        {
-            id: "vid-103",
-            title: "Secuencia de intubación rápida en urgencias",
-            topic: "Manejo Avanzado de Vía Aérea",
-            subject: "Urgencias",
-            moduleTag: "Módulo 2",
-            level: "Avanzado",
-            duration: "31 min",
-            instructor: "Dr. Alejandro Navarro",
-            videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-            featured: false,
-            createdAt: "2026-11-21T16:15:00.000Z"
-        },
-        {
-            id: "vid-104",
-            title: "Gasometría arterial: compensación metabólica y respiratoria",
-            topic: "Equilibrio Ácido-Base",
-            subject: "Medicina Interna",
-            moduleTag: "Módulo 1",
-            level: "Intermedio",
-            duration: "27 min",
-            instructor: "Dra. Claudia Ortega",
-            videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
-            featured: false,
-            createdAt: "2026-11-22T09:00:00.000Z"
-        },
-        {
-            id: "vid-105",
-            title: "Ajuste renal de antibióticos betalactámicos y glucopéptidos",
-            topic: "Nefrotoxicidad y Dosificación",
-            subject: "Farmacología",
-            moduleTag: "Módulo 2",
-            level: "Avanzado",
-            duration: "22 min",
-            instructor: "Dra. Laura Villalobos",
-            videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
-            featured: false,
-            createdAt: "2026-11-25T11:45:00.000Z"
-        }
-    ];
-
-    // 2. Ritmo oficial dictado por el Maestro (determina si un alumno va atrasado)
-    const SEED_PACING = {
-        courseTitle: "Electrocardiografía Clínica e Interpretación Crítica",
-        totalModules: 6,
-        officialClosedModules: 2, // Módulos que el profesor ya dio por vistos/finalizados
-        totalTasks: 3,
-        officialClosedTasks: 1,   // Tareas cuya fecha límite el profesor ya cerró
-        updatedAt: "2026-11-29T12:00:00.000Z"
-    };
-
-    // 3. Siguiente clase en vivo del Maestro (con enlace a Zoom)
-    const SEED_NEXT_CLASS = {
-        id: "live-001",
-        subject: "Cardiología Clínica",
-        title: "Sesión Clínica en Vivo: Bloqueos AV de 2º y 3er Grado",
-        scheduleLabel: "Hoy · 18:00 - 19:30 hrs (Hora CDMX)",
-        cohort: "Grupo Med-2026A · 38 alumnos inscritos",
-        zoomUrl: "https://zoom.us/j/9988776655"
-    };
-
-    // 4. Chats rápidos que alumnos han dejado al profesor
-    const SEED_INBOX = [
-        {
-            id: "msg-01",
-            studentName: "Prueba Alumno MCME",
-            studentEmail: "prueba@gmail.com",
-            subjectTag: "Cardiología",
-            preview: "Doctor, ¿en infarto inferior siempre debemos solicitar derivaciones derechas V3R y V4R?",
-            timeAgo: "Hace 18 min",
-            unread: true
-        },
-        {
-            id: "msg-02",
-            studentName: "Sofía Valeria Mendoza",
-            studentEmail: "sofia.mendoza@mcme.edu",
-            subjectTag: "Tarea 1",
-            preview: "Subí mi análisis del trazo ECG pero tuve duda en el cálculo del intervalo QTc con Bazett.",
-            timeAgo: "Hace 2 h",
-            unread: true
-        },
-        {
-            id: "msg-03",
-            studentName: "Carlos Eduardo Ríos",
-            studentEmail: "carlos.rios@mcme.edu",
-            subjectTag: "Nube",
-            preview: "Muchas gracias por la clase grabada de potencial de acción, quedó clarísimo.",
-            timeAgo: "Ayer",
-            unread: false
-        }
-    ];
-
-    // 5. Menciones / Etiquetas (@Maestro) en el Foro Clínico
-    const SEED_MENTIONS = [
-        {
-            id: "mnt-01",
-            forumThread: "Caso #14: Taquicardia de complejo ancho regular",
-            author: "Diego Ramírez",
-            mentionTag: "@Dr.Méndez",
-            excerpt: "Etiquetó tu perfil para confirmar criterios de Brugada frente a taquicardia supraventricular con aberrancia.",
-            timeAgo: "Hace 35 min"
-        },
-        {
-            id: "mnt-02",
-            forumThread: "Debate: Troponinas ultrasensibles en urgencias",
-            author: "Mariana Torres",
-            mentionTag: "@CátedraCardio",
-            excerpt: "Solicitó bibliografía oficial sobre el algoritmo de descarte a 0/1 hora.",
-            timeAgo: "Hace 4 h"
-        }
-    ];
-
-    // 6. Lista base de seguimiento de alumnos (se cruza en vivo con el alumno local activo)
-    const SEED_ROSTER = [
-        {
-            id: "stu-01",
-            names: "Sofía Valeria Mendoza",
-            email: "sofia.mendoza@mcme.edu",
-            completedModules: 3,
-            completedTasks: 2
-        },
-        {
-            id: "stu-02",
-            names: "Carlos Eduardo Ríos",
-            email: "carlos.rios@mcme.edu",
-            completedModules: 1,
-            completedTasks: 0
-        },
-        {
-            id: "stu-03",
-            names: "Mariana Torres Luna",
-            email: "mariana.torres@mcme.edu",
-            completedModules: 2,
-            completedTasks: 1
-        }
-    ];
-
-    function readOrSeed(key, seedData) {
+    function readJSON(key, fallback) {
         try {
             const raw = localStorage.getItem(key);
-            if (!raw) {
-                localStorage.setItem(key, JSON.stringify(seedData));
-                return JSON.parse(JSON.stringify(seedData));
-            }
-            return JSON.parse(raw);
+            return raw ? JSON.parse(raw) : fallback;
         } catch (error) {
-            console.error("MCME Academic Store: Error leyendo clave " + key, error);
-            return JSON.parse(JSON.stringify(seedData));
+            console.error("MCME Store error en " + key, error);
+            return fallback;
         }
     }
 
-    function writeData(key, value) {
+    function writeJSON(key, value) {
         localStorage.setItem(key, JSON.stringify(value));
     }
 
     /* ==========================================================================
-       API DE NUBE (VIDEOS ESTILO NETFLIX CON VALIDACIÓN ESTRICTA DE ETIQUETAS)
+       1. CURSOS Y MÓDULOS REALES (Alimentados desde Creación de Curso / Módulo)
+       ========================================================================== */
+    function getCourses() {
+        return readJSON(STORE_KEYS.COURSES, []);
+    }
+
+    function getActiveCourseForStudent() {
+        const courses = getCourses();
+        return courses.length > 0 ? courses[0] : null;
+    }
+
+    /* ==========================================================================
+       2. TAREAS REALES
+       ========================================================================== */
+    function getTasks() {
+        return readJSON(STORE_KEYS.TASKS, []);
+    }
+
+    function getCurrentTask() {
+        const tasks = getTasks();
+        return tasks.length > 0 ? tasks[0] : null;
+    }
+
+    /* ==========================================================================
+       3. PRÓXIMA CLASE VÍA ZOOM (Configurable en real por el Maestro)
+       ========================================================================== */
+    function getNextLiveClass() {
+        return readJSON(STORE_KEYS.NEXT_CLASS, null);
+    }
+
+    function saveNextLiveClass(payload) {
+        const title = String(payload.title || "").trim();
+        const subject = String(payload.subject || "").trim();
+        const scheduleLabel = String(payload.scheduleLabel || "").trim();
+        const zoomUrl = String(payload.zoomUrl || "").trim();
+
+        if (!title || !scheduleLabel || !zoomUrl) {
+            return {
+                ok: false,
+                message: "Completa título, horario y enlace de Zoom para programar la clase."
+            };
+        }
+
+        const record = {
+            id: "live-" + Date.now(),
+            title,
+            subject: subject || "Sesión General",
+            scheduleLabel,
+            zoomUrl,
+            updatedAt: new Date().toISOString()
+        };
+
+        writeJSON(STORE_KEYS.NEXT_CLASS, record);
+        return { ok: true, liveClass: record };
+    }
+
+    function clearNextLiveClass() {
+        localStorage.removeItem(STORE_KEYS.NEXT_CLASS);
+    }
+
+    /* ==========================================================================
+       4. NUBE DE VIDEOS REALES (Subidos por el Maestro en /nube/)
        ========================================================================== */
     function getCloudVideos() {
-        return readOrSeed(STORE_KEYS.CLOUD_VIDEOS, SEED_VIDEOS);
+        return readJSON(STORE_KEYS.CLOUD_VIDEOS, []);
     }
 
     function addCloudVideo(payload) {
@@ -216,14 +113,14 @@
         const videoUrl = String(payload.videoUrl || "").trim();
         const instructor = String(payload.instructor || "Docente MCME").trim();
 
-        // Regla de negocio obligatoria: no permitir subir video sin etiquetas clave
         if (!title || !topic || !subject || !moduleTag || !level) {
             return {
                 ok: false,
-                message: "Todos los campos y etiquetas (Título, Tema, Materia, Módulo y Nivel) son obligatorios."
+                message: "Es obligatorio especificar Título, Tema, Materia, Módulo y Nivel."
             };
         }
 
+        const videos = getCloudVideos();
         const newVideo = {
             id: "vid-" + Date.now(),
             title,
@@ -236,94 +133,99 @@
             videoUrl:
                 videoUrl ||
                 "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-            featured: false,
+            featured: videos.length === 0,
             createdAt: new Date().toISOString()
         };
 
-        const videos = getCloudVideos();
         videos.unshift(newVideo);
-        writeData(STORE_KEYS.CLOUD_VIDEOS, videos);
+        writeJSON(STORE_KEYS.CLOUD_VIDEOS, videos);
 
         return {
             ok: true,
-            message: "Videoclase publicada correctamente en Nube para todos los alumnos.",
+            message: "Videoclase real guardada en Nube.",
             video: newVideo
         };
     }
 
     /* ==========================================================================
-       API DE RITMO OFICIAL Y DETECCIÓN DE ALUMNOS ATRASADOS
+       5. RITMO OFICIAL Y ALUMNOS REALES REGISTRADOS EN USERS-MOCK.JS
        ========================================================================== */
     function getOfficialPacing() {
-        return readOrSeed(STORE_KEYS.OFFICIAL_PACING, SEED_PACING);
+        const activeCourse = getActiveCourseForStudent();
+        const tasks = getTasks();
+        const saved = readJSON(STORE_KEYS.OFFICIAL_PACING, {
+            officialClosedModules: 0,
+            officialClosedTasks: 0
+        });
+
+        const totalModules = activeCourse && Array.isArray(activeCourse.modules)
+            ? activeCourse.modules.length
+            : 0;
+        const totalTasks = tasks.length;
+
+        return {
+            totalModules,
+            officialClosedModules: Math.min(saved.officialClosedModules || 0, totalModules),
+            totalTasks,
+            officialClosedTasks: Math.min(saved.officialClosedTasks || 0, totalTasks)
+        };
     }
 
     function finalizeNextOfficialModule() {
         const pacing = getOfficialPacing();
+        if (pacing.totalModules === 0) {
+            return { ok: false, pacing };
+        }
         if (pacing.officialClosedModules < pacing.totalModules) {
             pacing.officialClosedModules += 1;
-            pacing.updatedAt = new Date().toISOString();
-            writeData(STORE_KEYS.OFFICIAL_PACING, pacing);
+            writeJSON(STORE_KEYS.OFFICIAL_PACING, {
+                officialClosedModules: pacing.officialClosedModules,
+                officialClosedTasks: pacing.officialClosedTasks
+            });
         }
-        return pacing;
+        return { ok: true, pacing: getOfficialPacing() };
     }
 
     function finalizeNextOfficialTask() {
         const pacing = getOfficialPacing();
+        if (pacing.totalTasks === 0) {
+            return { ok: false, pacing };
+        }
         if (pacing.officialClosedTasks < pacing.totalTasks) {
             pacing.officialClosedTasks += 1;
-            pacing.updatedAt = new Date().toISOString();
-            writeData(STORE_KEYS.OFFICIAL_PACING, pacing);
+            writeJSON(STORE_KEYS.OFFICIAL_PACING, {
+                officialClosedModules: pacing.officialClosedModules,
+                officialClosedTasks: pacing.officialClosedTasks
+            });
         }
-        return pacing;
+        return { ok: true, pacing: getOfficialPacing() };
     }
 
-    function resetOfficialPacingDemo() {
-        writeData(STORE_KEYS.OFFICIAL_PACING, SEED_PACING);
-        return getOfficialPacing();
+    function getStudentProgressByEmail(email) {
+        const cleanEmail = String(email || "").trim().toLowerCase();
+        const map = readJSON(STORE_KEYS.STUDENT_PROGRESS_MAP, {});
+        return map[cleanEmail] || { completedModules: 0, completedTasks: 0 };
     }
 
-    /**
-     * Cruza el ritmo oficial del profesor contra el avance real del alumno local
-     * (`prueba@gmail.com`) y la cohorte simulada para detectar atrasos.
-     */
     function getStudentsProgressReport() {
+        const db = window.MCME_DB;
+        const allUsers = db && typeof db.getUsers === "function" ? db.getUsers() : [];
+        const realStudents = allUsers.filter((u) => u.role !== "teacher");
         const pacing = getOfficialPacing();
-        const roster = readOrSeed(STORE_KEYS.STUDENT_ROSTER, SEED_ROSTER);
 
-        // Leemos el avance real guardado por el alumno en /inicio/inicio.js
-        let localCompletedModules = 2;
-        try {
-            const rawCourse = localStorage.getItem("mcme_current_course_state_v1");
-            if (rawCourse) {
-                const parsed = JSON.parse(rawCourse);
-                if (typeof parsed.completedModules === "number") {
-                    localCompletedModules = parsed.completedModules;
-                }
-            }
-        } catch (e) {
-            // Mantiene valor base si aún no existe
-        }
-
-        const localTaskDone = localStorage.getItem("mcme_current_task_v1") === "completed" ? 1 : 0;
-
-        const realLocalStudent = {
-            id: "usr-demo-001",
-            names: "Prueba Alumno MCME (Cuenta Local)",
-            email: "prueba@gmail.com",
-            completedModules: localCompletedModules,
-            completedTasks: localTaskDone
-        };
-
-        const combined = [realLocalStudent, ...roster];
-
-        return combined.map((student) => {
-            const missingModules = Math.max(0, pacing.officialClosedModules - student.completedModules);
-            const missingTasks = Math.max(0, pacing.officialClosedTasks - student.completedTasks);
+        return realStudents.map((stu) => {
+            const prog = getStudentProgressByEmail(stu.email);
+            const missingModules = Math.max(0, pacing.officialClosedModules - prog.completedModules);
+            const missingTasks = Math.max(0, pacing.officialClosedTasks - prog.completedTasks);
             const isBehind = missingModules > 0 || missingTasks > 0;
 
             return {
-                ...student,
+                id: stu.id,
+                names: stu.names,
+                email: stu.email,
+                courseCode: stu.courseCode || "Sin código",
+                completedModules: prog.completedModules,
+                completedTasks: prog.completedTasks,
                 missingModules,
                 missingTasks,
                 isBehind
@@ -332,45 +234,39 @@
     }
 
     /* ==========================================================================
-       API DE PRÓXIMA CLASE (ZOOM), CHATS Y MENCIONES EN FORO
+       6. CHATS REALES Y ETIQUETAS REALES EN FORO
        ========================================================================== */
-    function getNextLiveClass() {
-        return readOrSeed(STORE_KEYS.NEXT_CLASS, SEED_NEXT_CLASS);
-    }
-
-    function updateZoomLink(newUrl) {
-        const liveClass = getNextLiveClass();
-        liveClass.zoomUrl = String(newUrl || "").trim() || liveClass.zoomUrl;
-        writeData(STORE_KEYS.NEXT_CLASS, liveClass);
-        return liveClass;
-    }
-
     function getTeacherInbox() {
-        return readOrSeed(STORE_KEYS.TEACHER_INBOX, SEED_INBOX);
+        return readJSON(STORE_KEYS.TEACHER_INBOX, []);
     }
 
     function markMessageRead(msgId) {
-        const list = getTeacherInbox().map((m) =>
+        const updated = getTeacherInbox().map((m) =>
             m.id === msgId ? { ...m, unread: false } : m
         );
-        writeData(STORE_KEYS.TEACHER_INBOX, list);
-        return list;
+        writeJSON(STORE_KEYS.TEACHER_INBOX, updated);
+        return updated;
     }
 
     function getForumMentions() {
-        return readOrSeed(STORE_KEYS.FORUM_MENTIONS, SEED_MENTIONS);
+        return readJSON(STORE_KEYS.FORUM_MENTIONS, []);
     }
 
     window.MCME_ACADEMIC_STORE = {
+        getCourses,
+        getActiveCourseForStudent,
+        getTasks,
+        getCurrentTask,
+        getNextLiveClass,
+        saveNextLiveClass,
+        clearNextLiveClass,
         getCloudVideos,
         addCloudVideo,
         getOfficialPacing,
         finalizeNextOfficialModule,
         finalizeNextOfficialTask,
-        resetOfficialPacingDemo,
+        getStudentProgressByEmail,
         getStudentsProgressReport,
-        getNextLiveClass,
-        updateZoomLink,
         getTeacherInbox,
         markMessageRead,
         getForumMentions

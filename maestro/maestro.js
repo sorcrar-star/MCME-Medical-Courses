@@ -1,9 +1,10 @@
 /* ==========================================================================
-   MCME Medical Courses - Controlador del Panel de Maestro
+   MCME Medical Courses - Controlador del Panel de Maestro (Datos Reales)
    Archivo: maestro/maestro.js
-   Propósito: Validar rol docente, operar conexión a Zoom, permitir finalizar
-              módulos/tareas oficialmente, calcular alumnos atrasados en vivo
-              y listar chats y menciones de foro desde js/academic-store.js.
+   Versión: v0.6.1
+   Propósito: Operar clase real de Zoom, listar alumnos reales registrados en
+              users-mock.js y mostrar avisos técnicos claros donde falte
+              construir módulos alimentadores (/cursos/, /chat/, /foro/).
    ========================================================================== */
 
 (function initTeacherDashboard() {
@@ -20,7 +21,6 @@
     }
 
     const session = getSession();
-    // Protección por Rol: solo cuentas con role === "teacher" pueden ver esta vista
     if (!session) {
         window.location.replace("../login/login.html");
         return;
@@ -30,25 +30,23 @@
         return;
     }
 
-    const teacherGreeting = document.getElementById("teacherGreeting");
     const teacherToast = document.getElementById("teacherToast");
+    const liveClassDisplayArea = document.getElementById("liveClassDisplayArea");
+    const toggleScheduleZoomBtn = document.getElementById("toggleScheduleZoomBtn");
+    const zoomConfigForm = document.getElementById("zoomConfigForm");
+    const zoomTitleInput = document.getElementById("zoomTitleInput");
+    const zoomScheduleInput = document.getElementById("zoomScheduleInput");
+    const zoomUrlInput = document.getElementById("zoomUrlInput");
 
-    const liveClassSubject = document.getElementById("liveClassSubject");
-    const liveClassTitle = document.getElementById("liveClassTitle");
-    const liveClassSchedule = document.getElementById("liveClassSchedule");
-    const liveClassCohort = document.getElementById("liveClassCohort");
-    const zoomLaunchBtn = document.getElementById("zoomLaunchBtn");
-    const copyZoomLinkBtn = document.getElementById("copyZoomLinkBtn");
-
-    const closedModulesStat = document.getElementById("closedModulesStat");
-    const closedTasksStat = document.getElementById("closedTasksStat");
-    const finalizeModuleBtn = document.getElementById("finalizeModuleBtn");
-    const finalizeTaskBtn = document.getElementById("finalizeTaskBtn");
-    const resetPacingBtn = document.getElementById("resetPacingBtn");
-
+    const pacingBodyArea = document.getElementById("pacingBodyArea");
+    const studentsCountPill = document.getElementById("studentsCountPill");
     const studentsStatusList = document.getElementById("studentsStatusList");
-    const teacherChatsList = document.getElementById("teacherChatsList");
-    const forumMentionsList = document.getElementById("forumMentionsList");
+
+    const chatsCountPill = document.getElementById("chatsCountPill");
+    const teacherChatsBody = document.getElementById("teacherChatsBody");
+
+    const mentionsCountPill = document.getElementById("mentionsCountPill");
+    const forumMentionsBody = document.getElementById("forumMentionsBody");
 
     let toastTimer = null;
 
@@ -69,63 +67,139 @@
         }
     });
 
-    if (teacherGreeting) {
-        teacherGreeting.textContent = `Hola, ${session.names || "Profesor"}`;
+    function buildDevPlaceholderHTML(targetFeature, requiredCodeWork) {
+        return `
+            <div class="dev-empty-state">
+                <span class="dev-empty-state__badge">Pendiente de conexión</span>
+                <p class="dev-empty-state__msg">
+                    Para que se muestre <strong>${targetFeature}</strong> aquí, se tiene que trabajar
+                    <span class="dev-empty-state__code">${requiredCodeWork}</span> en el código.
+                </p>
+            </div>
+        `;
     }
 
-    // 1. Siguiente clase y conexión vía Zoom
+    // 1. Siguiente Clase vía Zoom (100% real)
     function renderNextClass() {
+        if (!liveClassDisplayArea) return;
         const nextClass = store.getNextLiveClass();
-        if (liveClassSubject) liveClassSubject.textContent = `Siguiente clase · ${nextClass.subject}`;
-        if (liveClassTitle) liveClassTitle.textContent = nextClass.title;
-        if (liveClassSchedule) liveClassSchedule.textContent = `🕒 ${nextClass.scheduleLabel}`;
-        if (liveClassCohort) liveClassCohort.textContent = nextClass.cohort;
-        if (zoomLaunchBtn) zoomLaunchBtn.href = nextClass.zoomUrl;
 
-        if (copyZoomLinkBtn) {
-            copyZoomLinkBtn.onclick = () => {
-                if (navigator.clipboard) {
-                    navigator.clipboard.writeText(nextClass.zoomUrl);
-                }
-                showToast("success", `Enlace de Zoom copiado: ${nextClass.zoomUrl}`);
-            };
+        if (!nextClass) {
+            liveClassDisplayArea.innerHTML = buildDevPlaceholderHTML(
+                "tu Siguiente Clase automática desde la agenda",
+                "/calendario/calendario.html (o pulsa '+ Configurar clase' arriba para registrar una clase real ahora)"
+            );
+            return;
+        }
+
+        liveClassDisplayArea.innerHTML = `
+            <div class="zoom-live-box">
+                <strong style="font-size: 1rem; color: var(--text-primary);">${nextClass.title}</strong>
+                <span class="zoom-live-box__time">🕒 ${nextClass.scheduleLabel}</span>
+            </div>
+            <div class="zoom-actions" style="margin-top: 14px;">
+                <a href="${nextClass.zoomUrl}" target="_blank" rel="noopener noreferrer" class="btn btn--zoom btn--sm">
+                    🎥 Conectarse vía Zoom
+                </a>
+                <button type="button" id="copyZoomRealBtn" class="btn btn--secondary btn--sm">
+                    Copiar enlace
+                </button>
+                <button type="button" id="clearZoomRealBtn" class="btn--link" style="font-size: 0.8rem; margin-left: auto;">
+                    Finalizar sesión
+                </button>
+            </div>
+        `;
+
+        const copyBtn = document.getElementById("copyZoomRealBtn");
+        const clearBtn = document.getElementById("clearZoomRealBtn");
+
+        if (copyBtn) {
+            copyBtn.addEventListener("click", () => {
+                if (navigator.clipboard) navigator.clipboard.writeText(nextClass.zoomUrl);
+                showToast("success", "Enlace copiado al portapapeles.");
+            });
+        }
+        if (clearBtn) {
+            clearBtn.addEventListener("click", () => {
+                store.clearNextLiveClass();
+                renderNextClass();
+                showToast("info", "Sesión de Zoom archivada.");
+            });
         }
     }
 
-    // 2. Ritmo oficial y radar de alumnos atrasados
+    if (toggleScheduleZoomBtn && zoomConfigForm) {
+        toggleScheduleZoomBtn.addEventListener("click", () => {
+            const willOpen = zoomConfigForm.style.display === "none";
+            zoomConfigForm.style.display = willOpen ? "flex" : "none";
+            toggleScheduleZoomBtn.textContent = willOpen ? "Cerrar" : "+ Configurar clase";
+        });
+
+        zoomConfigForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const res = store.saveNextLiveClass({
+                title: zoomTitleInput.value,
+                scheduleLabel: zoomScheduleInput.value,
+                zoomUrl: zoomUrlInput.value
+            });
+
+            if (!res.ok) {
+                showToast("error", res.message);
+                return;
+            }
+
+            zoomConfigForm.reset();
+            zoomConfigForm.style.display = "none";
+            toggleScheduleZoomBtn.textContent = "+ Configurar clase";
+            renderNextClass();
+            showToast("success", "Siguiente clase vía Zoom programada.");
+        });
+    }
+
+    // 2. Control de Ritmo Oficial + Alumnos Reales Registrados
     function renderPacingAndStudents() {
         const pacing = store.getOfficialPacing();
 
-        if (closedModulesStat) {
-            closedModulesStat.textContent = `${pacing.officialClosedModules} / ${pacing.totalModules}`;
-        }
-        if (closedTasksStat) {
-            closedTasksStat.textContent = `${pacing.officialClosedTasks} / ${pacing.totalTasks}`;
+        if (pacingBodyArea) {
+            if (pacing.totalModules === 0 && pacing.totalTasks === 0) {
+                pacingBodyArea.innerHTML = buildDevPlaceholderHTML(
+                    "el cierre oficial de Módulos y Tareas",
+                    "/cursos/crear-curso.html y /cursos/crear-modulo.html"
+                );
+            } else {
+                pacingBodyArea.innerHTML = `
+                    <div class="pacing-counters">
+                        <div class="pacing-stat">
+                            <span class="pacing-stat__num">${pacing.officialClosedModules} / ${pacing.totalModules}</span>
+                            <span class="pacing-stat__label">Módulos finalizados</span>
+                        </div>
+                        <div class="pacing-stat">
+                            <span class="pacing-stat__num">${pacing.officialClosedTasks} / ${pacing.totalTasks}</span>
+                            <span class="pacing-stat__label">Tareas cerradas</span>
+                        </div>
+                    </div>
+                `;
+            }
         }
 
-        if (finalizeModuleBtn) {
-            finalizeModuleBtn.disabled = pacing.officialClosedModules >= pacing.totalModules;
-        }
-        if (finalizeTaskBtn) {
-            finalizeTaskBtn.disabled = pacing.officialClosedTasks >= pacing.totalTasks;
+        const report = store.getStudentsProgressReport();
+        if (studentsCountPill) {
+            studentsCountPill.textContent = `${report.length} ${report.length === 1 ? "alumno" : "alumnos"}`;
         }
 
         if (!studentsStatusList) return;
-        const report = store.getStudentsProgressReport();
         studentsStatusList.innerHTML = "";
+
+        if (report.length === 0) {
+            studentsStatusList.innerHTML = `
+                <li>${buildDevPlaceholderHTML("alumnos inscritos", "nuevos registros reales desde /login/login.html")}</li>
+            `;
+            return;
+        }
 
         report.forEach((stu) => {
             const li = document.createElement("li");
             li.className = "feed-item";
-
-            let detailText = `Al corriente (${stu.completedModules} mód. · ${stu.completedTasks} tareas).`;
-            if (stu.isBehind) {
-                const parts = [];
-                if (stu.missingModules > 0) parts.push(`debe ${stu.missingModules} mód.`);
-                if (stu.missingTasks > 0) parts.push(`debe ${stu.missingTasks} tarea(s)`);
-                detailText = `Atrasado respecto al cierre oficial: ${parts.join(" y ")}.`;
-            }
-
             li.innerHTML = `
                 <div class="feed-item__top">
                     <span class="feed-item__name">${stu.names}</span>
@@ -133,97 +207,45 @@
                         ${stu.isBehind ? "Atrasado" : "Al día"}
                     </span>
                 </div>
-                <p class="feed-item__text">${detailText}</p>
-                <span class="feed-item__meta">${stu.email}</span>
+                <p class="feed-item__text">
+                    Correo real: ${stu.email} · Código vinculado: <strong>${stu.courseCode}</strong>
+                </p>
+                <span class="feed-item__meta">
+                    Módulos completados: ${stu.completedModules} · Tareas entregadas: ${stu.completedTasks}
+                </span>
             `;
             studentsStatusList.appendChild(li);
         });
     }
 
-    if (finalizeModuleBtn) {
-        finalizeModuleBtn.addEventListener("click", () => {
-            const updated = store.finalizeNextOfficialModule();
-            renderPacingAndStudents();
-            showToast(
-                "info",
-                `Módulo ${updated.officialClosedModules} dado por finalizado. Se actualizó el listado de atrasos.`
-            );
-        });
-    }
-
-    if (finalizeTaskBtn) {
-        finalizeTaskBtn.addEventListener("click", () => {
-            const updated = store.finalizeNextOfficialTask();
-            renderPacingAndStudents();
-            showToast(
-                "info",
-                `Tarea #${updated.officialClosedTasks} cerrada oficialmente. Alumnos sin entrega marcados con atraso.`
-            );
-        });
-    }
-
-    if (resetPacingBtn) {
-        resetPacingBtn.addEventListener("click", () => {
-            store.resetOfficialPacingDemo();
-            renderPacingAndStudents();
-            showToast("info", "Ritmo oficial restablecido a valores iniciales.");
-        });
-    }
-
-    // 3. Chats rápidos enviados por alumnos
+    // 3. Chats de alumnos (Reales o aviso técnico)
     function renderChats() {
-        if (!teacherChatsList) return;
         const inbox = store.getTeacherInbox();
-        teacherChatsList.innerHTML = "";
+        if (chatsCountPill) chatsCountPill.textContent = `${inbox.length} mensajes`;
+        if (!teacherChatsBody) return;
 
-        inbox.forEach((msg) => {
-            const li = document.createElement("li");
-            li.className = "feed-item";
-            li.innerHTML = `
-                <div class="feed-item__top">
-                    <span class="feed-item__name">${msg.studentName}</span>
-                    <span class="status-badge status-badge--tag">${msg.subjectTag}</span>
-                </div>
-                <p class="feed-item__text">"${msg.preview}"</p>
-                <div class="feed-item__top">
-                    <span class="feed-item__meta">${msg.timeAgo}</span>
-                    ${
-                        msg.unread
-                            ? `<button type="button" class="btn--link" style="font-size:0.76rem;" data-read-msg="${msg.id}">Marcar leído</button>`
-                            : `<span class="feed-item__meta">✓ Leído</span>`
-                    }
-                </div>
-            `;
-            teacherChatsList.appendChild(li);
-        });
-
-        teacherChatsList.querySelectorAll("[data-read-msg]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                store.markMessageRead(btn.getAttribute("data-read-msg"));
-                renderChats();
-            });
-        });
+        if (inbox.length === 0) {
+            teacherChatsBody.innerHTML = buildDevPlaceholderHTML(
+                "los Chats reales enviados por alumnos",
+                "/chat/chat.html (Módulo de Chat Rápido con Profesores)"
+            );
+            return;
+        }
     }
 
-    // 4. Etiquetas / Menciones en el Foro
+    // 4. Etiquetas del Foro (Reales o aviso técnico)
     function renderMentions() {
-        if (!forumMentionsList) return;
         const mentions = store.getForumMentions();
-        forumMentionsList.innerHTML = "";
+        if (mentionsCountPill) mentionsCountPill.textContent = `${mentions.length} menciones`;
+        if (!forumMentionsBody) return;
 
-        mentions.forEach((mnt) => {
-            const li = document.createElement("li");
-            li.className = "feed-item";
-            li.innerHTML = `
-                <div class="feed-item__top">
-                    <span class="feed-item__name">${mnt.author}</span>
-                    <span class="status-badge status-badge--tag">${mnt.mentionTag}</span>
-                </div>
-                <p class="feed-item__text">${mnt.excerpt}</p>
-                <span class="feed-item__meta">${mnt.forumThread} · ${mnt.timeAgo}</span>
-            `;
-            forumMentionsList.appendChild(li);
-        });
+        if (mentions.length === 0) {
+            forumMentionsBody.innerHTML = buildDevPlaceholderHTML(
+                "las Etiquetas y menciones (@Maestro) de alumnos",
+                "/foro/foro.html (Módulo de Foro Clínico)"
+            );
+            return;
+        }
     }
 
     renderNextClass();

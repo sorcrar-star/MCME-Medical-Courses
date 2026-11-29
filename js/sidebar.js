@@ -326,6 +326,10 @@
             );
         });
     });
-
+// Conecta cualquier logotipo superior [data-home-logo] al inicio real según el rol activo
+    document.querySelectorAll("[data-home-logo]").forEach((logoLink) => {
+        logoLink.setAttribute("href", homeHref);
+    });
+    
     window.MCME_SIDEBAR = { open: openSidebar, close: closeSidebar, toggle: toggleSidebar };
 })();

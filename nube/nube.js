@@ -115,24 +115,28 @@
 
     // Renderizado del Banner Principal (Billboard)
     function renderBillboard(videos) {
-        const featured = videos.find((v) => v.featured) || videos[0];
-        if (!featured) return;
-
-        if (billboardTags) {
-            billboardTags.innerHTML = `
-                <span class="billboard-pill">${featured.subject}</span>
-                <span class="billboard-pill">${featured.moduleTag}</span>
-                <span class="billboard-pill">Nivel ${featured.level}</span>
-            `;
-        }
-        if (billboardTitle) billboardTitle.textContent = featured.title;
-        if (billboardMeta) {
-            billboardMeta.textContent = `Tema: ${featured.topic} · ${featured.instructor} · ${featured.duration}`;
-        }
-        if (billboardPlayBtn) {
-            billboardPlayBtn.onclick = () => openVideoPlayer(featured);
-        }
+    const billboardEl = document.getElementById("cloudBillboard");
+    const featured = videos.find((v) => v.featured) || videos[0];
+    if (!featured) {
+        if (billboardEl) billboardEl.style.display = "none";
+        return;
     }
+    if (billboardEl) billboardEl.style.display = "flex";
+    if (billboardTags) {
+        billboardTags.innerHTML = `
+            <span class="billboard-pill">${featured.subject}</span>
+            <span class="billboard-pill">${featured.moduleTag}</span>
+            <span class="billboard-pill">Nivel ${featured.level}</span>
+        `;
+    }
+    if (billboardTitle) billboardTitle.textContent = featured.title;
+    if (billboardMeta) {
+        billboardMeta.textContent = `Tema: ${featured.topic} · ${featured.instructor} · ${featured.duration}`;
+    }
+    if (billboardPlayBtn) {
+        billboardPlayBtn.onclick = () => openVideoPlayer(featured);
+    }
+}
 
     // Renderizado estilo Netflix agrupado en filas por Materia
     function renderCatalogRows() {
@@ -149,14 +153,17 @@
         if (!cloudRowsContainer) return;
         cloudRowsContainer.innerHTML = "";
 
-        if (filtered.length === 0) {
-            cloudRowsContainer.innerHTML = `
-                <div class="alert-banner is-visible alert-banner--info">
-                    No encontramos videoclases con ese nombre de clase, tema o nivel.
-                </div>
-            `;
-            return;
-        }
+     if (filtered.length === 0) {
+    cloudRowsContainer.innerHTML = `
+        <div class="dev-empty-state">
+            <span class="dev-empty-state__badge">Catálogo real vacío</span>
+            <p class="dev-empty-state__msg">
+                Para que se muestren <strong>Videoclases reales</strong> aquí, se tiene que subir un video desde la cuenta de Maestro (<span class="dev-empty-state__code">+ Subir video</span> en esta página) o conectar el almacenamiento en <span class="dev-empty-state__code">js/academic-store.js</span>.
+            </p>
+        </div>
+    `;
+    return;
+}
 
         // Agrupar dinámicamente por etiqueta de Materia
         const subjectsMap = {};

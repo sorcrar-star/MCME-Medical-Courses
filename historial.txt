@@ -39,4 +39,9 @@ ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
 - v0.6.0 (Ecosistema Móvil y Tableta iOS/iPadOS/Android): Creación de
   js/responsive-device.js y css/responsive.css, activación automática de vistas
   para teléfonos y tabletas, barra inferior táctil y gestos Swipe en todas las páginas.
+  - v0.6.1 (UI Despejada con Desplegables + Datos Reales + Logo Home): Eliminación
+  de saludos redundantes en /inicio/ y /maestro/, logotipo fijo en esquina
+  superior izquierda con retorno automático a inicio según rol, creación de
+  css/accordion.css para paneles desplegables sin saturación, purga de datos
+  ficticios en js/academic-store.js y estados vacíos con guía técnica de código.
 ================================================================================

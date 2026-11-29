@@ -1,0 +1,174 @@
+/* ==========================================================================
+   MCME Medical Courses - Componente Global: Desplegables Limpios (Disclosure)
+   Archivo: css/accordion.css
+   Versión: v0.6.1
+   Propósito: Ocultar detalles secundarios bajo paneles desplegables suaves
+              estilo Apple/Google, más estados vacíos técnicos de desarrollo.
+   ========================================================================== */
+
+/* Enlace del logotipo siempre en el extremo superior izquierdo */
+.topbar-logo-home {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    margin-left: -6px;
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: transform var(--transition-fast), background var(--transition-fast);
+}
+
+.topbar-logo-home:hover {
+    background: var(--bg-hover);
+    transform: translateY(-1px);
+}
+
+.topbar-logo-home:active {
+    transform: scale(0.97);
+}
+
+/* Contenedor de grupo de desplegables */
+.disclosure-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Tarjeta Desplegable */
+.mcme-disclosure {
+    border-radius: 20px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: var(--blur-surface);
+    -webkit-backdrop-filter: var(--blur-surface);
+    overflow: hidden;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.mcme-disclosure:hover {
+    border-color: var(--border-strong);
+}
+
+.mcme-disclosure[open] {
+    border-color: var(--border-strong);
+}
+
+.mcme-disclosure__summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    user-select: none;
+    transition: background var(--transition-fast);
+}
+
+.mcme-disclosure__summary::-webkit-details-marker {
+    display: none;
+}
+
+.mcme-disclosure__summary:hover {
+    background: var(--bg-hover);
+}
+
+.mcme-disclosure__heading {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.mcme-disclosure__eyebrow {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-accent);
+}
+
+.mcme-disclosure__title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.mcme-disclosure__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.mcme-disclosure__pill {
+    padding: 4px 11px;
+    border-radius: var(--radius-pill);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-accent);
+    background: var(--brand-gradient-soft);
+    border: 1px solid var(--border-subtle);
+}
+
+.mcme-disclosure__chevron {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-pill);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    background: var(--bg-input);
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), color var(--transition-fast);
+}
+
+.mcme-disclosure[open] .mcme-disclosure__chevron {
+    transform: rotate(180deg);
+    color: var(--text-accent);
+}
+
+.mcme-disclosure__body {
+    padding: 4px 22px 22px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 18px;
+}
+
+/* Estado vacío técnico para guiar el desarrollo real */
+.dev-empty-state {
+    padding: 15px 16px;
+    border-radius: var(--radius-md);
+    background: var(--bg-input);
+    border: 1px dashed var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.dev-empty-state__badge {
+    width: fit-content;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-accent);
+}
+
+.dev-empty-state__msg {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+}
+
+.dev-empty-state__code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.78rem;
+    color: var(--text-primary);
+    background: var(--bg-surface-elevated);
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--border-subtle);
+}
