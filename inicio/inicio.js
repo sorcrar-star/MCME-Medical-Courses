@@ -1,13 +1,12 @@
 /* ==========================================================================
    MCME Medical Courses - Controlador del Centro de Mando (Inicio)
    Archivo: inicio/inicio.js
-   Propósito: Gestionar el Curso Actual (porcentaje y módulos), el Motor de
-              Racha Diaria, Materias inscritas, Tarea actual, Calculadora de
-              Promedio y navegación preparada hacia futuros módulos.
+   Propósito: Controlar el Sidebar desplegable (con cierre al hacer clic fuera),
+              Curso Actual, Racha Diaria, Materias seleccionables, Tarea actual
+              y Calculadora de Promedio limpia.
    ========================================================================== */
 
 (function initDashboardModule() {
-    // Claves de almacenamiento local (Fase 1 - listas para migrar a DB en Fase 2)
     const SESSION_STORAGE_KEY = "mcme_active_session_v1";
     const CURRENT_COURSE_STORAGE_KEY = "mcme_current_course_state_v1";
     const STREAK_STORAGE_KEY = "mcme_study_streak_v1";
@@ -15,7 +14,6 @@
     const GPA_STORAGE_KEY = "mcme_student_gpa_v1";
     const QUICK_NOTES_STORAGE_KEY = "mcme_quick_notes_v1";
 
-    // Datos base iniciales para demostración realista
     const DEFAULT_COURSE = {
         specialty: "Curso en progreso · Cardiología",
         title: "Electrocardiografía Clínica e Interpretación Crítica",
@@ -45,9 +43,6 @@
         { id: "g4", label: "Fisiopatología (Examen)", score: 9.1 }
     ];
 
-    /**
-     * Obtiene la sesión activa o redirige al login si no ha iniciado sesión.
-     */
     function getActiveSession() {
         try {
             const raw = localStorage.getItem(SESSION_STORAGE_KEY);
@@ -72,7 +67,8 @@
 
     const appSidebar = document.getElementById("appSidebar");
     const sidebarOverlay = document.getElementById("sidebarOverlay");
-    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+    const sidebarToggleBtn = document.getElementById("sidebarToggleBtn");
+    const sidebarCloseBtn = document.getElementById("sidebarCloseBtn");
     const futureLinks = document.querySelectorAll("[data-future-route]");
 
     const currentCourseSpecialty = document.getElementById("currentCourseSpecialty");
@@ -96,18 +92,15 @@
     const currentTaskDue = document.getElementById("currentTaskDue");
 
     const gpaValue = document.getElementById("gpaValue");
+    const toggleGpaDrawerBtn = document.getElementById("toggleGpaDrawerBtn");
     const gpaForm = document.getElementById("gpaForm");
     const gpaSubjectInput = document.getElementById("gpaSubjectInput");
     const gpaScoreInput = document.getElementById("gpaScoreInput");
     const gpaGradesList = document.getElementById("gpaGradesList");
 
     let toastTimer = null;
+    let selectedSubjectIndex = 0;
 
-    /**
-     * Muestra una notificación limpia en la parte superior del panel.
-     * @param {"info"|"success"|"error"} type
-     * @param {string} message
-     */
     function showToast(type, message) {
         if (!hubToast) return;
         hubToast.className = `alert-banner hub-toast is-visible alert-banner--${type}`;
@@ -116,13 +109,9 @@
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
             hubToast.className = "alert-banner hub-toast";
-        }, 4200);
+        }, 4000);
     }
 
-    /**
-     * Devuelve la fecha local de hoy en formato YYYY-MM-DD para controlar la racha.
-     * @returns {string}
-     */
     function getTodayDateString() {
         const now = new Date();
         const year = now.getFullYear();
@@ -131,30 +120,68 @@
         return `${year}-${month}-${day}`;
     }
 
-    /**
-     * Calcula la diferencia en días calendario entre dos fechas YYYY-MM-DD.
-     */
     function diffDays(dateStrA, dateStrB) {
         const a = new Date(dateStrA + "T00:00:00");
         const b = new Date(dateStrB + "T00:00:00");
-        const msPerDay = 1000 * 60 * 60 * 24;
-        return Math.round((b - a) / msPerDay);
+        return Math.round((b - a) / (1000 * 60 * 60 * 24));
     }
 
     /* ==========================================================================
-       1. MOTOR DE RACHA DIARIA (STREAK ENGINE)
+       1. SIDEBAR DESPLEGABLE (ABRIR CON BOTÓN / OCULTAR CON CLIC AFUERA O ESC)
+       ========================================================================== */
+    function openSidebar() {
+        if (!appSidebar || !sidebarOverlay) return;
+        appSidebar.classList.add("is-open");
+        appSidebar.setAttribute("aria-hidden", "false");
+        sidebarOverlay.classList.add("is-visible");
+        if (sidebarToggleBtn) sidebarToggleBtn.setAttribute("aria-expanded", "true");
+    }
+
+    function closeSidebar() {
+        if (!appSidebar || !sidebarOverlay) return;
+        appSidebar.classList.remove("is-open");
+        appSidebar.setAttribute("aria-hidden", "true");
+        sidebarOverlay.classList.remove("is-visible");
+        if (sidebarToggleBtn) sidebarToggleBtn.setAttribute("aria-expanded", "false");
+    }
+
+    if (sidebarToggleBtn) {
+        sidebarToggleBtn.addEventListener("click", (event) => {
+            event.stopPropagation();
+            const isOpen = appSidebar && appSidebar.classList.contains("is-open");
+            if (isOpen) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+        });
+    }
+
+    if (sidebarCloseBtn) {
+        sidebarCloseBtn.addEventListener("click", closeSidebar);
+    }
+
+    // Hacer clic en el área exterior difuminada cierra el Sidebar inmediatamente
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener("click", closeSidebar);
+    }
+
+    // Tecla Escape también cierra el Sidebar
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && appSidebar && appSidebar.classList.contains("is-open")) {
+            closeSidebar();
+        }
+    });
+
+    /* ==========================================================================
+       2. MOTOR DE RACHA DIARIA (STREAK ENGINE)
        ========================================================================== */
     function getStreakState() {
         try {
             const raw = localStorage.getItem(STREAK_STORAGE_KEY);
             const parsed = raw ? JSON.parse(raw) : { count: 0, lastDate: null, lastAction: "" };
-
-            // Si dejó pasar más de 1 día sin actividad, la racha se reinicia a 0
-            if (parsed.lastDate) {
-                const gap = diffDays(parsed.lastDate, getTodayDateString());
-                if (gap > 1) {
-                    return { count: 0, lastDate: null, lastAction: "Tu racha anterior expiró por inactividad." };
-                }
+            if (parsed.lastDate && diffDays(parsed.lastDate, getTodayDateString()) > 1) {
+                return { count: 0, lastDate: null, lastAction: "Tu racha anterior expiró por inactividad." };
             }
             return parsed;
         } catch (error) {
@@ -167,18 +194,15 @@
         const state = getStreakState();
 
         if (state.lastDate === today) {
-            // Ya había sumado racha hoy; solo actualizamos su última acción
             state.lastAction = `Último avance hoy: ${actionDescription}`;
         } else if (state.lastDate && diffDays(state.lastDate, today) === 1) {
-            // Día consecutivo perfecto
             state.count += 1;
             state.lastDate = today;
-            state.lastAction = `¡Racha incrementada hoy! (${actionDescription})`;
+            state.lastAction = `¡Sumaste un día más! (${actionDescription})`;
         } else {
-            // Primer día de racha nueva
             state.count = 1;
             state.lastDate = today;
-            state.lastAction = `¡Iniciaste racha hoy! (${actionDescription})`;
+            state.lastAction = `¡Racha iniciada hoy! (${actionDescription})`;
         }
 
         localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(state));
@@ -187,20 +211,15 @@
 
     function renderStreak() {
         const state = getStreakState();
-        const today = getTodayDateString();
-        const activeToday = state.lastDate === today;
+        const activeToday = state.lastDate === getTodayDateString();
 
-        if (streakDaysCount) {
-            streakDaysCount.textContent = String(state.count);
-        }
+        if (streakDaysCount) streakDaysCount.textContent = String(state.count);
 
         if (streakTodayBadge) {
             streakTodayBadge.className = activeToday
                 ? "streak-status-pill streak-status-pill--active"
                 : "streak-status-pill streak-status-pill--pending";
-            streakTodayBadge.textContent = activeToday
-                ? "✓ Racha asegurada hoy"
-                : "Pendiente de registrar avance hoy";
+            streakTodayBadge.textContent = activeToday ? "✓ Racha activa hoy" : "Pendiente hoy";
         }
 
         if (streakLastAction && state.lastAction) {
@@ -209,7 +228,7 @@
     }
 
     /* ==========================================================================
-       2. CURSO ACTUAL (PORCENTAJE Y MÓDULOS COMPLETADOS)
+       3. CURSO ACTUAL (PORCENTAJE Y MÓDULOS)
        ========================================================================== */
     function getCourseState() {
         try {
@@ -230,25 +249,18 @@
 
         if (currentCourseSpecialty) currentCourseSpecialty.textContent = course.specialty;
         if (currentCourseTitle) currentCourseTitle.textContent = course.title;
-
         if (courseModulesCounter) {
             courseModulesCounter.textContent = `${course.completedModules} de ${course.totalModules} módulos completados`;
         }
-        if (coursePercentCounter) {
-            coursePercentCounter.textContent = `${percent}%`;
-        }
-        if (courseProgressBar) {
-            courseProgressBar.style.width = `${percent}%`;
-        }
+        if (coursePercentCounter) coursePercentCounter.textContent = `${percent}%`;
+        if (courseProgressBar) courseProgressBar.style.width = `${percent}%`;
 
         if (currentCourseNextStep) {
             if (course.completedModules >= course.totalModules) {
-                currentCourseNextStep.textContent =
-                    "🎉 ¡Felicidades! Has completado todos los módulos de este curso.";
+                currentCourseNextStep.textContent = "🎉 Curso completado al 100%.";
                 if (completeModuleBtn) completeModuleBtn.disabled = true;
             } else {
-                const nextModuleTitle = course.moduleNames[course.completedModules];
-                currentCourseNextStep.textContent = `Siguiente módulo: ${nextModuleTitle}`;
+                currentCourseNextStep.textContent = `Siguiente: ${course.moduleNames[course.completedModules]}`;
                 if (completeModuleBtn) completeModuleBtn.disabled = false;
             }
         }
@@ -261,8 +273,8 @@
                 course.completedModules += 1;
                 saveCourseState(course);
                 renderCurrentCourse();
-                registerStudyActivity(`Módulo ${course.completedModules} completado`);
-                showToast("success", `Avance guardado: llevas ${course.completedModules} de ${course.totalModules} módulos.`);
+                registerStudyActivity(`Módulo ${course.completedModules} terminado`);
+                showToast("success", `Módulo completado (${course.completedModules}/${course.totalModules}).`);
             }
         });
     }
@@ -271,11 +283,10 @@
         resetModulesBtn.addEventListener("click", () => {
             saveCourseState({ ...DEFAULT_COURSE, completedModules: 0 });
             renderCurrentCourse();
-            showToast("info", "Progreso de demostración reiniciado a 0 módulos.");
+            showToast("info", "Avance reiniciado a 0 módulos.");
         });
     }
 
-    // Nota rápida de estudio (suma racha)
     if (quickNoteForm && quickNoteInput) {
         quickNoteForm.addEventListener("submit", (event) => {
             event.preventDefault();
@@ -287,20 +298,20 @@
             localStorage.setItem(QUICK_NOTES_STORAGE_KEY, JSON.stringify(existingNotes));
 
             quickNoteInput.value = "";
-            registerStudyActivity("Nota de estudio registrada");
-            showToast("success", "Nota guardada y actividad registrada en tu racha diaria.");
+            registerStudyActivity("Apunte rápido guardado");
+            showToast("success", "Apunte guardado y racha actualizada.");
         });
     }
 
     /* ==========================================================================
-       3. MATERIAS ACTIVAS Y TAREA ACTUAL
+       4. MATERIAS SELECCIONABLES Y TAREA ACTUAL
        ========================================================================== */
     function renderSubjects() {
         if (!subjectsList) return;
         subjectsList.innerHTML = "";
-        ENROLLED_SUBJECTS.forEach((subj) => {
+        ENROLLED_SUBJECTS.forEach((subj, idx) => {
             const li = document.createElement("li");
-            li.className = "subject-item";
+            li.className = `subject-item ${idx === selectedSubjectIndex ? "is-selected" : ""}`;
             li.innerHTML = `
                 <div>
                     <span class="subject-item__name">${subj.name}</span>
@@ -308,6 +319,10 @@
                 </div>
                 <span class="subject-item__grade">${subj.grade}</span>
             `;
+            li.addEventListener("click", () => {
+                selectedSubjectIndex = idx;
+                renderSubjects();
+            });
             subjectsList.appendChild(li);
         });
     }
@@ -320,13 +335,11 @@
         const isDone = getTaskCompleted();
         if (currentTaskDue) {
             currentTaskDue.textContent = isDone
-                ? "Estado: ✓ Entregada a tiempo"
-                : "Fecha límite: Viernes 23:59 hrs · Pendiente";
+                ? "Estado: ✓ Entregada"
+                : "Entrega: Viernes 23:59 hrs · Pendiente";
         }
         if (toggleTaskBtn) {
-            toggleTaskBtn.textContent = isDone
-                ? "Marcar como pendiente"
-                : "Marcar tarea como entregada";
+            toggleTaskBtn.textContent = isDone ? "Marcar como pendiente" : "Marcar como entregada";
         }
     }
 
@@ -337,14 +350,14 @@
             renderTask();
 
             if (nextDone) {
-                registerStudyActivity("Tarea clínica entregada");
-                showToast("success", "¡Tarea marcada como entregada! Se registró tu actividad de hoy.");
+                registerStudyActivity("Tarea actual entregada");
+                showToast("success", "Tarea entregada y actividad sumada a tu racha.");
             }
         });
     }
 
     /* ==========================================================================
-       4. HERRAMIENTA CALCULADORA DE PROMEDIO ACTUAL
+       5. CALCULADORA DE PROMEDIO DESPEJADA
        ========================================================================== */
     function getGrades() {
         try {
@@ -368,8 +381,8 @@
                 const li = document.createElement("li");
                 li.className = "gpa-grade-row";
                 li.innerHTML = `
-                    <span>${item.label}: <strong>${Number(item.score).toFixed(1)}</strong></span>
-                    <button type="button" class="gpa-remove-btn" data-remove-grade="${item.id}" aria-label="Eliminar calificación">✕</button>
+                    <span>${item.label} · <strong>${Number(item.score).toFixed(1)}</strong></span>
+                    <button type="button" class="gpa-remove-btn" data-remove-grade="${item.id}" aria-label="Quitar">✕</button>
                 `;
                 gpaGradesList.appendChild(li);
             });
@@ -377,8 +390,7 @@
             gpaGradesList.querySelectorAll("[data-remove-grade]").forEach((btn) => {
                 btn.addEventListener("click", () => {
                     const id = btn.getAttribute("data-remove-grade");
-                    const updated = getGrades().filter((g) => g.id !== id);
-                    saveGrades(updated);
+                    saveGrades(getGrades().filter((g) => g.id !== id));
                     renderGPA();
                 });
             });
@@ -388,11 +400,18 @@
             if (grades.length === 0) {
                 gpaValue.textContent = "0.0";
             } else {
-                const sum = grades.reduce((acc, g) => acc + Number(g.score), 0);
-                const avg = sum / grades.length;
+                const avg = grades.reduce((acc, g) => acc + Number(g.score), 0) / grades.length;
                 gpaValue.textContent = avg.toFixed(2);
             }
         }
+    }
+
+    if (toggleGpaDrawerBtn && gpaForm) {
+        toggleGpaDrawerBtn.addEventListener("click", () => {
+            const open = gpaForm.classList.toggle("is-open");
+            toggleGpaDrawerBtn.textContent = open ? "Cerrar" : "+ Simular nota";
+            if (open && gpaSubjectInput) gpaSubjectInput.focus();
+        });
     }
 
     if (gpaForm) {
@@ -402,32 +421,30 @@
             const rawScore = gpaScoreInput ? parseFloat(gpaScoreInput.value) : NaN;
 
             if (!label || Number.isNaN(rawScore) || rawScore < 0 || rawScore > 10) {
-                showToast("error", "Ingresa un nombre y una calificación válida entre 0.0 y 10.0.");
+                showToast("error", "Ingresa materia y calificación entre 0.0 y 10.0.");
                 return;
             }
 
             const grades = getGrades();
-            grades.push({
-                id: "g-" + Date.now(),
-                label,
-                score: Number(rawScore.toFixed(1))
-            });
+            grades.push({ id: "g-" + Date.now(), label, score: Number(rawScore.toFixed(1)) });
             saveGrades(grades);
             renderGPA();
 
             gpaSubjectInput.value = "";
             gpaScoreInput.value = "";
-            showToast("info", "Promedio actualizado con la nueva calificación.");
+            gpaForm.classList.remove("is-open");
+            if (toggleGpaDrawerBtn) toggleGpaDrawerBtn.textContent = "+ Simular nota";
+            showToast("info", "Promedio actualizado.");
         });
     }
 
     /* ==========================================================================
-       5. PERFIL, SIDEBAR MÓVIL Y NAVEGACIÓN A FUTUROS MÓDULOS
+       6. PERFIL Y NAVEGACIÓN FUTURA
        ========================================================================== */
     if (sidebarStudentName) sidebarStudentName.textContent = activeSession.names || "Alumno MCME";
     if (sidebarStudentEmail) sidebarStudentEmail.textContent = activeSession.email || "";
     if (welcomeHeaderTitle) {
-        welcomeHeaderTitle.textContent = `Bienvenido, ${activeSession.names || "Estudiante"}`;
+        welcomeHeaderTitle.textContent = `Hola, ${activeSession.names || "Estudiante"}`;
     }
 
     if (logoutBtn) {
@@ -437,34 +454,15 @@
         });
     }
 
-    // Menú lateral en móvil
-    function closeMobileSidebar() {
-        if (appSidebar) appSidebar.classList.remove("is-open");
-        if (sidebarOverlay) sidebarOverlay.classList.remove("is-visible");
-    }
-
-    if (mobileMenuBtn && appSidebar && sidebarOverlay) {
-        mobileMenuBtn.addEventListener("click", () => {
-            appSidebar.classList.toggle("is-open");
-            sidebarOverlay.classList.toggle("is-visible");
-        });
-        sidebarOverlay.addEventListener("click", closeMobileSidebar);
-    }
-
-    // Enlaces preparados para las páginas que iremos creando paso a paso
     futureLinks.forEach((btn) => {
         btn.addEventListener("click", () => {
             const moduleName = btn.getAttribute("data-module-name");
             const futureRoute = btn.getAttribute("data-future-route");
-            closeMobileSidebar();
-            showToast(
-                "info",
-                `Módulo "${moduleName}" listo en arquitectura (${futureRoute}). Lo construiremos en su propia carpeta cuando me indiques.`
-            );
+            closeSidebar();
+            showToast("info", `Sección "${moduleName}" preparada en ${futureRoute}.`);
         });
     });
 
-    // Inicialización general de la vista
     renderCurrentCourse();
     renderStreak();
     renderSubjects();
