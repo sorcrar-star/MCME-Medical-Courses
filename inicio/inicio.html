@@ -6,14 +6,14 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>Inicio | MCME Medical Courses</title>
 
-    <link rel="stylesheet" href="../css/variables.css?v=0.8.0" />
-    <link rel="stylesheet" href="../css/base.css?v=0.8.0" />
-    <link rel="stylesheet" href="../css/buttons.css?v=0.8.0" />
-    <link rel="stylesheet" href="../css/sidebar.css?v=0.8.0" />
-    <link rel="stylesheet" href="../css/accordion.css?v=0.8.0" />
-    <link rel="stylesheet" href="../css/notifications.css?v=0.8.0" />
-    <link rel="stylesheet" href="inicio.css?v=0.8.0" />
-    <link rel="stylesheet" href="../css/responsive.css?v=0.8.0" />
+    <link rel="stylesheet" href="../css/variables.css?v=0.9.1" />
+    <link rel="stylesheet" href="../css/base.css?v=0.9.1" />
+    <link rel="stylesheet" href="../css/buttons.css?v=0.9.1" />
+    <link rel="stylesheet" href="../css/sidebar.css?v=0.9.1" />
+    <link rel="stylesheet" href="../css/accordion.css?v=0.9.1" />
+    <link rel="stylesheet" href="../css/notifications.css?v=0.9.1" />
+    <link rel="stylesheet" href="inicio.css?v=0.9.1" />
+    <link rel="stylesheet" href="../css/responsive.css?v=0.9.1" />
 </head>
 <body data-page="inicio">
     <div id="globalSidebarMount"></div>
@@ -46,7 +46,6 @@
                         </button>
                     </div>
 
-                    <!-- Esquina superior derecha limpia: sin botón de Cursos para el alumno -->
                     <div class="dashboard-topbar__right">
                         <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
                             <span id="themeIcon" aria-hidden="true">🌙</span>
@@ -158,17 +157,45 @@
                         </div>
                     </article>
                 </section>
+
+                <!-- BLOQUE CONECTADO AL CALENDARIO REAL -->
+                <section aria-label="Calendario y próximas sesiones">
+                    <article class="dash-card" data-interactive-card>
+                        <div class="dash-card__header">
+                            <div>
+                                <span class="dash-card__eyebrow">Agenda Conectada</span>
+                                <h2 class="dash-card__title">Próximos eventos y sesiones Zoom</h2>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button type="button" id="toggleHomeCalQuickBtn" class="btn-see-more">+ Agendar evento ▾</button>
+                                <a href="../calendario/calendario.html" class="btn btn--secondary btn--sm" style="text-decoration:none;">
+                                    📅 Abrir Calendario completo
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="homeCalendarPreview"></div>
+
+                        <form id="homeQuickCalForm" class="card-more-panel" novalidate>
+                            <div class="gpa-form-grid" style="grid-template-columns: 1.5fr 1fr auto;">
+                                <input type="text" id="homeCalTitleInput" class="gpa-input" placeholder="Recordatorio o clase..." required />
+                                <input type="date" id="homeCalDateInput" class="gpa-input" required />
+                                <button type="submit" class="btn btn--primary btn--sm">Añadir</button>
+                            </div>
+                        </form>
+                    </article>
+                </section>
             </main>
         </div>
     </div>
 
-    <script src="../js/responsive-device.js?v=0.8.0"></script>
-    <script src="../js/theme.js?v=0.8.0"></script>
-    <script src="../js/users-mock.js?v=0.8.0"></script>
-    <script src="../js/academic-store.js?v=0.8.0"></script>
-    <script src="../js/notifications.js?v=0.8.0"></script>
-    <script src="../js/sidebar.js?v=0.8.0"></script>
-    <script src="inicio.js?v=0.8.0"></script>
-    <script src="inicio-animations.js?v=0.8.0"></script>
+    <script src="../js/responsive-device.js?v=0.9.1"></script>
+    <script src="../js/theme.js?v=0.9.1"></script>
+    <script src="../js/users-mock.js?v=0.9.1"></script>
+    <script src="../js/academic-store.js?v=0.9.1"></script>
+    <script src="../js/notifications.js?v=0.9.1"></script>
+    <script src="../js/sidebar.js?v=0.9.1"></script>
+    <script src="inicio.js?v=0.9.1"></script>
+    <script src="inicio-animations.js?v=0.9.1"></script>
 </body>
 </html>

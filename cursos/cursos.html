@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Cursos y Módulos | MCME Medical Courses</title>
 
-    <link rel="stylesheet" href="../css/variables.css?v=0.8.0" />
-    <link rel="stylesheet" href="../css/base.css?v=0.8.0" />
-    <link rel="stylesheet" href="../css/buttons.css?v=0.8.0" />
-    <link rel="stylesheet" href="../css/sidebar.css?v=0.8.0" />
-    <link rel="stylesheet" href="../css/accordion.css?v=0.8.0" />
-    <link rel="stylesheet" href="../css/notifications.css?v=0.8.0" />
-    <link rel="stylesheet" href="cursos.css?v=0.8.0" />
-    <link rel="stylesheet" href="../css/responsive.css?v=0.8.0" />
+    <link rel="stylesheet" href="../css/variables.css?v=0.9.1" />
+    <link rel="stylesheet" href="../css/base.css?v=0.9.1" />
+    <link rel="stylesheet" href="../css/buttons.css?v=0.9.1" />
+    <link rel="stylesheet" href="../css/sidebar.css?v=0.9.1" />
+    <link rel="stylesheet" href="../css/accordion.css?v=0.9.1" />
+    <link rel="stylesheet" href="../css/notifications.css?v=0.9.1" />
+    <link rel="stylesheet" href="cursos.css?v=0.9.1" />
+    <link rel="stylesheet" href="../css/responsive.css?v=0.9.1" />
 </head>
 <body data-page="cursos">
     <div id="globalSidebarMount"></div>
@@ -52,6 +52,8 @@
                     </div>
 
                     <div class="courses-topbar__right">
+                        <a href="../calendario/calendario.html" class="btn btn--secondary btn--sm" style="text-decoration:none;">📅 Calendario</a>
+
                         <button
                             type="button"
                             id="openEnrollRequestsBtn"
@@ -81,7 +83,6 @@
             <main class="courses-content">
                 <div id="coursesToast" class="alert-banner" role="status" aria-live="polite"></div>
 
-                <!-- VISTA 1: CATÁLOGO DE CURSOS -->
                 <div id="catalogHubView" style="display: flex; flex-direction: column; gap: 32px;">
                     <section class="courses-section" aria-labelledby="activeCoursesHeading">
                         <div class="courses-section__head">
@@ -104,17 +105,20 @@
                     </section>
                 </div>
 
-                <!-- VISTA 2: INTERIOR DEL CURSO Y SUS MÓDULOS -->
                 <section id="courseDetailView" class="course-detail-view" aria-label="Detalle del curso">
                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
                         <button type="button" id="backToCatalogBtn" class="btn btn--secondary btn--sm">
                             ← Volver a todos los cursos
                         </button>
 
-                        <!-- Botón rápido global en el curso para ver Tareas Entregadas / Calificaciones -->
-                        <button type="button" id="openCourseSubmissionsQuickBtn" class="btn btn--secondary btn--sm">
-                            📂 Tareas entregadas del curso
-                        </button>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <a href="../calendario/calendario.html" class="btn btn--secondary btn--sm" style="text-decoration:none;">
+                                📅 Ver Calendario
+                            </a>
+                            <button type="button" id="openCourseSubmissionsQuickBtn" class="btn btn--secondary btn--sm">
+                                📂 Tareas entregadas del curso
+                            </button>
+                        </div>
                     </div>
 
                     <div id="courseHeroContainer" class="course-hero-panel"></div>
@@ -132,9 +136,7 @@
         </div>
     </div>
 
-    <!-- ======================================================================
-         MODAL 1: CREAR CURSO O LABORATORIO (Con subida de imagen desde PC/Celular + Quiz opcional)
-         ====================================================================== -->
+    <!-- MODAL 1: CREAR CURSO O LABORATORIO -->
     <div id="createCourseModal" class="mcme-modal" aria-hidden="true">
         <div class="mcme-modal__dialog">
             <div class="mcme-modal__header">
@@ -170,7 +172,6 @@
                     </select>
                 </div>
 
-                <!-- Selección de Vector o Subida de Imagen desde PC / Galería del Celular -->
                 <div class="b-field builder-full">
                     <label>Logo del curso: elige un vector médico o sube una imagen desde tu PC / Celular</label>
                     <div id="vectorPickerGroup" class="vector-picker">
@@ -269,7 +270,6 @@
                     <textarea id="cLibraryLinksInput" class="b-textarea" placeholder="Ej. Tratado de Fisiología Guyton"></textarea>
                 </div>
 
-                <!-- Opción para incluir un Formulario Autocalificable desde la creación del curso -->
                 <div class="b-field builder-full" style="flex-direction: row; align-items: center; gap: 8px;">
                     <input type="checkbox" id="cIncludeQuizCheck" />
                     <label for="cIncludeQuizCheck" style="margin: 0;">
@@ -303,9 +303,7 @@
         </div>
     </div>
 
-    <!-- ======================================================================
-         MODAL 2: CREAR O EDITAR MÓDULO + TAREA (ARCHIVOS O FORMULARIO GOOGLE FORMS) + ZOOM
-         ====================================================================== -->
+    <!-- MODAL 2: CREAR O EDITAR MÓDULO -->
     <div id="moduleEditorModal" class="mcme-modal" aria-hidden="true">
         <div class="mcme-modal__dialog">
             <div class="mcme-modal__header">
@@ -331,7 +329,6 @@
                     <textarea id="mContentInput" class="b-textarea" style="min-height: 110px;" placeholder="Desarrolla aquí las lecturas, casos clínicos o indicaciones..."></textarea>
                 </div>
 
-                <!-- SOLICITAR TAREA O EVALUACIÓN EN EL MÓDULO -->
                 <div class="b-field builder-full" style="flex-direction: row; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
                     <input type="checkbox" id="mHasAssignmentCheck" />
                     <label for="mHasAssignmentCheck" style="margin: 0; color: var(--text-accent);">
@@ -358,7 +355,6 @@
                         <textarea id="mAssignmentInstructions" class="b-textarea" placeholder="Indica criterios de entrega o rúbrica..."></textarea>
                     </div>
 
-                    <!-- Configuración de formatos permitidos (Modo Upload) -->
                     <div id="mUploadFormatsBox" class="b-field builder-full">
                         <label>Formatos permitidos al alumno:</label>
                         <div class="format-checks-row">
@@ -370,7 +366,6 @@
                         </div>
                     </div>
 
-                    <!-- Constructor de preguntas autocalificables (Modo Quiz) -->
                     <div id="mQuizBuilderBox" class="quiz-builder-box builder-full" style="display: none;">
                         <strong style="font-size: 0.85rem;">Constructor de Formulario Autocalificable (se califica solo sobre 10)</strong>
                         <div id="moduleQuizQuestionsList" style="display: flex; flex-direction: column; gap: 10px;"></div>
@@ -380,7 +375,6 @@
                     </div>
                 </div>
 
-                <!-- SESIÓN ZOOM -->
                 <div class="b-field builder-full" style="flex-direction: row; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
                     <input type="checkbox" id="mHasZoomCheck" />
                     <label for="mHasZoomCheck" style="margin: 0;">🎥 Programar sesión de Zoom para este módulo</label>
@@ -412,9 +406,7 @@
         </div>
     </div>
 
-    <!-- ======================================================================
-         MODAL 3: VISOR RÁPIDO DE TAREAS ENTREGADAS Y CALIFICACIONES (Profesor / Alumno)
-         ====================================================================== -->
+    <!-- MODAL 3: VISOR RÁPIDO DE TAREAS ENTREGADAS -->
     <div id="submissionsQuickModal" class="mcme-modal" aria-hidden="true">
         <div class="mcme-modal__dialog">
             <div class="mcme-modal__header">
@@ -455,12 +447,12 @@
         </div>
     </div>
 
-    <script src="../js/responsive-device.js?v=0.8.0"></script>
-    <script src="../js/theme.js?v=0.8.0"></script>
-    <script src="../js/users-mock.js?v=0.8.0"></script>
-    <script src="../js/academic-store.js?v=0.8.0"></script>
-    <script src="../js/notifications.js?v=0.8.0"></script>
-    <script src="../js/sidebar.js?v=0.8.0"></script>
-    <script src="cursos.js?v=0.8.0"></script>
+    <script src="../js/responsive-device.js?v=0.9.1"></script>
+    <script src="../js/theme.js?v=0.9.1"></script>
+    <script src="../js/users-mock.js?v=0.9.1"></script>
+    <script src="../js/academic-store.js?v=0.9.1"></script>
+    <script src="../js/notifications.js?v=0.9.1"></script>
+    <script src="../js/sidebar.js?v=0.9.1"></script>
+    <script src="cursos.js?v=0.9.1"></script>
 </body>
 </html>

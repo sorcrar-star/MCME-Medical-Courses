@@ -1,7 +1,7 @@
 /* ==========================================================================
    MCME Medical Courses - Controlador Bento del Maestro
    Archivo: maestro/maestro.js
-   Versión: v0.7.0
+   Versión: v0.9.1
    ========================================================================== */
 
 (function initTeacherDashboard() {
@@ -32,6 +32,7 @@
     const toggleScheduleZoomBtn = document.getElementById("toggleScheduleZoomBtn");
     const zoomConfigForm = document.getElementById("zoomConfigForm");
     const zoomTitleInput = document.getElementById("zoomTitleInput");
+    const zoomDateInput = document.getElementById("zoomDateInput");
     const zoomScheduleInput = document.getElementById("zoomScheduleInput");
     const zoomUrlInput = document.getElementById("zoomUrlInput");
 
@@ -94,8 +95,11 @@
                 <span class="zoom-live-box__time">🕒 ${nextClass.scheduleLabel}</span>
             </div>
             <div class="zoom-actions" style="margin-top: 14px;">
-                <a href="${nextClass.zoomUrl}" target="_blank" rel="noopener noreferrer" class="btn btn--zoom btn--sm">
+                <a href="${nextClass.zoomUrl}" target="_blank" rel="noopener noreferrer" class="btn btn--zoom btn--sm" style="text-decoration:none;">
                     🎥 Conectarse vía Zoom
+                </a>
+                <a href="../calendario/calendario.html" class="btn btn--secondary btn--sm" style="text-decoration:none;">
+                    📅 Ver en Calendario
                 </a>
                 <button type="button" id="copyZoomRealBtn" class="btn btn--secondary btn--sm">Copiar enlace</button>
                 <button type="button" id="clearZoomRealBtn" class="btn--link" style="font-size: 0.8rem; margin-left: auto;">Archivar</button>
@@ -119,6 +123,11 @@
     }
 
     if (toggleScheduleZoomBtn && zoomConfigForm) {
+        if (zoomDateInput) {
+            const d = new Date();
+            zoomDateInput.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        }
+
         toggleScheduleZoomBtn.addEventListener("click", () => {
             const expanded = zoomConfigForm.classList.toggle("is-expanded");
             toggleScheduleZoomBtn.textContent = expanded ? "Ocultar ▴" : "+ Programar ▾";
@@ -126,11 +135,15 @@
 
         zoomConfigForm.addEventListener("submit", (event) => {
             event.preventDefault();
-            const res = store.saveNextLiveClass({
-                title: zoomTitleInput.value,
-                scheduleLabel: zoomScheduleInput.value,
-                zoomUrl: zoomUrlInput.value
-            });
+            const res = store.saveNextLiveClass(
+                {
+                    title: zoomTitleInput.value,
+                    date: zoomDateInput ? zoomDateInput.value : "",
+                    scheduleLabel: zoomScheduleInput.value,
+                    zoomUrl: zoomUrlInput.value
+                },
+                session.email
+            );
             if (!res.ok) {
                 showToast("error", res.message);
                 return;
@@ -139,11 +152,10 @@
             zoomConfigForm.classList.remove("is-expanded");
             toggleScheduleZoomBtn.textContent = "+ Programar ▾";
             renderNextClass();
-            showToast("success", "Clase vía Zoom programada.");
+            showToast("success", "Clase Zoom guardada y añadida al Calendario.");
         });
     }
 
-    // Muestra solo el nombre clicable de cada curso/laboratorio activo + solicitudes de inscripción
     function renderTeacherCoursesAndRequests() {
         const activeCourses = store.getActiveCoursesForUser(session);
         const pendingReqs = store.getPendingEnrollmentRequests(session.email);

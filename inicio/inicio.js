@@ -1,10 +1,9 @@
 /* ==========================================================================
    MCME Medical Courses - Controlador Bento Interactivo (Inicio Alumno)
    Archivo: inicio/inicio.js
-   Versión: v0.8.0
-   Propósito: Integrar automáticamente las calificaciones reales de tareas y
-              formularios autocalificados en el Promedio Actual del usuario,
-              además de mostrar su siguiente tarea pendiente.
+   Versión: v0.9.1
+   Propósito: Integrar calificaciones reales, tarea pendiente, racha diaria
+              y eventos reales conectados al módulo Calendario.
    ========================================================================== */
 
 (function initDashboardModule() {
@@ -59,6 +58,12 @@
     const gpaSubjectInput = document.getElementById("gpaSubjectInput");
     const gpaScoreInput = document.getElementById("gpaScoreInput");
     const gpaGradesList = document.getElementById("gpaGradesList");
+
+    const homeCalendarPreview = document.getElementById("homeCalendarPreview");
+    const toggleHomeCalQuickBtn = document.getElementById("toggleHomeCalQuickBtn");
+    const homeQuickCalForm = document.getElementById("homeQuickCalForm");
+    const homeCalTitleInput = document.getElementById("homeCalTitleInput");
+    const homeCalDateInput = document.getElementById("homeCalDateInput");
 
     let toastTimer = null;
 
@@ -319,9 +324,6 @@
         `;
     }
 
-    /* ==========================================================================
-       PROMEDIO UNIFICADO: CALIFICACIONES OFICIALES (CURSOS/QUIZZES) + SIMULADAS
-       ========================================================================== */
     function getManualGrades() {
         try {
             const raw = localStorage.getItem(GPA_STORAGE_KEY + userKeySuffix);
@@ -426,10 +428,76 @@
         });
     }
 
+    /* ==========================================================================
+       CALENDARIO EN INICIO: EVENTOS REALES + AGENDADO RÁPIDO
+       ========================================================================== */
+    function renderHomeCalendarPreview() {
+        if (!homeCalendarPreview || !store) return;
+        const events = store.getCalendarEventsForUser(activeSession);
+
+        if (events.length === 0) {
+            homeCalendarPreview.innerHTML = `
+                <div class="soft-pending-box">
+                    <span class="soft-pending-box__title">Sin eventos en tu calendario todavía</span>
+                    <p class="soft-pending-box__note">
+                        Agenda una sesión Zoom desde tus módulos o usa <strong>+ Agendar evento</strong> aquí mismo.
+                    </p>
+                </div>
+            `;
+            return;
+        }
+
+        homeCalendarPreview.innerHTML = `
+            <ul class="subjects-list">
+                ${events
+                    .slice(0, 3)
+                    .map(
+                        (ev) => `
+                    <li class="subject-item">
+                        <div>
+                            <span class="subject-item__name">${ev.title}</span>
+                            <span class="subject-item__prof">${ev.date}${ev.time ? ` · ${ev.time}` : ""}${ev.subtitle ? ` · ${ev.subtitle}` : ""}</span>
+                        </div>
+                        <span class="subject-item__grade">${ev.kind === "zoom" ? "Zoom" : ev.kind === "course" ? "Curso" : "Evento"}</span>
+                    </li>
+                `
+                    )
+                    .join("")}
+            </ul>
+        `;
+    }
+
+    if (toggleHomeCalQuickBtn && homeQuickCalForm) {
+        if (homeCalDateInput) homeCalDateInput.value = getTodayDateString();
+        toggleHomeCalQuickBtn.addEventListener("click", () => {
+            const expanded = homeQuickCalForm.classList.toggle("is-expanded");
+            toggleHomeCalQuickBtn.textContent = expanded ? "Ocultar ▴" : "+ Agendar evento ▾";
+        });
+
+        homeQuickCalForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const res = store.addCustomCalendarEvent(activeSession.email, {
+                title: homeCalTitleInput.value,
+                date: homeCalDateInput.value,
+                type: "estudio"
+            });
+            if (!res.ok) {
+                showToast("error", res.message);
+                return;
+            }
+            homeCalTitleInput.value = "";
+            renderHomeCalendarPreview();
+            showToast("success", "Evento añadido a tu calendario.");
+        });
+    }
+
+    window.addEventListener("mcme:calendar-updated", renderHomeCalendarPreview);
+
     renderCurrentCourse();
     renderQuickNotes();
     renderStreak();
     renderSubjectsCard();
     renderTaskCard();
     renderGPA();
+    renderHomeCalendarPreview();
 })();

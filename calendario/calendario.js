@@ -1,17 +1,11 @@
 /* ==========================================================================
    MCME Medical Courses - Controlador del Calendario Académico
    Archivo: calendario/calendario.js
-   Versión: v0.9.0
-   Propósito: Unificar sesiones Zoom agendadas desde módulos, fechas de inicio
-              y cierre de cursos/laboratorios y eventos personales del usuario
-              en una cuadrícula mensual interactiva y vista de agenda.
+   Versión: v0.9.1
    ========================================================================== */
 
 (function initCalendarModule() {
     const SESSION_STORAGE_KEY = "mcme_active_session_v1";
-    const CUSTOM_EVENTS_KEY = "mcme_calendar_custom_events_v1";
-    const STUDENT_CALENDAR_KEY = "mcme_student_calendar_v1";
-
     const store = window.MCME_ACADEMIC_STORE;
 
     function getSession() {
@@ -28,8 +22,6 @@
         window.location.replace("../login/login.html");
         return;
     }
-
-    const userKey = "_" + String(session.email || "user").toLowerCase();
 
     const calToast = document.getElementById("calToast");
     const calMonthTitle = document.getElementById("calMonthTitle");
@@ -54,7 +46,7 @@
 
     const now = new Date();
     let viewYear = now.getFullYear();
-    let viewMonth = now.getMonth(); // 0 - 11
+    let viewMonth = now.getMonth();
     let selectedDateStr = formatDateISO(now);
     let isAgendaMode = false;
     let toastTimer = null;
@@ -90,124 +82,35 @@
         return `${y}-${m}-${d}`;
     }
 
-    function getCustomEvents() {
-        try {
-            const raw = localStorage.getItem(CUSTOM_EVENTS_KEY + userKey);
-            const list = raw ? JSON.parse(raw) : [];
-            return Array.isArray(list) ? list : [];
-        } catch (error) {
-            return [];
-        }
-    }
-
-    function saveCustomEvents(list) {
-        localStorage.setItem(CUSTOM_EVENTS_KEY + userKey, JSON.stringify(list));
-    }
-
-    /**
-     * Recolecta todos los eventos reales del usuario:
-     * 1) Sesiones Zoom agendadas desde los módulos
-     * 2) Fechas de inicio y cierre de cursos/laboratorios activos
-     * 3) Eventos personales creados aquí mismo
-     */
     function getAllCalendarEvents() {
-        const events = [];
-
-        // 1. Zoom agendados desde /cursos/
-        try {
-            const rawZoom = localStorage.getItem(STUDENT_CALENDAR_KEY);
-            const zoomMap = rawZoom ? JSON.parse(rawZoom) : {};
-            const myZooms = Array.isArray(zoomMap[String(session.email || "").toLowerCase()])
-                ? zoomMap[String(session.email || "").toLowerCase()]
-                : [];
-
-            myZooms.forEach((z) => {
-                if (z.date) {
-                    events.push({
-                        id: z.id,
-                        date: z.date,
-                        time: z.time || "",
-                        title: `Zoom: ${z.moduleTitle || z.courseTitle}`,
-                        subtitle: `${z.courseTitle} · Duración: ${z.duration || ""}`,
-                        zoomUrl: z.url || "",
-                        kind: "zoom",
-                        deletable: false
-                    });
-                }
-            });
-        } catch (e) {
-            // Ignora lectura parcial
-        }
-
-        // 2. Fechas clave de cursos/laboratorios activos
-        if (store && typeof store.getActiveCoursesForUser === "function") {
-            const activeCourses = store.getActiveCoursesForUser(session);
-            activeCourses.forEach((c) => {
-                if (c.startDate) {
-                    events.push({
-                        id: `${c.id}-start`,
-                        date: c.startDate,
-                        time: "",
-                        title: `Inicio: ${c.title}`,
-                        subtitle: `${c.kind === "laboratorio" ? "Laboratorio" : "Curso"} · Modalidad ${c.modality}`,
-                        kind: "course",
-                        deletable: false
-                    });
-                }
-                if (c.endDate) {
-                    events.push({
-                        id: `${c.id}-end`,
-                        date: c.endDate,
-                        time: "",
-                        title: `Cierre próximo: ${c.title}`,
-                        subtitle: `Fecha estimada de finalización`,
-                        kind: "course",
-                        deletable: false
-                    });
-                }
-            });
-        }
-
-        // 3. Eventos personales creados en el calendario
-        getCustomEvents().forEach((ev) => {
-            events.push({
-                ...ev,
-                kind: "custom",
-                deletable: true
-            });
-        });
-
-        return events.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        if (!store || typeof store.getCalendarEventsForUser !== "function") return [];
+        return store.getCalendarEventsForUser(session);
     }
 
     function renderMonthGrid() {
         if (!calDaysGrid || !calMonthTitle) return;
 
         const firstOfMonth = new Date(viewYear, viewMonth, 1);
-        const label = firstOfMonth.toLocaleDateString("es-MX", {
+        calMonthTitle.textContent = firstOfMonth.toLocaleDateString("es-MX", {
             month: "long",
             year: "numeric"
         });
-        calMonthTitle.textContent = label;
 
         const allEvents = getAllCalendarEvents();
         const todayISO = formatDateISO(new Date());
 
-        // Lunes = 0 ... Domingo = 6
         const startWeekday = (firstOfMonth.getDay() + 6) % 7;
         const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
         const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
 
         calDaysGrid.innerHTML = "";
 
-        // Días del mes anterior
         for (let i = startWeekday - 1; i >= 0; i--) {
             const dNum = prevMonthDays - i;
             const prevDate = new Date(viewYear, viewMonth - 1, dNum);
             calDaysGrid.appendChild(createDayCell(prevDate, dNum, true, false, false, []));
         }
 
-        // Días del mes actual
         for (let day = 1; day <= daysInMonth; day++) {
             const cellDate = new Date(viewYear, viewMonth, day);
             const iso = formatDateISO(cellDate);
@@ -224,7 +127,6 @@
             );
         }
 
-        // Completa hasta múltiplo de 7
         const totalCells = calDaysGrid.children.length;
         const trailing = (7 - (totalCells % 7)) % 7;
         for (let t = 1; t <= trailing; t++) {
@@ -313,7 +215,12 @@
                     ${ev.subtitle ? `<span class="cal-event-item__meta">${escapeHTML(ev.subtitle)}</span>` : ""}
                     ${
                         ev.zoomUrl
-                            ? `<a href="${escapeHTML(ev.zoomUrl)}" target="_blank" rel="noopener" class="btn btn--primary btn--sm" style="width:fit-content; margin-top:4px;">Abrir sala Zoom</a>`
+                            ? `<a href="${escapeHTML(ev.zoomUrl)}" target="_blank" rel="noopener" class="btn btn--primary btn--sm" style="width:fit-content; margin-top:4px; text-decoration:none;">Abrir sala Zoom</a>`
+                            : ""
+                    }
+                    ${
+                        ev.courseId && ev.courseId !== "live-general"
+                            ? `<a href="../cursos/cursos.html?course=${encodeURIComponent(ev.courseId)}" class="btn--link" style="font-size:0.78rem;">Ir al curso →</a>`
                             : ""
                     }
                 </li>
@@ -323,12 +230,8 @@
 
         selectedDayEventsList.querySelectorAll("[data-del-ev]").forEach((btn) => {
             btn.addEventListener("click", () => {
-                const evId = btn.getAttribute("data-del-ev");
-                const updated = getCustomEvents().filter((x) => x.id !== evId);
-                saveCustomEvents(updated);
-                renderMonthGrid();
-                renderSelectedDayPanel();
-                renderFullAgenda();
+                store.removeCustomCalendarEvent(session.email, btn.getAttribute("data-del-ev"));
+                refreshCalendarViews();
             });
         });
     }
@@ -362,6 +265,12 @@
             .join("");
     }
 
+    function refreshCalendarViews() {
+        renderMonthGrid();
+        renderSelectedDayPanel();
+        if (isAgendaMode) renderFullAgenda();
+    }
+
     if (calPrevMonthBtn) {
         calPrevMonthBtn.addEventListener("click", () => {
             viewMonth -= 1;
@@ -391,8 +300,7 @@
             viewMonth = d.getMonth();
             selectedDateStr = formatDateISO(d);
             if (calEventDateInput) calEventDateInput.value = selectedDateStr;
-            renderMonthGrid();
-            renderSelectedDayPanel();
+            refreshCalendarViews();
         });
     }
 
@@ -416,21 +324,11 @@
             const time = calEventTimeInput ? calEventTimeInput.value.trim() : "";
             const type = calEventTypeSelect ? calEventTypeSelect.value : "estudio";
 
-            if (!title || !date) {
-                showToast("error", "Escribe el título del evento y selecciona una fecha.");
+            const res = store.addCustomCalendarEvent(session.email, { title, date, time, type });
+            if (!res.ok) {
+                showToast("error", res.message);
                 return;
             }
-
-            const list = getCustomEvents();
-            list.push({
-                id: "ev-" + Date.now(),
-                title,
-                date,
-                time,
-                subtitle: `Recordatorio (${type})`,
-                kind: "custom"
-            });
-            saveCustomEvents(list);
 
             const parts = date.split("-");
             viewYear = Number(parts[0]);
@@ -440,14 +338,11 @@
             calEventTitleInput.value = "";
             if (calEventTimeInput) calEventTimeInput.value = "";
 
-            renderMonthGrid();
-            renderSelectedDayPanel();
-            renderFullAgenda();
-            showToast("success", "Evento guardado en tu calendario.");
+            refreshCalendarViews();
+            showToast("success", res.message);
         });
     }
 
-    renderMonthGrid();
-    renderSelectedDayPanel();
-    renderFullAgenda();
+    window.addEventListener("mcme:calendar-updated", refreshCalendarViews);
+    refreshCalendarViews();
 })();

@@ -1,11 +1,12 @@
 /* ==========================================================================
    MCME Medical Courses - Capa de Datos Relacional (Store Enterprise)
    Archivo: js/academic-store.js
-   Versión: v0.8.0
+   Versión: v0.9.1
    Propósito: Gestionar Cursos, Plantillas, Módulos con Tareas (Archivos DOC,
               CSV, PPTX, PDF, Imágenes, Audio, Video, Texto o Formularios
               Autocalificables estilo Google Forms), Calificaciones 1-10 con
-              comentarios docentes y registro permanente de Tareas Entregadas.
+              comentarios docentes, registro de Tareas Entregadas y fuente
+              unificada de eventos para Calendario, Inicio, Maestro y Cursos.
    ========================================================================== */
 
 (function initAcademicStore() {
@@ -13,9 +14,10 @@
         COURSES: "mcme_real_courses_v2",
         COURSE_TEMPLATES: "mcme_course_templates_v1",
         ENROLLMENTS: "mcme_course_enrollments_v1",
-        SUBMISSIONS: "mcme_task_submissions_v1", // Archivo permanente para "Tareas entregadas"
+        SUBMISSIONS: "mcme_task_submissions_v1",
         NOTIFICATIONS: "mcme_user_notifications_v1",
         STUDENT_CALENDAR: "mcme_student_calendar_v1",
+        CUSTOM_CALENDAR_EVENTS: "mcme_calendar_custom_events_v1",
         NEXT_CLASS: "mcme_real_next_class_v2",
         CLOUD_VIDEOS: "mcme_real_cloud_videos_v2",
         TEACHER_INBOX: "mcme_real_teacher_inbox_v2",
@@ -76,6 +78,11 @@
             hour: "2-digit",
             minute: "2-digit"
         });
+    }
+
+    function todayISO() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     }
 
     /* ==========================================================================
@@ -186,7 +193,7 @@
     }
 
     /* ==========================================================================
-       3. CURSOS Y LABORATORIOS (Con imagen local Base64 + Evaluación Inicial opcional)
+       3. CURSOS Y LABORATORIOS
        ========================================================================== */
     function getCourses() {
         return readJSON(STORE_KEYS.COURSES, []);
@@ -210,8 +217,6 @@
         }
 
         const initialModules = [];
-        // Si el profesor configuró un formulario autocalificable directo al crear el curso,
-        // lo integramos limpiamente como Módulo de Evaluación Inicial / Diagnóstica.
         if (payload.initialQuiz && Array.isArray(payload.initialQuiz.questions) && payload.initialQuiz.questions.length > 0) {
             initialModules.push({
                 id: "mod-init-" + Date.now(),
@@ -222,7 +227,7 @@
                 zoomSession: null,
                 assignment: {
                     enabled: true,
-                    mode: "quiz", // "upload" | "quiz"
+                    mode: "quiz",
                     title: payload.initialQuiz.title || "Formulario Autocalificable",
                     instructions: "Selecciona la opción correcta en cada reactivo.",
                     allowedFormats: [],
@@ -241,7 +246,7 @@
             kind: payload.kind === "laboratorio" ? "laboratorio" : "curso",
             modality: payload.modality || "Online",
             iconKey: payload.iconKey || "cardio",
-            customImageUrl: String(payload.customImageUrl || "").trim(), // Acepta DataURL subida desde PC/Celular
+            customImageUrl: String(payload.customImageUrl || "").trim(),
             tags: Array.isArray(payload.tags) ? payload.tags : [],
             specialty: (Array.isArray(payload.tags) && payload.tags[0]) || "Medicina General",
             startDate,
@@ -483,7 +488,7 @@
                     mode: "upload",
                     title: aTitle,
                     instructions: aInstructions,
-                    allowedFormats: formats, // ["docs", "images", "video", "audio", "text"]
+                    allowedFormats: formats,
                     questions: []
                 };
             }
@@ -546,10 +551,6 @@
         }
     }
 
-    /**
-     * Entrega de archivo (DOC, DOCX, CSV, PPTX, PDF, Imagen, Audio, Video) y/o texto.
-     * Guarda permanentemente y notifica al profesor para calificar del 1 al 10.
-     */
     function submitModuleUploadTask(payload) {
         const course = getCourseById(payload.courseId);
         if (!course) return { ok: false, message: "Curso no encontrado." };
@@ -595,7 +596,7 @@
             fileSizeLabel,
             fileDataUrl,
             quizAnswers: [],
-            status: "pending_grade", // "pending_grade" | "graded"
+            status: "pending_grade",
             grade: null,
             teacherFeedback: "",
             submittedAtLabel: formatNowShort(),
@@ -607,7 +608,7 @@
         if (!saved) {
             return {
                 ok: false,
-                message: "El archivo supera la memoria local del navegador (máx ~2.5 MB en modo sin servidor). Prueba con un documento más ligero."
+                message: "El archivo supera la memoria local del navegador (máx ~2.4 MB en modo sin servidor). Prueba con un documento más ligero."
             };
         }
 
@@ -626,9 +627,6 @@
         };
     }
 
-    /**
-     * Entrega de Formulario estilo Google Docs/Forms -> Autocalificación inmediata 0 a 10.
-     */
     function submitModuleQuizTask(payload) {
         const course = getCourseById(payload.courseId);
         if (!course) return { ok: false, message: "Curso no encontrado." };
@@ -710,9 +708,6 @@
         };
     }
 
-    /**
-     * Calificación manual del profesor (1 a 10) + Comentario permanente.
-     */
     function gradeStudentSubmission(submissionId, numericGrade, teacherComment) {
         const score = Number(numericGrade);
         if (Number.isNaN(score) || score < 1 || score > 10) {
@@ -790,9 +785,6 @@
         return Number(avg.toFixed(2));
     }
 
-    /**
-     * Obtiene la siguiente tarea pendiente por entregar para el alumno en sus cursos activos.
-     */
     function getCurrentTask(studentEmail) {
         if (!studentEmail) return null;
         const email = normalizeEmail(studentEmail);
@@ -824,8 +816,165 @@
     }
 
     /* ==========================================================================
-       7. ASISTENCIA PRESENCIAL, COMENTARIOS, CALENDARIO ZOOM Y PROGRESO
+       7. CALENDARIO UNIFICADO, ZOOM, ASISTENCIA PRESENCIAL Y PROGRESO
        ========================================================================== */
+    function getScheduledZoomsForEmail(email) {
+        const key = normalizeEmail(email);
+        const map = readJSON(STORE_KEYS.STUDENT_CALENDAR, {});
+        return Array.isArray(map[key]) ? map[key] : [];
+    }
+
+    function isZoomScheduledForModule(email, courseId, moduleId) {
+        return getScheduledZoomsForEmail(email).some(
+            (ev) => ev.courseId === courseId && ev.moduleId === moduleId
+        );
+    }
+
+    function scheduleZoomInUserCalendar(userEmail, item) {
+        const key = normalizeEmail(userEmail);
+        if (!key) return { ok: false, message: "Sesión no válida." };
+
+        const map = readJSON(STORE_KEYS.STUDENT_CALENDAR, {});
+        const list = Array.isArray(map[key]) ? map[key] : [];
+
+        const exists = list.some(
+            (ev) => ev.moduleId === item.moduleId && ev.courseId === item.courseId
+        );
+        if (exists) {
+            return {
+                ok: true,
+                alreadyScheduled: true,
+                message: "Esta sesión Zoom ya está agendada en tu calendario."
+            };
+        }
+
+        list.push({
+            id: "cal-zoom-" + Date.now(),
+            ...item,
+            savedAt: new Date().toISOString()
+        });
+        map[key] = list;
+        writeJSON(STORE_KEYS.STUDENT_CALENDAR, map);
+        window.dispatchEvent(new CustomEvent("mcme:calendar-updated"));
+
+        return {
+            ok: true,
+            alreadyScheduled: false,
+            message: "Sesión Zoom agendada en tu Calendario."
+        };
+    }
+
+    function getCustomCalendarEvents(email) {
+        const key = normalizeEmail(email);
+        const map = readJSON(STORE_KEYS.CUSTOM_CALENDAR_EVENTS, {});
+        return Array.isArray(map[key]) ? map[key] : [];
+    }
+
+    function addCustomCalendarEvent(email, payload) {
+        const key = normalizeEmail(email);
+        const title = String(payload.title || "").trim();
+        const date = String(payload.date || "").trim();
+        const time = String(payload.time || "").trim();
+        const type = String(payload.type || "estudio").trim();
+
+        if (!key || !title || !date) {
+            return { ok: false, message: "Escribe el título y selecciona una fecha." };
+        }
+
+        const map = readJSON(STORE_KEYS.CUSTOM_CALENDAR_EVENTS, {});
+        const list = Array.isArray(map[key]) ? map[key] : [];
+        const newEvent = {
+            id: "ev-" + Date.now(),
+            title,
+            date,
+            time,
+            type,
+            subtitle: `Recordatorio (${type})`,
+            kind: "custom"
+        };
+
+        list.push(newEvent);
+        map[key] = list;
+        writeJSON(STORE_KEYS.CUSTOM_CALENDAR_EVENTS, map);
+        window.dispatchEvent(new CustomEvent("mcme:calendar-updated"));
+
+        return { ok: true, message: "Evento guardado en el calendario.", event: newEvent };
+    }
+
+    function removeCustomCalendarEvent(email, eventId) {
+        const key = normalizeEmail(email);
+        const map = readJSON(STORE_KEYS.CUSTOM_CALENDAR_EVENTS, {});
+        const list = Array.isArray(map[key]) ? map[key] : [];
+        map[key] = list.filter((ev) => ev.id !== eventId);
+        writeJSON(STORE_KEYS.CUSTOM_CALENDAR_EVENTS, map);
+        window.dispatchEvent(new CustomEvent("mcme:calendar-updated"));
+    }
+
+    /**
+     * Devuelve todos los eventos reales del usuario ordenados por fecha:
+     * - Sesiones Zoom agendadas desde módulos
+     * - Fechas de inicio y cierre de cursos activos
+     * - Eventos personalizados del usuario
+     */
+    function getCalendarEventsForUser(session) {
+        if (!session) return [];
+        const events = [];
+        const email = normalizeEmail(session.email);
+
+        getScheduledZoomsForEmail(email).forEach((z) => {
+            if (z.date) {
+                events.push({
+                    id: z.id,
+                    date: z.date,
+                    time: z.time || "",
+                    title: `Zoom: ${z.moduleTitle || z.courseTitle}`,
+                    subtitle: `${z.courseTitle}${z.duration ? ` · ${z.duration}` : ""}`,
+                    zoomUrl: z.url || "",
+                    courseId: z.courseId || "",
+                    kind: "zoom",
+                    deletable: false
+                });
+            }
+        });
+
+        getActiveCoursesForUser(session).forEach((c) => {
+            if (c.startDate) {
+                events.push({
+                    id: `${c.id}-start`,
+                    date: c.startDate,
+                    time: "",
+                    title: `Inicio: ${c.title}`,
+                    subtitle: `${c.kind === "laboratorio" ? "Laboratorio" : "Curso"} · ${c.modality}`,
+                    courseId: c.id,
+                    kind: "course",
+                    deletable: false
+                });
+            }
+            if (c.endDate) {
+                events.push({
+                    id: `${c.id}-end`,
+                    date: c.endDate,
+                    time: "",
+                    title: `Cierre próximo: ${c.title}`,
+                    subtitle: `Fecha estimada de término`,
+                    courseId: c.id,
+                    kind: "course",
+                    deletable: false
+                });
+            }
+        });
+
+        getCustomCalendarEvents(email).forEach((ev) => {
+            events.push({
+                ...ev,
+                kind: "custom",
+                deletable: true
+            });
+        });
+
+        return events.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    }
+
     function finalizeCourseModule(courseId, moduleId, attendedStudentEmails) {
         const courses = getCourses();
         const cIdx = courses.findIndex((c) => c.id === courseId);
@@ -935,24 +1084,6 @@
         return { ok: true, comments: mod.comments };
     }
 
-    function scheduleZoomInUserCalendar(userEmail, item) {
-        const key = normalizeEmail(userEmail);
-        const map = readJSON(STORE_KEYS.STUDENT_CALENDAR, {});
-        const list = Array.isArray(map[key]) ? map[key] : [];
-
-        const exists = list.some(
-            (ev) => ev.moduleId === item.moduleId && ev.courseId === item.courseId
-        );
-        if (exists) {
-            return { ok: true, message: "Esta sesión Zoom ya estaba en tu calendario." };
-        }
-
-        list.push({ id: "cal-" + Date.now(), ...item, savedAt: new Date().toISOString() });
-        map[key] = list;
-        writeJSON(STORE_KEYS.STUDENT_CALENDAR, map);
-        return { ok: true, message: "Sesión Zoom agendada en tu Calendario." };
-    }
-
     function getStudentProgressForCourse(course, studentEmail) {
         const email = normalizeEmail(studentEmail);
         const modules = course && Array.isArray(course.modules) ? course.modules : [];
@@ -1028,7 +1159,7 @@
     }
 
     function getNextLiveClass() { return readJSON(STORE_KEYS.NEXT_CLASS, null); }
-    function saveNextLiveClass(payload) {
+    function saveNextLiveClass(payload, ownerEmail) {
         const title = String(payload.title || "").trim();
         const scheduleLabel = String(payload.scheduleLabel || "").trim();
         const zoomUrl = String(payload.zoomUrl || "").trim();
@@ -1037,6 +1168,21 @@
         }
         const record = { id: "live-" + Date.now(), title, scheduleLabel, zoomUrl };
         writeJSON(STORE_KEYS.NEXT_CLASS, record);
+
+        // También lo registra en el calendario del profesor para hoy si no se indicó otra fecha
+        if (ownerEmail) {
+            scheduleZoomInUserCalendar(ownerEmail, {
+                courseId: "live-general",
+                courseTitle: "Sesión en vivo docente",
+                moduleId: record.id,
+                moduleTitle: title,
+                date: payload.date || todayISO(),
+                time: scheduleLabel,
+                duration: "Sesión Zoom",
+                url: zoomUrl
+            });
+        }
+
         return { ok: true, liveClass: record };
     }
     function clearNextLiveClass() { localStorage.removeItem(STORE_KEYS.NEXT_CLASS); }
@@ -1104,11 +1250,17 @@
         getStudentGradedSubmissions,
         getStudentCourseAverage,
         getCurrentTask,
+        getScheduledZoomsForEmail,
+        isZoomScheduledForModule,
+        scheduleZoomInUserCalendar,
+        getCustomCalendarEvents,
+        addCustomCalendarEvent,
+        removeCustomCalendarEvent,
+        getCalendarEventsForUser,
         finalizeCourseModule,
         toggleOnlineModuleComplete,
         verifyPresencialAttendanceCode,
         addModuleComment,
-        scheduleZoomInUserCalendar,
         getStudentProgressForCourse,
         getStudentProgressByEmail,
         getOfficialPacing,

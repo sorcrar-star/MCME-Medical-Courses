@@ -1,7 +1,7 @@
 /* ==========================================================================
    MCME Medical Courses - Controlador del Hub de Cursos, Tareas y Calificaciones
    Archivo: cursos/cursos.js
-   Versión: v0.8.0
+   Versión: v0.9.1
    ========================================================================== */
 
 (function initCoursesHubModule() {
@@ -50,7 +50,6 @@
     const openAddModuleBtn = document.getElementById("openAddModuleBtn");
     const modulesListContainer = document.getElementById("modulesListContainer");
 
-    // Modal Crear Curso + Imagen Local + Quiz Inicial
     const createCourseModal = document.getElementById("createCourseModal");
     const closeCreateCourseModalBtn = document.getElementById("closeCreateCourseModalBtn");
     const cancelCreateCourseBtn = document.getElementById("cancelCreateCourseBtn");
@@ -75,7 +74,6 @@
     const courseQuizQuestionsList = document.getElementById("courseQuizQuestionsList");
     const addCourseQuizQuestionBtn = document.getElementById("addCourseQuizQuestionBtn");
 
-    // Modal Módulo + Tarea + Quiz
     const moduleEditorModal = document.getElementById("moduleEditorModal");
     const moduleModalHeading = document.getElementById("moduleModalHeading");
     const closeModuleModalBtn = document.getElementById("closeModuleModalBtn");
@@ -102,7 +100,6 @@
     const mZoomTimeInput = document.getElementById("mZoomTimeInput");
     const mZoomDurationInput = document.getElementById("mZoomDurationInput");
 
-    // Modales Rápidos: Entregas, Solicitudes y Asistencia
     const submissionsQuickModal = document.getElementById("submissionsQuickModal");
     const submissionsQuickTitle = document.getElementById("submissionsQuickTitle");
     const closeSubmissionsQuickBtn = document.getElementById("closeSubmissionsQuickBtn");
@@ -150,10 +147,6 @@
         }
     });
 
-    /**
-     * Lector universal de archivos locales desde PC o Celular -> DataURL Base64.
-     * Si es imagen grande, la redimensiona suavemente en canvas para cuidar localStorage.
-     */
     function readFileFromDevice(file) {
         return new Promise((resolve, reject) => {
             if (!file) return reject(new Error("Sin archivo"));
@@ -190,7 +183,6 @@
                 return;
             }
 
-            // Documentos DOC, DOCX, CSV, PPTX, PDF, Audio, Video (límite preventivo 2.4 MB en Fase 1 local)
             if (file.size > 2.4 * 1024 * 1024) {
                 return reject(
                     new Error("En modo local sin servidor el archivo debe pesar menos de 2.4 MB.")
@@ -216,9 +208,6 @@
         pendingReqCount.textContent = String(pending.length);
     }
 
-    /* ==========================================================================
-       CONSTRUCTOR REUTILIZABLE DE PREGUNTAS ESTILO GOOGLE FORMS
-       ========================================================================== */
     function appendQuizQuestionCard(containerEl, initialData) {
         if (!containerEl) return;
         const qData = initialData || {
@@ -288,14 +277,10 @@
     if (addCourseQuizQuestionBtn) {
         addCourseQuizQuestionBtn.addEventListener("click", () => appendQuizQuestionCard(courseQuizQuestionsList));
     }
-
     if (addModuleQuizQuestionBtn) {
         addModuleQuizQuestionBtn.addEventListener("click", () => appendQuizQuestionCard(moduleQuizQuestionsList));
     }
 
-    /* ==========================================================================
-       1. RENDERIZADO DEL CATÁLOGO
-       ========================================================================== */
     function renderEmblemHTML(course) {
         if (course.customImageUrl) {
             return `<div class="course-emblem"><img src="${course.customImageUrl}" alt="" /></div>`;
@@ -444,9 +429,6 @@
         });
     }
 
-    /* ==========================================================================
-       2. SUBIDA DE IMAGEN DE LOGO DESDE PC/CELULAR + CREACIÓN DE CURSO
-       ========================================================================== */
     if (cLogoFileInput) {
         cLogoFileInput.addEventListener("change", async (event) => {
             const file = event.target.files && event.target.files[0];
@@ -669,9 +651,6 @@
         });
     }
 
-    /* ==========================================================================
-       3. SOLICITUDES DE ACCESO
-       ========================================================================== */
     function renderEnrollmentRequestsModal() {
         if (!enrollRequestsBody) return;
         const pending = store.getPendingEnrollmentRequests(session.email);
@@ -726,9 +705,6 @@
         closeEnrollRequestsBtn.addEventListener("click", () => enrollRequestsModal.classList.remove("is-open"));
     }
 
-    /* ==========================================================================
-       4. VISOR RÁPIDO DE TAREAS ENTREGADAS (Por Curso o por Módulo)
-       ========================================================================== */
     function buildAcceptAttrFromFormats(formats) {
         const list = [];
         if (formats.includes("docs")) {
@@ -839,9 +815,6 @@
         closeSubmissionsQuickBtn.addEventListener("click", () => submissionsQuickModal.classList.remove("is-open"));
     }
 
-    /* ==========================================================================
-       5. DETALLE DEL CURSO Y RENDERIZADO INTERACTIVO DE MÓDULOS Y TAREAS
-       ========================================================================== */
     function openCourseDetail(courseId) {
         const course = store.getCourseById(courseId);
         if (!course) return;
@@ -874,7 +847,6 @@
         const a = mod.assignment;
         const moduleSubs = store.getSubmissionsForCourse(course.id, mod.id);
 
-        // VISTA PROFESOR DENTRO DEL MÓDULO: Ver entregas, cargar documento, seleccionar alumno y calificar 1 a 10 + comentario
         if (isTeacher) {
             const pendingCount = moduleSubs.filter((s) => s.status !== "graded").length;
             const gradedCount = moduleSubs.filter((s) => s.status === "graded").length;
@@ -927,7 +899,6 @@
             `;
         }
 
-        // VISTA ALUMNO DENTRO DEL MÓDULO
         const mySub = store.getStudentSubmissionForModule(course.id, mod.id, session.email);
 
         if (mySub) {
@@ -958,7 +929,6 @@
             `;
         }
 
-        // Formulario para que el alumno responda o suba su archivo desde PC/Celular
         if (a.mode === "quiz") {
             const questionsHTML = (a.questions || [])
                 .map(
@@ -1145,6 +1115,8 @@
                 `;
             }
 
+            const alreadyInCalendar = store.isZoomScheduledForModule(session.email, course.id, mod.id);
+
             const zoomHTML = mod.zoomSession
                 ? `
                 <div class="module-zoom-banner">
@@ -1154,11 +1126,13 @@
                             Fecha: ${mod.zoomSession.date} · Hora: ${mod.zoomSession.time} · Duración: ${escapeHTML(mod.zoomSession.duration)}
                         </p>
                     </div>
-                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                        <a href="${escapeHTML(mod.zoomSession.url)}" target="_blank" rel="noopener" class="btn btn--primary btn--sm">Abrir Zoom</a>
-                        <button type="button" class="btn btn--secondary btn--sm" data-schedule-zoom="${mod.id}">
-                            📅 Agendar Zoom en mi calendario
-                        </button>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <a href="${escapeHTML(mod.zoomSession.url)}" target="_blank" rel="noopener" class="btn btn--primary btn--sm" style="text-decoration:none;">Abrir Zoom</a>
+                        ${
+                            alreadyInCalendar
+                                ? `<a href="../calendario/calendario.html" class="btn btn--secondary btn--sm" style="text-decoration:none;">✓ Agendada · Ver Calendario</a>`
+                                : `<button type="button" class="btn btn--secondary btn--sm" data-schedule-zoom="${mod.id}">📅 Agendar Zoom en mi calendario</button>`
+                        }
                     </div>
                 </div>
             `
@@ -1210,7 +1184,6 @@
     }
 
     function bindModuleInteractiveEvents(course) {
-        // Editar y cerrar módulo
         modulesListContainer.querySelectorAll("[data-edit-mod]").forEach((btn) => {
             btn.addEventListener("click", () => openModuleEditor(btn.getAttribute("data-edit-mod")));
         });
@@ -1228,7 +1201,6 @@
             });
         });
 
-        // Botón rápido para ver entregas de ese módulo
         modulesListContainer.querySelectorAll("[data-open-mod-subs]").forEach((btn) => {
             btn.addEventListener("click", () => {
                 const modId = btn.getAttribute("data-open-mod-subs");
@@ -1237,7 +1209,6 @@
             });
         });
 
-        // Selector en línea del Profesor para cargar documento del alumno y calificar 1 a 10
         modulesListContainer.querySelectorAll("[data-student-sub-select]").forEach((selectEl) => {
             const modId = selectEl.getAttribute("data-student-sub-select");
             const previewEl = document.getElementById(`previewSelectedSub_${modId}`);
@@ -1283,7 +1254,6 @@
             });
         });
 
-        // Subida de archivos del Alumno desde PC o Celular
         modulesListContainer.querySelectorAll("[data-upload-file]").forEach((fileInput) => {
             fileInput.addEventListener("change", () => {
                 const modId = fileInput.getAttribute("data-upload-file");
@@ -1337,7 +1307,6 @@
             });
         });
 
-        // Envío de Formulario Autocalificable (Alumno)
         modulesListContainer.querySelectorAll("[data-student-quiz-form]").forEach((form) => {
             form.addEventListener("submit", (e) => {
                 e.preventDefault();
@@ -1363,7 +1332,6 @@
             });
         });
 
-        // Completar módulo online simple / Asistencia presencial / Zoom / Comentarios
         modulesListContainer.querySelectorAll("[data-toggle-online-mod]").forEach((btn) => {
             btn.addEventListener("click", () => {
                 store.toggleOnlineModuleComplete(course.id, btn.getAttribute("data-toggle-online-mod"), session.email);
@@ -1399,6 +1367,7 @@
                     ...mod.zoomSession
                 });
                 showToast("success", res.message);
+                renderCourseDetail();
             });
         });
 
@@ -1413,9 +1382,6 @@
         });
     }
 
-    /* ==========================================================================
-       6. EDITOR DE MÓDULO (CON CONFIGURADOR DE TAREA / FORMULARIO Y ZOOM)
-       ========================================================================== */
     if (mHasAssignmentCheck && mAssignmentFieldsGroup) {
         mHasAssignmentCheck.addEventListener("change", () => {
             mAssignmentFieldsGroup.style.display = mHasAssignmentCheck.checked ? "grid" : "none";
@@ -1542,9 +1508,6 @@
         });
     }
 
-    /* ==========================================================================
-       7. ASISTENCIA PRESENCIAL
-       ========================================================================== */
     function openAttendanceChecklistModal(course, modId) {
         pendingAttendanceModuleId = modId;
         const enrolled = store.getEnrolledStudentsForCourse(course.id);

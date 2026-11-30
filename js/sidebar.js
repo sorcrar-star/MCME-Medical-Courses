@@ -1,10 +1,10 @@
 /* ==========================================================================
    MCME Medical Courses - Componente Global: Sidebar + Hover de Cursos Activos
    Archivo: js/sidebar.js
-   Versión: v0.8.0
-   Propósito: Habilitar navegación activa a "Cursos y Módulos" sin bloqueos,
-              desplegar cursos activos al mantener el cursor, e incluir la
-              futura herramienta "Tareas entregadas" para el alumno.
+   Versión: v0.9.1
+   Propósito: Habilitar navegación real a "Calendario" y "Cursos y Módulos",
+              desplegar cursos activos al mantener el cursor, y mostrar el Dock
+              móvil conectado a Inicio, Cursos y Calendario.
    ========================================================================== */
 
 (function initGlobalSidebarModule() {
@@ -72,7 +72,7 @@
                   }
               ]),
         { id: "nube", name: "Nube (Videos)", icon: "☁️", href: "../nube/nube.html", ready: true },
-        { id: "calendario", name: "Calendario", icon: "📅", href: "../calendario/calendario.html", ready: false },
+        { id: "calendario", name: "Calendario", icon: "📅", href: "../calendario/calendario.html", ready: true },
         { id: "libreria", name: "Librería", icon: "📖", href: "../libreria/libreria.html", ready: false },
         { id: "apps", name: "Apps", icon: "🎛️", href: "../apps/apps.html", ready: false }
     ];
@@ -237,9 +237,9 @@
                 <span class="mobile-bottom-dock__icon" aria-hidden="true">📚</span>
                 <span>Cursos</span>
             </a>
-            <a href="../nube/nube.html" class="mobile-bottom-dock__item ${activePageId === "nube" ? "is-active" : ""}">
-                <span class="mobile-bottom-dock__icon" aria-hidden="true">☁️</span>
-                <span>Nube</span>
+            <a href="../calendario/calendario.html" class="mobile-bottom-dock__item ${activePageId === "calendario" ? "is-active" : ""}">
+                <span class="mobile-bottom-dock__icon" aria-hidden="true">📅</span>
+                <span>Agenda</span>
             </a>
             <button type="button" id="mobileDockMenuBtn" class="mobile-bottom-dock__item">
                 <span class="mobile-bottom-dock__icon" aria-hidden="true">☰</span>

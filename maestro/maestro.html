@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Panel de Maestro | MCME Medical Courses</title>
 
-    <link rel="stylesheet" href="../css/variables.css?v=0.8.0" />
-    <link rel="stylesheet" href="../css/base.css?v=0.8.0" />
-    <link rel="stylesheet" href="../css/buttons.css?v=0.8.0" />
-    <link rel="stylesheet" href="../css/sidebar.css?v=0.8.0" />
-    <link rel="stylesheet" href="../css/accordion.css?v=0.8.0" />
-    <link rel="stylesheet" href="../css/notifications.css?v=0.8.0" />
-    <link rel="stylesheet" href="maestro.css?v=0.8.0" />
-    <link rel="stylesheet" href="../css/responsive.css?v=0.8.0" />
+    <link rel="stylesheet" href="../css/variables.css?v=0.9.1" />
+    <link rel="stylesheet" href="../css/base.css?v=0.9.1" />
+    <link rel="stylesheet" href="../css/buttons.css?v=0.9.1" />
+    <link rel="stylesheet" href="../css/sidebar.css?v=0.9.1" />
+    <link rel="stylesheet" href="../css/accordion.css?v=0.9.1" />
+    <link rel="stylesheet" href="../css/notifications.css?v=0.9.1" />
+    <link rel="stylesheet" href="maestro.css?v=0.9.1" />
+    <link rel="stylesheet" href="../css/responsive.css?v=0.9.1" />
 </head>
 <body data-page="maestro">
     <div id="globalSidebarMount"></div>
@@ -43,8 +43,9 @@
                     </div>
 
                     <div class="teacher-topbar__right">
-                        <a href="../cursos/cursos.html" class="btn btn--primary btn--sm">📚 Cursos y Módulos</a>
-                        <a href="../nube/nube.html" class="btn btn--secondary btn--sm">☁️ Nube</a>
+                        <a href="../calendario/calendario.html" class="btn btn--secondary btn--sm" style="text-decoration:none;">📅 Calendario</a>
+                        <a href="../cursos/cursos.html" class="btn btn--primary btn--sm" style="text-decoration:none;">📚 Cursos y Módulos</a>
+                        <a href="../nube/nube.html" class="btn btn--secondary btn--sm" style="text-decoration:none;">☁️ Nube</a>
                         <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
                             <span id="themeIcon" aria-hidden="true">🌙</span>
                             <span id="themeLabel">Modo oscuro</span>
@@ -72,9 +73,12 @@
 
                         <form id="zoomConfigForm" class="card-more-panel" novalidate>
                             <input type="text" id="zoomTitleInput" class="form-group__input" placeholder="Tema de la clase en vivo..." style="padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--bg-input);" required />
-                            <input type="text" id="zoomScheduleInput" class="form-group__input" placeholder="Horario (ej. Lunes 19:00 hrs)" style="padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--bg-input);" required />
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                                <input type="date" id="zoomDateInput" class="form-group__input" style="padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--bg-input);" required />
+                                <input type="text" id="zoomScheduleInput" class="form-group__input" placeholder="Horario (ej. 18:00 hrs)" style="padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--bg-input);" required />
+                            </div>
                             <input type="url" id="zoomUrlInput" class="form-group__input" placeholder="https://zoom.us/j/..." style="padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--bg-input);" required />
-                            <button type="submit" class="btn btn--primary btn--sm">Guardar enlace Zoom</button>
+                            <button type="submit" class="btn btn--primary btn--sm">Guardar y agendar en Calendario</button>
                         </form>
                     </article>
 
@@ -84,7 +88,7 @@
                                 <span class="t-card__eyebrow">Cátedra Activa</span>
                                 <h2 class="t-card__title">Mis cursos y solicitudes</h2>
                             </div>
-                            <a href="../cursos/cursos.html?action=create" class="btn-see-more">+ Nuevo</a>
+                            <a href="../cursos/cursos.html?action=create" class="btn-see-more" style="text-decoration:none;">+ Nuevo</a>
                         </div>
 
                         <div id="teacherActiveCoursesArea"></div>
@@ -128,12 +132,12 @@
         </div>
     </div>
 
-    <script src="../js/responsive-device.js?v=0.8.0"></script>
-    <script src="../js/theme.js?v=0.8.0"></script>
-    <script src="../js/users-mock.js?v=0.8.0"></script>
-    <script src="../js/academic-store.js?v=0.8.0"></script>
-    <script src="../js/notifications.js?v=0.8.0"></script>
-    <script src="../js/sidebar.js?v=0.8.0"></script>
-    <script src="maestro.js?v=0.8.0"></script>
+    <script src="../js/responsive-device.js?v=0.9.1"></script>
+    <script src="../js/theme.js?v=0.9.1"></script>
+    <script src="../js/users-mock.js?v=0.9.1"></script>
+    <script src="../js/academic-store.js?v=0.9.1"></script>
+    <script src="../js/notifications.js?v=0.9.1"></script>
+    <script src="../js/sidebar.js?v=0.9.1"></script>
+    <script src="maestro.js?v=0.9.1"></script>
 </body>
 </html>
