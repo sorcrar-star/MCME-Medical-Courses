@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Calendario Académico | MCME Medical Courses</title>
+
+    <link rel="stylesheet" href="../css/variables.css?v=0.9.0" />
+    <link rel="stylesheet" href="../css/base.css?v=0.9.0" />
+    <link rel="stylesheet" href="../css/buttons.css?v=0.9.0" />
+    <link rel="stylesheet" href="../css/sidebar.css?v=0.9.0" />
+    <link rel="stylesheet" href="../css/accordion.css?v=0.9.0" />
+    <link rel="stylesheet" href="../css/notifications.css?v=0.9.0" />
+    <link rel="stylesheet" href="calendario.css?v=0.9.0" />
+    <link rel="stylesheet" href="../css/responsive.css?v=0.9.0" />
+</head>
+<body data-page="calendario">
+    <div id="globalSidebarMount"></div>
+
+    <div class="app-shell">
+        <div class="cal-main">
+            <header class="cal-topbar">
+                <div class="cal-topbar__inner">
+                    <div class="cal-topbar__left">
+                        <a href="../inicio/inicio.html" data-home-logo class="topbar-logo-home" title="Ir al Inicio">
+                            <svg style="width: 92px; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
+                                <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
+                                <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                                <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
+                                <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
+                            </svg>
+                        </a>
+
+                        <div id="globalNotificationsMount"></div>
+
+                        <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Abrir menú">
+                            <span class="sidebar-trigger-btn__bars" aria-hidden="true">
+                                <span></span><span></span><span></span>
+                            </span>
+                            <span>Menú</span>
+                            <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
+                        </button>
+                    </div>
+
+                    <div class="cal-topbar__right">
+                        <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
+                            <span id="themeIcon" aria-hidden="true">🌙</span>
+                            <span id="themeLabel">Modo oscuro</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="cal-content">
+                <div id="calToast" class="alert-banner" role="status" aria-live="polite"></div>
+
+                <div class="cal-header-bar">
+                    <div>
+                        <p class="dash-card__eyebrow" style="color: var(--text-accent); font-size: 0.74rem; font-weight: 700; text-transform: uppercase;">
+                            Agenda Clínica y Sesiones
+                        </p>
+                        <h1 id="calMonthTitle" class="cal-month-title">Cargando mes...</h1>
+                    </div>
+
+                    <div class="cal-nav-group">
+                        <button type="button" id="calPrevMonthBtn" class="btn btn--secondary btn--sm">← Anterior</button>
+                        <button type="button" id="calTodayBtn" class="btn btn--secondary btn--sm">Hoy</button>
+                        <button type="button" id="calNextMonthBtn" class="btn btn--secondary btn--sm">Siguiente →</button>
+                        <button type="button" id="calToggleAgendaBtn" class="btn btn--primary btn--sm">
+                            Vista Agenda
+                        </button>
+                    </div>
+                </div>
+
+                <div class="cal-layout">
+                    <!-- Cuadrícula Mensual o Lista Completa de Agenda -->
+                    <section class="cal-board-card" aria-label="Calendario mensual">
+                        <div id="monthGridContainer">
+                            <div class="cal-weekdays">
+                                <span class="cal-weekday-label">Lun</span>
+                                <span class="cal-weekday-label">Mar</span>
+                                <span class="cal-weekday-label">Mié</span>
+                                <span class="cal-weekday-label">Jue</span>
+                                <span class="cal-weekday-label">Vie</span>
+                                <span class="cal-weekday-label">Sáb</span>
+                                <span class="cal-weekday-label">Dom</span>
+                            </div>
+                            <div id="calDaysGrid" class="cal-days-grid" style="margin-top: 8px;"></div>
+                        </div>
+
+                        <div id="agendaListContainer" style="display: none; flex-direction: column; gap: 12px;">
+                            <h2 style="font-size: 1.05rem; font-weight: 800;">Próximos eventos y sesiones</h2>
+                            <ul id="calFullAgendaList" class="cal-event-list"></ul>
+                        </div>
+                    </section>
+
+                    <!-- Panel Lateral: Detalle del Día Seleccionado + Crear Recordatorio/Evento -->
+                    <aside class="cal-side-card" aria-label="Eventos del día y nuevo evento">
+                        <div>
+                            <span class="dash-card__eyebrow" style="color: var(--text-accent); font-size: 0.72rem; font-weight: 700; text-transform: uppercase;">
+                                Día Seleccionado
+                            </span>
+                            <h2 id="selectedDayHeading" style="font-size: 1.15rem; font-weight: 800; margin-top: 4px;"></h2>
+                        </div>
+
+                        <ul id="selectedDayEventsList" class="cal-event-list"></ul>
+
+                        <form id="addCalendarEventForm" class="cal-add-form" novalidate>
+                            <strong style="font-size: 0.86rem;">+ Agregar evento o recordatorio</strong>
+                            <input
+                                type="text"
+                                id="calEventTitleInput"
+                                class="cal-input"
+                                placeholder="Ej. Repaso de ECG o Examen parcial..."
+                                required
+                            />
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                <input type="date" id="calEventDateInput" class="cal-input" required />
+                                <input type="time" id="calEventTimeInput" class="cal-input" />
+                            </div>
+                            <select id="calEventTypeSelect" class="cal-select">
+                                <option value="estudio">Sesión de estudio</option>
+                                <option value="examen">Evaluación / Examen</option>
+                                <option value="clinica">Práctica / Guardia</option>
+                            </select>
+                            <button type="submit" class="btn btn--primary btn--sm">
+                                Guardar en calendario
+                            </button>
+                        </form>
+                    </aside>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="../js/responsive-device.js?v=0.9.0"></script>
+    <script src="../js/theme.js?v=0.9.0"></script>
+    <script src="../js/users-mock.js?v=0.9.0"></script>
+    <script src="../js/academic-store.js?v=0.9.0"></script>
+    <script src="../js/notifications.js?v=0.9.0"></script>
+    <script src="../js/sidebar.js?v=0.9.0"></script>
+    <script src="calendario.js?v=0.9.0"></script>
+</body>
+</html>

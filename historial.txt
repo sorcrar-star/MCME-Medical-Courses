@@ -7,7 +7,7 @@ ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
 [REGLA OPERATIVA ESTRICTA]
 - Entregar SIEMPRE archivos con CÓDIGO 100% COMPLETO para evitar errores al pegar.
 
-[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v0.8.0)]
+[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v0.9.0)]
 /MCME-Medical-Courses
   ├── historial.txt             --> Bitácora técnica y mapa maestro de rutas.
   ├── /assets                   --> Recursos multimedia (mcme-logo.svg y MCME.png).
@@ -15,27 +15,26 @@ ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
   │     ├── variables.css, base.css, buttons.css, sidebar.css, accordion.css,
   │     │   notifications.css, carousel.css, responsive.css
   ├── /js                       --> Lógica global compartida:
-  │     ├── responsive-device.js, theme.js, users-mock.js,
-  │     │   academic-store.js (Cursos, Plantillas, Tareas, Auto-Quizzes, Notas),
+  │     ├── responsive-device.js, theme.js, users-mock.js, academic-store.js,
   │     │   notifications.js, sidebar.js
   ├── /login                    --> Acceso Estudiante, Registro, Maestro y Recuperación OTP.
-  ├── /inicio                   --> Centro de Mando Alumno (Promedio Oficial + Simulado).
-  ├── /maestro                  --> Centro de Mando Maestro (Zoom, Cursos, Solicitudes).
-  ├── /cursos                   --> Hub Completo de Cursos, Tareas Multimedia y Quizzes.
-  └── /nube                     --> Plataforma de Videoclases estilo Streaming (Netflix).
+  ├── /inicio                   --> Centro de Mando Alumno.
+  ├── /maestro                  --> Centro de Mando Maestro.
+  ├── /cursos                   --> Hub de Cursos, Laboratorios, Tareas, Quizzes y Calificaciones.
+  ├── /nube                     --> Plataforma de Videoclases estilo Streaming (Netflix).
+  └── /calendario               --> Calendario Académico Mensual y Agenda:
+        ├── calendario.html     --> Cuadrícula mensual, vista Agenda y creación de eventos.
+        ├── calendario.css      --> Estilos de días, etiquetas de Zoom/Curso y panel lateral.
+        └── calendario.js       --> Cruza Zoom agendados, fechas de cursos y eventos propios.
 
 [MÓDULOS PENDIENTES EN SIDEBAR]
 - Alumno: /tareas/tareas.html ("Tareas entregadas" permanentes con feedback docente)
-- Comunes: /calendario/calendario.html, /libreria/libreria.html, /apps/apps.html,
+- Comunes: /libreria/libreria.html, /apps/apps.html,
            /foro/foro.html, /chat/chat.html, /soporte/soporte.html
 
 [HISTORIAL DE VERSIONES]
-- v0.1.0 - v0.7.0: Cimientos, Login/OTP, Responsive iOS/Android, Bento UI y Hub Cursos.
-- v0.8.0 (Pulido de Cursos, Subida Local, Auto-Formularios y Calificaciones 1-10):
-  Corrección de overflow en textos largos, desbloqueo universal de Cursos en Sidebar,
-  retiro de botón superior derecho de Cursos en Inicio Alumno, carga de imágenes/documentos
-  (DOC, CSV, PPTX, PDF, multimedia) desde PC/Celular, creador de formularios estilo
-  Google Forms con autocalificación inmediata, calificador docente del 1 al 10 con
-  comentarios en módulo, visor rápido de tareas entregadas e integración en Promedio
-  de Inicio + enlace futuro "Tareas entregadas" en Sidebar.
+- v0.1.0 - v0.8.0: Cimientos, Login/OTP, Responsive iOS/Android, Bento UI, Hub Cursos y Calificaciones.
+- v0.9.0 (Módulo Calendario Académico): Creación de /calendario/ conectado a
+  sesiones Zoom agendadas desde módulos, fechas de inicio/cierre de cursos activos
+  y eventos personales del usuario, más activación de Calendario en Sidebar.
 ================================================================================
