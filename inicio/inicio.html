@@ -6,14 +6,14 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>Inicio | MCME Medical Courses</title>
 
-    <link rel="stylesheet" href="../css/variables.css?v=0.7.0" />
-    <link rel="stylesheet" href="../css/base.css?v=0.7.0" />
-    <link rel="stylesheet" href="../css/buttons.css?v=0.7.0" />
-    <link rel="stylesheet" href="../css/sidebar.css?v=0.7.0" />
-    <link rel="stylesheet" href="../css/accordion.css?v=0.7.0" />
-    <link rel="stylesheet" href="../css/notifications.css?v=0.7.0" />
-    <link rel="stylesheet" href="inicio.css?v=0.7.0" />
-    <link rel="stylesheet" href="../css/responsive.css?v=0.7.0" />
+    <link rel="stylesheet" href="../css/variables.css?v=0.8.0" />
+    <link rel="stylesheet" href="../css/base.css?v=0.8.0" />
+    <link rel="stylesheet" href="../css/buttons.css?v=0.8.0" />
+    <link rel="stylesheet" href="../css/sidebar.css?v=0.8.0" />
+    <link rel="stylesheet" href="../css/accordion.css?v=0.8.0" />
+    <link rel="stylesheet" href="../css/notifications.css?v=0.8.0" />
+    <link rel="stylesheet" href="inicio.css?v=0.8.0" />
+    <link rel="stylesheet" href="../css/responsive.css?v=0.8.0" />
 </head>
 <body data-page="inicio">
     <div id="globalSidebarMount"></div>
@@ -23,7 +23,6 @@
 
     <div class="app-shell">
         <div class="dashboard-main">
-            <!-- Barra superior izquierda: Logo + Campana clásica de Notificaciones + Menú -->
             <header class="dashboard-topbar">
                 <div class="dashboard-topbar__inner">
                     <div class="dashboard-topbar__left">
@@ -36,7 +35,6 @@
                             </svg>
                         </a>
 
-                        <!-- Campana de notificaciones solicitada en la parte superior izquierda -->
                         <div id="globalNotificationsMount"></div>
 
                         <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Desplegar menú">
@@ -48,8 +46,8 @@
                         </button>
                     </div>
 
+                    <!-- Esquina superior derecha limpia: sin botón de Cursos para el alumno -->
                     <div class="dashboard-topbar__right">
-                        <a href="../cursos/cursos.html" class="btn btn--secondary btn--sm">📚 Cursos</a>
                         <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
                             <span id="themeIcon" aria-hidden="true">🌙</span>
                             <span id="themeLabel">Modo oscuro</span>
@@ -139,7 +137,7 @@
                                 <span class="dash-card__eyebrow">Rendimiento</span>
                                 <h2 class="dash-card__title">Promedio actual</h2>
                             </div>
-                            <button type="button" id="toggleGpaMoreBtn" class="btn-see-more">+ Evaluar ▾</button>
+                            <button type="button" id="toggleGpaMoreBtn" class="btn-see-more">+ Simular ▾</button>
                         </div>
 
                         <div class="gpa-hero">
@@ -153,9 +151,9 @@
                             <ul id="gpaGradesList" class="gpa-Grades-compact"></ul>
 
                             <form id="gpaForm" class="gpa-form-grid" novalidate>
-                                <input type="text" id="gpaSubjectInput" class="gpa-input" placeholder="Materia o examen..." required />
-                                <input type="number" id="gpaScoreInput" class="gpa-input" placeholder="9.5" step="0.1" min="0" max="10" required />
-                                <button type="submit" class="btn btn--secondary btn--sm" style="grid-column: 1 / -1;">Guardar calificación</button>
+                                <input type="text" id="gpaSubjectInput" class="gpa-input" placeholder="Simular nota..." required />
+                                <input type="number" id="gpaScoreInput" class="gpa-input" placeholder="9.5" step="0.1" min="1" max="10" required />
+                                <button type="submit" class="btn btn--secondary btn--sm" style="grid-column: 1 / -1;">Agregar simulación</button>
                             </form>
                         </div>
                     </article>
@@ -164,13 +162,13 @@
         </div>
     </div>
 
-    <script src="../js/responsive-device.js?v=0.7.0"></script>
-    <script src="../js/theme.js?v=0.7.0"></script>
-    <script src="../js/users-mock.js?v=0.7.0"></script>
-    <script src="../js/academic-store.js?v=0.7.0"></script>
-    <script src="../js/notifications.js?v=0.7.0"></script>
-    <script src="../js/sidebar.js?v=0.7.0"></script>
-    <script src="inicio.js?v=0.7.0"></script>
-    <script src="inicio-animations.js?v=0.7.0"></script>
+    <script src="../js/responsive-device.js?v=0.8.0"></script>
+    <script src="../js/theme.js?v=0.8.0"></script>
+    <script src="../js/users-mock.js?v=0.8.0"></script>
+    <script src="../js/academic-store.js?v=0.8.0"></script>
+    <script src="../js/notifications.js?v=0.8.0"></script>
+    <script src="../js/sidebar.js?v=0.8.0"></script>
+    <script src="inicio.js?v=0.8.0"></script>
+    <script src="inicio-animations.js?v=0.8.0"></script>
 </body>
 </html>

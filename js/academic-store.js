@@ -1,11 +1,11 @@
 /* ==========================================================================
    MCME Medical Courses - Capa de Datos Relacional (Store Enterprise)
    Archivo: js/academic-store.js
-   Versión: v0.7.0
-   Propósito: Gestionar Cursos y Laboratorios, Plantillas reutilizables por
-              título, Solicitudes de inscripción, Módulos editables, Comentarios,
-              Sesiones Zoom + Calendario personal, Modalidad Presencial con
-              Códigos de Asistencia y Notificaciones por usuario.
+   Versión: v0.8.0
+   Propósito: Gestionar Cursos, Plantillas, Módulos con Tareas (Archivos DOC,
+              CSV, PPTX, PDF, Imágenes, Audio, Video, Texto o Formularios
+              Autocalificables estilo Google Forms), Calificaciones 1-10 con
+              comentarios docentes y registro permanente de Tareas Entregadas.
    ========================================================================== */
 
 (function initAcademicStore() {
@@ -13,6 +13,7 @@
         COURSES: "mcme_real_courses_v2",
         COURSE_TEMPLATES: "mcme_course_templates_v1",
         ENROLLMENTS: "mcme_course_enrollments_v1",
+        SUBMISSIONS: "mcme_task_submissions_v1", // Archivo permanente para "Tareas entregadas"
         NOTIFICATIONS: "mcme_user_notifications_v1",
         STUDENT_CALENDAR: "mcme_student_calendar_v1",
         NEXT_CLASS: "mcme_real_next_class_v2",
@@ -21,7 +22,6 @@
         FORUM_MENTIONS: "mcme_real_forum_mentions_v2"
     };
 
-    // Diccionario médico base para recomendar etiquetas conforme escribe el profesor
     const MEDICAL_TAG_SUGGESTIONS = [
         "Cardiología",
         "Electrocardiografía",
@@ -56,7 +56,13 @@
     }
 
     function writeJSON(key, value) {
-        localStorage.setItem(key, JSON.stringify(value));
+        try {
+            localStorage.setItem(key, JSON.stringify(value));
+            return true;
+        } catch (error) {
+            console.error("MCME Store límite de almacenamiento local:", error);
+            return false;
+        }
     }
 
     function normalizeEmail(email) {
@@ -73,7 +79,7 @@
     }
 
     /* ==========================================================================
-       1. SISTEMA DE NOTIFICACIONES POR USUARIO
+       1. NOTIFICACIONES POR USUARIO
        ========================================================================== */
     function getAllNotificationsMap() {
         return readJSON(STORE_KEYS.NOTIFICATIONS, {});
@@ -119,7 +125,7 @@
     }
 
     /* ==========================================================================
-       2. RECOMENDACIONES MÉDICAS Y PLANTILLAS DE CURSO REUTILIZABLES
+       2. ETIQUETAS Y PLANTILLAS DE CURSO
        ========================================================================== */
     function getMedicalTagSuggestions(query, excludedTags) {
         const q = String(query || "").trim().toLowerCase();
@@ -176,13 +182,11 @@
     function findCourseTemplateByTitle(title) {
         const clean = String(title || "").trim().toLowerCase();
         if (!clean) return null;
-        return (
-            getCourseTemplates().find((t) => t.title.toLowerCase() === clean) || null
-        );
+        return getCourseTemplates().find((t) => t.title.toLowerCase() === clean) || null;
     }
 
     /* ==========================================================================
-       3. GESTIÓN DE CURSOS Y LABORATORIOS
+       3. CURSOS Y LABORATORIOS (Con imagen local Base64 + Evaluación Inicial opcional)
        ========================================================================== */
     function getCourses() {
         return readJSON(STORE_KEYS.COURSES, []);
@@ -205,13 +209,39 @@
             };
         }
 
+        const initialModules = [];
+        // Si el profesor configuró un formulario autocalificable directo al crear el curso,
+        // lo integramos limpiamente como Módulo de Evaluación Inicial / Diagnóstica.
+        if (payload.initialQuiz && Array.isArray(payload.initialQuiz.questions) && payload.initialQuiz.questions.length > 0) {
+            initialModules.push({
+                id: "mod-init-" + Date.now(),
+                title: payload.initialQuiz.title || "Evaluación Formulario del Curso",
+                description: "Cuestionario autocalificable configurado al crear el curso.",
+                content: "Responde todas las preguntas para obtener tu calificación automática inmediata.",
+                isClosed: false,
+                zoomSession: null,
+                assignment: {
+                    enabled: true,
+                    mode: "quiz", // "upload" | "quiz"
+                    title: payload.initialQuiz.title || "Formulario Autocalificable",
+                    instructions: "Selecciona la opción correcta en cada reactivo.",
+                    allowedFormats: [],
+                    questions: payload.initialQuiz.questions
+                },
+                comments: [],
+                completedByEmails: [],
+                attendanceRecords: {},
+                createdAt: new Date().toISOString()
+            });
+        }
+
         const newCourse = {
             id: "crs-" + Date.now(),
             title,
             kind: payload.kind === "laboratorio" ? "laboratorio" : "curso",
-            modality: payload.modality || "Online", // "Online" | "Híbrida" | "Presencial"
+            modality: payload.modality || "Online",
             iconKey: payload.iconKey || "cardio",
-            customImageUrl: String(payload.customImageUrl || "").trim(),
+            customImageUrl: String(payload.customImageUrl || "").trim(), // Acepta DataURL subida desde PC/Celular
             tags: Array.isArray(payload.tags) ? payload.tags : [],
             specialty: (Array.isArray(payload.tags) && payload.tags[0]) || "Medicina General",
             startDate,
@@ -228,13 +258,19 @@
             teacherEmail: normalizeEmail(payload.teacherEmail || "maestro@gmail.com"),
             minPassingGrade: Number(payload.minPassingGrade) || 8.0,
             status: "active",
-            modules: [],
+            modules: initialModules,
             createdAt: new Date().toISOString()
         };
 
         const courses = getCourses();
         courses.unshift(newCourse);
-        writeJSON(STORE_KEYS.COURSES, courses);
+        const saved = writeJSON(STORE_KEYS.COURSES, courses);
+        if (!saved) {
+            return {
+                ok: false,
+                message: "La imagen seleccionada es demasiado pesada para almacenamiento local. Usa una imagen menor a 1.5 MB."
+            };
+        }
 
         if (saveAsTemplateFlag !== false) {
             saveCourseTemplate(newCourse);
@@ -248,7 +284,7 @@
     }
 
     /* ==========================================================================
-       4. INSCRIPCIONES Y ACCESO DE ALUMNOS (SOLICITUD -> APROBACIÓN)
+       4. INSCRIPCIONES DE ALUMNOS
        ========================================================================== */
     function getEnrollments() {
         return readJSON(STORE_KEYS.ENROLLMENTS, []);
@@ -265,7 +301,7 @@
         const found = getEnrollments().find(
             (e) => e.courseId === courseId && normalizeEmail(e.studentEmail) === email
         );
-        return found ? found.status : "none"; // "none" | "pending" | "approved" | "rejected"
+        return found ? found.status : "none";
     }
 
     function requestCourseEnrollment(courseId, studentSession) {
@@ -279,12 +315,12 @@
             return { ok: false, message: "Ya estás inscrito en este curso." };
         }
         if (existingStatus === "pending") {
-            return { ok: false, message: "Tu solicitud de acceso ya está pendiente de revisión." };
+            return { ok: false, message: "Tu solicitud de acceso ya está pendiente." };
         }
 
         const approvedCount = getApprovedCountForCourse(courseId);
         if (approvedCount >= course.maxEnrollments) {
-            return { ok: false, message: "Este curso alcanzó su límite máximo de inscripciones." };
+            return { ok: false, message: "Cupo lleno en este curso." };
         }
 
         const enrollments = getEnrollments().filter(
@@ -303,17 +339,13 @@
 
         writeJSON(STORE_KEYS.ENROLLMENTS, enrollments);
 
-        // Notificar al profesor creador del curso
         pushNotification(course.teacherEmail, {
             title: "Nueva solicitud de inscripción",
             message: `${studentSession.names || email} solicitó acceso a "${course.title}".`,
             courseId: course.id
         });
 
-        return {
-            ok: true,
-            message: "Solicitud enviada al profesor. Recibirás una notificación al ser aceptado."
-        };
+        return { ok: true, message: "Solicitud enviada al profesor." };
     }
 
     function resolveEnrollmentRequest(enrollmentId, decision) {
@@ -325,9 +357,8 @@
         const course = getCourseById(record.courseId);
 
         if (decision === "approved" && course) {
-            const currentApproved = getApprovedCountForCourse(course.id);
-            if (currentApproved >= course.maxEnrollments) {
-                return { ok: false, message: "Cupo lleno: no se pueden aprobar más alumnos." };
+            if (getApprovedCountForCourse(course.id) >= course.maxEnrollments) {
+                return { ok: false, message: "Cupo máximo alcanzado." };
             }
         }
 
@@ -337,14 +368,11 @@
         writeJSON(STORE_KEYS.ENROLLMENTS, enrollments);
 
         pushNotification(record.studentEmail, {
-            title:
-                record.status === "approved"
-                    ? "✓ Inscripción aprobada"
-                    : "Solicitud de inscripción no aprobada",
+            title: record.status === "approved" ? "✓ Inscripción aprobada" : "Solicitud rechazada",
             message:
                 record.status === "approved"
-                    ? `Ya tienes acceso completo a "${record.courseTitle}".`
-                    : `Tu solicitud para "${record.courseTitle}" fue rechazada.`,
+                    ? `Tienes acceso activo a "${record.courseTitle}".`
+                    : `Tu solicitud para "${record.courseTitle}" no fue aprobada.`,
             courseId: record.courseId
         });
 
@@ -371,10 +399,7 @@
     function getActiveCoursesForUser(session) {
         if (!session) return [];
         const allCourses = getCourses().filter((c) => c.status === "active");
-
-        if (session.role === "teacher") {
-            return allCourses;
-        }
+        if (session.role === "teacher") return allCourses;
 
         const email = normalizeEmail(session.email);
         const approvedIds = getEnrollments()
@@ -396,7 +421,7 @@
     }
 
     /* ==========================================================================
-       5. MÓDULOS: CREAR, EDITAR, CERRAR, ZOOM, COMENTARIOS Y ASISTENCIA PRESENCIAL
+       5. MÓDULOS CON CONFIGURADOR DE TAREAS Y FORMULARIO ESTILO GOOGLE DOCS/FORMS
        ========================================================================== */
     function saveOrUpdateModule(courseId, moduleData) {
         const courses = getCourses();
@@ -408,7 +433,7 @@
         const content = String(moduleData.content || "").trim();
 
         if (!title || !description) {
-            return { ok: false, message: "El módulo requiere al menos título y descripción." };
+            return { ok: false, message: "El módulo requiere título y descripción." };
         }
 
         let zoomSession = null;
@@ -421,10 +446,47 @@
             if (!zUrl || !zDate || !zTime || !zDuration) {
                 return {
                     ok: false,
-                    message: "Para agendar Zoom en el módulo debes indicar enlace, fecha, hora y duración."
+                    message: "Completa enlace, fecha, hora y duración para la sesión Zoom."
                 };
             }
             zoomSession = { url: zUrl, date: zDate, time: zTime, duration: zDuration };
+        }
+
+        let assignment = null;
+        if (moduleData.hasAssignment) {
+            const mode = moduleData.assignmentMode === "quiz" ? "quiz" : "upload";
+            const aTitle = String(moduleData.assignmentTitle || "").trim() || `Tarea de ${title}`;
+            const aInstructions = String(moduleData.assignmentInstructions || "").trim();
+
+            if (mode === "quiz") {
+                const questions = Array.isArray(moduleData.quizQuestions) ? moduleData.quizQuestions : [];
+                if (questions.length === 0) {
+                    return {
+                        ok: false,
+                        message: "Agrega al menos 1 pregunta con opciones para el formulario autocalificable."
+                    };
+                }
+                assignment = {
+                    enabled: true,
+                    mode: "quiz",
+                    title: aTitle,
+                    instructions: aInstructions,
+                    allowedFormats: [],
+                    questions
+                };
+            } else {
+                const formats = Array.isArray(moduleData.allowedFormats) && moduleData.allowedFormats.length > 0
+                    ? moduleData.allowedFormats
+                    : ["docs", "images", "text"];
+                assignment = {
+                    enabled: true,
+                    mode: "upload",
+                    title: aTitle,
+                    instructions: aInstructions,
+                    allowedFormats: formats, // ["docs", "images", "video", "audio", "text"]
+                    questions: []
+                };
+            }
         }
 
         const modules = Array.isArray(courses[cIdx].modules) ? courses[cIdx].modules : [];
@@ -438,6 +500,7 @@
                     description,
                     content,
                     zoomSession,
+                    assignment,
                     updatedAt: new Date().toISOString()
                 };
             }
@@ -449,9 +512,10 @@
                 content,
                 isClosed: false,
                 zoomSession,
+                assignment,
                 comments: [],
                 completedByEmails: [],
-                attendanceRecords: {}, // { [studentEmail]: { code, verified: false } }
+                attendanceRecords: {},
                 createdAt: new Date().toISOString()
             });
         }
@@ -461,11 +525,307 @@
         return { ok: true, course: courses[cIdx] };
     }
 
+    /* ==========================================================================
+       6. TAREAS ENTREGADAS, AUTOCALIFICACIÓN DE FORMULARIOS Y CALIFICACIÓN 1-10
+       ========================================================================== */
+    function getAllSubmissions() {
+        return readJSON(STORE_KEYS.SUBMISSIONS, []);
+    }
+
+    function markModuleCompletedForStudent(courseId, moduleId, studentEmail) {
+        const courses = getCourses();
+        const cIdx = courses.findIndex((c) => c.id === courseId);
+        if (cIdx === -1) return;
+        const mod = (courses[cIdx].modules || []).find((m) => m.id === moduleId);
+        if (!mod) return;
+        const email = normalizeEmail(studentEmail);
+        mod.completedByEmails = Array.isArray(mod.completedByEmails) ? mod.completedByEmails : [];
+        if (!mod.completedByEmails.includes(email)) {
+            mod.completedByEmails.push(email);
+            writeJSON(STORE_KEYS.COURSES, courses);
+        }
+    }
+
     /**
-     * Cierra el tiempo del módulo. Si el curso es Presencial (o Híbrido con lista
-     * de asistentes), genera un código único de asistencia y lo envía por notificación
-     * a los alumnos que el profesor marcó como presentes.
+     * Entrega de archivo (DOC, DOCX, CSV, PPTX, PDF, Imagen, Audio, Video) y/o texto.
+     * Guarda permanentemente y notifica al profesor para calificar del 1 al 10.
      */
+    function submitModuleUploadTask(payload) {
+        const course = getCourseById(payload.courseId);
+        if (!course) return { ok: false, message: "Curso no encontrado." };
+        const mod = (course.modules || []).find((m) => m.id === payload.moduleId);
+        if (!mod || !mod.assignment) return { ok: false, message: "Este módulo no solicita tarea." };
+
+        const studentEmail = normalizeEmail(payload.studentEmail);
+        const textResponse = String(payload.textResponse || "").trim();
+        const fileDataUrl = payload.fileDataUrl || "";
+        const fileName = payload.fileName || "";
+        const fileMime = payload.fileMime || "";
+        const fileSizeLabel = payload.fileSizeLabel || "";
+
+        if (!textResponse && !fileDataUrl) {
+            return {
+                ok: false,
+                message: "Adjunta un documento/archivo desde tu dispositivo o escribe tu respuesta antes de entregar."
+            };
+        }
+
+        const submissions = getAllSubmissions().filter(
+            (s) =>
+                !(
+                    s.courseId === course.id &&
+                    s.moduleId === mod.id &&
+                    normalizeEmail(s.studentEmail) === studentEmail
+                )
+        );
+
+        const newSub = {
+            id: "sub-" + Date.now(),
+            courseId: course.id,
+            courseTitle: course.title,
+            moduleId: mod.id,
+            moduleTitle: mod.title,
+            assignmentTitle: mod.assignment.title,
+            mode: "upload",
+            studentEmail,
+            studentName: payload.studentName || studentEmail,
+            textResponse,
+            fileName,
+            fileMime,
+            fileSizeLabel,
+            fileDataUrl,
+            quizAnswers: [],
+            status: "pending_grade", // "pending_grade" | "graded"
+            grade: null,
+            teacherFeedback: "",
+            submittedAtLabel: formatNowShort(),
+            submittedAt: new Date().toISOString()
+        };
+
+        submissions.unshift(newSub);
+        const saved = writeJSON(STORE_KEYS.SUBMISSIONS, submissions);
+        if (!saved) {
+            return {
+                ok: false,
+                message: "El archivo supera la memoria local del navegador (máx ~2.5 MB en modo sin servidor). Prueba con un documento más ligero."
+            };
+        }
+
+        markModuleCompletedForStudent(course.id, mod.id, studentEmail);
+
+        pushNotification(course.teacherEmail, {
+            title: `Nueva tarea entregada · ${course.title}`,
+            message: `${newSub.studentName} subió su tarea en "${mod.title}" (${fileName || "Respuesta escrita"}). Pendiente por calificar.`,
+            courseId: course.id
+        });
+
+        return {
+            ok: true,
+            message: "Tarea entregada correctamente. El profesor ha sido notificado para calificarla.",
+            submission: newSub
+        };
+    }
+
+    /**
+     * Entrega de Formulario estilo Google Docs/Forms -> Autocalificación inmediata 0 a 10.
+     */
+    function submitModuleQuizTask(payload) {
+        const course = getCourseById(payload.courseId);
+        if (!course) return { ok: false, message: "Curso no encontrado." };
+        const mod = (course.modules || []).find((m) => m.id === payload.moduleId);
+        if (!mod || !mod.assignment || mod.assignment.mode !== "quiz") {
+            return { ok: false, message: "Formulario no disponible." };
+        }
+
+        const questions = mod.assignment.questions || [];
+        const answers = Array.isArray(payload.answers) ? payload.answers : [];
+        if (answers.length < questions.length || answers.some((a) => a === null || a === undefined || a === -1)) {
+            return { ok: false, message: "Responde todas las preguntas del formulario antes de enviar." };
+        }
+
+        let hits = 0;
+        const detailedAnswers = questions.map((q, idx) => {
+            const chosen = Number(answers[idx]);
+            const isCorrect = chosen === Number(q.correctIndex);
+            if (isCorrect) hits += 1;
+            return {
+                questionText: q.question,
+                chosenOption: q.options[chosen] || "",
+                correctOption: q.options[q.correctIndex] || "",
+                isCorrect
+            };
+        });
+
+        const rawScore = questions.length > 0 ? (hits / questions.length) * 10 : 0;
+        const autoGrade = Number(rawScore.toFixed(1));
+        const studentEmail = normalizeEmail(payload.studentEmail);
+
+        const submissions = getAllSubmissions().filter(
+            (s) =>
+                !(
+                    s.courseId === course.id &&
+                    s.moduleId === mod.id &&
+                    normalizeEmail(s.studentEmail) === studentEmail
+                )
+        );
+
+        const newSub = {
+            id: "sub-" + Date.now(),
+            courseId: course.id,
+            courseTitle: course.title,
+            moduleId: mod.id,
+            moduleTitle: mod.title,
+            assignmentTitle: mod.assignment.title,
+            mode: "quiz",
+            studentEmail,
+            studentName: payload.studentName || studentEmail,
+            textResponse: "",
+            fileName: "",
+            fileMime: "",
+            fileSizeLabel: "",
+            fileDataUrl: "",
+            quizAnswers: detailedAnswers,
+            status: "graded",
+            grade: autoGrade,
+            teacherFeedback: `Autocalificación automática de formulario (${hits} de ${questions.length} aciertos).`,
+            submittedAtLabel: formatNowShort(),
+            submittedAt: new Date().toISOString(),
+            gradedAt: new Date().toISOString()
+        };
+
+        submissions.unshift(newSub);
+        writeJSON(STORE_KEYS.SUBMISSIONS, submissions);
+        markModuleCompletedForStudent(course.id, mod.id, studentEmail);
+
+        pushNotification(studentEmail, {
+            title: `Formulario autocalificado: ${autoGrade}/10`,
+            message: `Obtuviste ${autoGrade} en "${mod.assignment.title}" (${course.title}). Ya se refleja en tu promedio.`,
+            courseId: course.id
+        });
+
+        return {
+            ok: true,
+            message: `¡Formulario calificado automáticamente! Obtuviste ${autoGrade} / 10 (${hits}/${questions.length} aciertos).`,
+            submission: newSub
+        };
+    }
+
+    /**
+     * Calificación manual del profesor (1 a 10) + Comentario permanente.
+     */
+    function gradeStudentSubmission(submissionId, numericGrade, teacherComment) {
+        const score = Number(numericGrade);
+        if (Number.isNaN(score) || score < 1 || score > 10) {
+            return { ok: false, message: "Selecciona o ingresa una calificación válida del 1 al 10." };
+        }
+
+        const submissions = getAllSubmissions();
+        const idx = submissions.findIndex((s) => s.id === submissionId);
+        if (idx === -1) return { ok: false, message: "Entrega no encontrada." };
+
+        submissions[idx] = {
+            ...submissions[idx],
+            status: "graded",
+            grade: Number(score.toFixed(1)),
+            teacherFeedback: String(teacherComment || "").trim(),
+            gradedAtLabel: formatNowShort(),
+            gradedAt: new Date().toISOString()
+        };
+
+        writeJSON(STORE_KEYS.SUBMISSIONS, submissions);
+
+        const sub = submissions[idx];
+        pushNotification(sub.studentEmail, {
+            title: `Tarea calificada: ${sub.grade}/10`,
+            message: `El profesor calificó "${sub.assignmentTitle}" (${sub.courseTitle}).${
+                sub.teacherFeedback ? ` Comentario: "${sub.teacherFeedback}"` : ""
+            }`,
+            courseId: sub.courseId
+        });
+
+        return {
+            ok: true,
+            message: `Calificación (${sub.grade}/10) y comentario guardados para ${sub.studentName}.`,
+            submission: sub
+        };
+    }
+
+    function getSubmissionsForCourse(courseId, moduleIdOptional) {
+        return getAllSubmissions().filter((s) => {
+            if (s.courseId !== courseId) return false;
+            if (moduleIdOptional && s.moduleId !== moduleIdOptional) return false;
+            return true;
+        });
+    }
+
+    function getStudentSubmissionForModule(courseId, moduleId, studentEmail) {
+        const email = normalizeEmail(studentEmail);
+        return (
+            getAllSubmissions().find(
+                (s) =>
+                    s.courseId === courseId &&
+                    s.moduleId === moduleId &&
+                    normalizeEmail(s.studentEmail) === email
+            ) || null
+        );
+    }
+
+    function getStudentAllSubmissions(studentEmail) {
+        const email = normalizeEmail(studentEmail);
+        return getAllSubmissions().filter((s) => normalizeEmail(s.studentEmail) === email);
+    }
+
+    function getStudentGradedSubmissions(studentEmail) {
+        return getStudentAllSubmissions(studentEmail).filter(
+            (s) => s.status === "graded" && typeof s.grade === "number"
+        );
+    }
+
+    function getStudentCourseAverage(courseId, studentEmail) {
+        const graded = getStudentGradedSubmissions(studentEmail).filter(
+            (s) => s.courseId === courseId
+        );
+        if (graded.length === 0) return null;
+        const avg = graded.reduce((acc, item) => acc + Number(item.grade), 0) / graded.length;
+        return Number(avg.toFixed(2));
+    }
+
+    /**
+     * Obtiene la siguiente tarea pendiente por entregar para el alumno en sus cursos activos.
+     */
+    function getCurrentTask(studentEmail) {
+        if (!studentEmail) return null;
+        const email = normalizeEmail(studentEmail);
+        const approvedCourseIds = getEnrollments()
+            .filter((e) => normalizeEmail(e.studentEmail) === email && e.status === "approved")
+            .map((e) => e.courseId);
+
+        const activeCourses = getCourses().filter((c) => approvedCourseIds.includes(c.id));
+
+        for (const course of activeCourses) {
+            for (const mod of course.modules || []) {
+                if (mod.assignment && mod.assignment.enabled) {
+                    const existing = getStudentSubmissionForModule(course.id, mod.id, email);
+                    if (!existing) {
+                        return {
+                            courseId: course.id,
+                            courseTitle: course.title,
+                            moduleId: mod.id,
+                            moduleTitle: mod.title,
+                            title: mod.assignment.title,
+                            mode: mod.assignment.mode,
+                            dueLabel: `Curso: ${course.title} · ${mod.title}`
+                        };
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    /* ==========================================================================
+       7. ASISTENCIA PRESENCIAL, COMENTARIOS, CALENDARIO ZOOM Y PROGRESO
+       ========================================================================== */
     function finalizeCourseModule(courseId, moduleId, attendedStudentEmails) {
         const courses = getCourses();
         const cIdx = courses.findIndex((c) => c.id === courseId);
@@ -481,12 +841,9 @@
 
         if (Array.isArray(attendedStudentEmails) && attendedStudentEmails.length > 0) {
             mod.attendanceRecords = mod.attendanceRecords || {};
-
             attendedStudentEmails.forEach((rawEmail) => {
                 const email = normalizeEmail(rawEmail);
-                const generatedCode =
-                    "ASIS-" + Math.floor(100000 + Math.random() * 900000);
-
+                const generatedCode = "ASIS-" + Math.floor(100000 + Math.random() * 900000);
                 mod.attendanceRecords[email] = {
                     code: generatedCode,
                     verified: false,
@@ -495,7 +852,7 @@
 
                 pushNotification(email, {
                     title: `Código de asistencia · ${course.title}`,
-                    message: `El profesor registró tu asistencia en "${mod.title}". Ingresa este código en el botón "Registrar asistencia" del módulo para calificarlo:`,
+                    message: `Tu código para registrar asistencia en "${mod.title}" es:`,
                     attendanceCode: generatedCode,
                     courseId: course.id
                 });
@@ -505,7 +862,6 @@
         course.modules[mIdx] = mod;
         courses[cIdx] = course;
         writeJSON(STORE_KEYS.COURSES, courses);
-
         return { ok: true, module: mod, course };
     }
 
@@ -513,7 +869,6 @@
         const courses = getCourses();
         const cIdx = courses.findIndex((c) => c.id === courseId);
         if (cIdx === -1) return { ok: false };
-
         const email = normalizeEmail(studentEmail);
         const mod = courses[cIdx].modules.find((m) => m.id === moduleId);
         if (!mod) return { ok: false };
@@ -541,17 +896,10 @@
 
         const record = mod.attendanceRecords && mod.attendanceRecords[email];
         if (!record) {
-            return {
-                ok: false,
-                message: "Aún no tienes un código de asistencia emitido para este módulo."
-            };
+            return { ok: false, message: "No tienes un código de asistencia emitido para este módulo." };
         }
-
         if (record.code.toUpperCase() !== cleanCode) {
-            return {
-                ok: false,
-                message: "El código ingresado no coincide. Revisa tu campana de notificaciones."
-            };
+            return { ok: false, message: "Código incorrecto. Revisa tu campana de notificaciones." };
         }
 
         record.verified = true;
@@ -561,10 +909,7 @@
         }
 
         writeJSON(STORE_KEYS.COURSES, courses);
-        return {
-            ok: true,
-            message: "¡Asistencia presencial validada! El módulo ya cuenta como calificado."
-        };
+        return { ok: true, message: "¡Asistencia presencial calificada!" };
     }
 
     function addModuleComment(courseId, moduleId, authorName, authorRole, text) {
@@ -574,7 +919,6 @@
         const courses = getCourses();
         const cIdx = courses.findIndex((c) => c.id === courseId);
         if (cIdx === -1) return { ok: false };
-
         const mod = courses[cIdx].modules.find((m) => m.id === moduleId);
         if (!mod) return { ok: false };
 
@@ -600,25 +944,18 @@
             (ev) => ev.moduleId === item.moduleId && ev.courseId === item.courseId
         );
         if (exists) {
-            return { ok: true, alreadyScheduled: true, message: "Esta sesión Zoom ya estaba agendada en tu calendario." };
+            return { ok: true, message: "Esta sesión Zoom ya estaba en tu calendario." };
         }
 
-        list.push({
-            id: "cal-" + Date.now(),
-            ...item,
-            savedAt: new Date().toISOString()
-        });
+        list.push({ id: "cal-" + Date.now(), ...item, savedAt: new Date().toISOString() });
         map[key] = list;
         writeJSON(STORE_KEYS.STUDENT_CALENDAR, map);
-        return { ok: true, message: "Sesión Zoom agendada correctamente en tu Calendario." };
+        return { ok: true, message: "Sesión Zoom agendada en tu Calendario." };
     }
 
-    /* ==========================================================================
-       6. MÉTRICAS DE PROGRESO Y COMPATIBILIDAD CON INICIO / MAESTRO / NUBE
-       ========================================================================== */
     function getStudentProgressForCourse(course, studentEmail) {
         const email = normalizeEmail(studentEmail);
-        const modules = (course && Array.isArray(course.modules)) ? course.modules : [];
+        const modules = course && Array.isArray(course.modules) ? course.modules : [];
         const completed = modules.filter(
             (m) => Array.isArray(m.completedByEmails) && m.completedByEmails.includes(email)
         ).length;
@@ -636,27 +973,21 @@
         const activeCourse = getActiveCourseForStudent(email);
         if (!activeCourse) return { completedModules: 0, completedTasks: 0 };
         const stats = getStudentProgressForCourse(activeCourse, email);
-        return { completedModules: stats.completedModules, completedTasks: 0 };
+        const subs = getStudentAllSubmissions(email);
+        return { completedModules: stats.completedModules, completedTasks: subs.length };
     }
 
     function getOfficialPacing() {
         const courses = getCourses();
         let totalModules = 0;
         let officialClosedModules = 0;
-
         courses.forEach((c) => {
             (c.modules || []).forEach((m) => {
                 totalModules += 1;
                 if (m.isClosed) officialClosedModules += 1;
             });
         });
-
-        return {
-            totalModules,
-            officialClosedModules,
-            totalTasks: 0,
-            officialClosedTasks: 0
-        };
+        return { totalModules, officialClosedModules, totalTasks: 0, officialClosedTasks: 0 };
     }
 
     function getStudentsProgressReport() {
@@ -688,7 +1019,7 @@
                 email: stu.email,
                 courseCode: stu.courseCode || "Sin código",
                 completedModules,
-                completedTasks: 0,
+                completedTasks: getStudentAllSubmissions(email).length,
                 missingModules,
                 missingTasks: 0,
                 isBehind: missingModules > 0
@@ -696,13 +1027,7 @@
         });
     }
 
-    function getTasks() { return []; }
-    function getCurrentTask() { return null; }
-
-    function getNextLiveClass() {
-        return readJSON(STORE_KEYS.NEXT_CLASS, null);
-    }
-
+    function getNextLiveClass() { return readJSON(STORE_KEYS.NEXT_CLASS, null); }
     function saveNextLiveClass(payload) {
         const title = String(payload.title || "").trim();
         const scheduleLabel = String(payload.scheduleLabel || "").trim();
@@ -710,26 +1035,13 @@
         if (!title || !scheduleLabel || !zoomUrl) {
             return { ok: false, message: "Completa título, horario y enlace de Zoom." };
         }
-        const record = {
-            id: "live-" + Date.now(),
-            title,
-            subject: payload.subject || "Sesión General",
-            scheduleLabel,
-            zoomUrl,
-            updatedAt: new Date().toISOString()
-        };
+        const record = { id: "live-" + Date.now(), title, scheduleLabel, zoomUrl };
         writeJSON(STORE_KEYS.NEXT_CLASS, record);
         return { ok: true, liveClass: record };
     }
+    function clearNextLiveClass() { localStorage.removeItem(STORE_KEYS.NEXT_CLASS); }
 
-    function clearNextLiveClass() {
-        localStorage.removeItem(STORE_KEYS.NEXT_CLASS);
-    }
-
-    function getCloudVideos() {
-        return readJSON(STORE_KEYS.CLOUD_VIDEOS, []);
-    }
-
+    function getCloudVideos() { return readJSON(STORE_KEYS.CLOUD_VIDEOS, []); }
     function addCloudVideo(payload) {
         const title = String(payload.title || "").trim();
         const topic = String(payload.topic || "").trim();
@@ -783,6 +1095,15 @@
         getActiveCoursesForUser,
         getActiveCourseForStudent,
         saveOrUpdateModule,
+        submitModuleUploadTask,
+        submitModuleQuizTask,
+        gradeStudentSubmission,
+        getSubmissionsForCourse,
+        getStudentSubmissionForModule,
+        getStudentAllSubmissions,
+        getStudentGradedSubmissions,
+        getStudentCourseAverage,
+        getCurrentTask,
         finalizeCourseModule,
         toggleOnlineModuleComplete,
         verifyPresencialAttendanceCode,
@@ -792,8 +1113,6 @@
         getStudentProgressByEmail,
         getOfficialPacing,
         getStudentsProgressReport,
-        getTasks,
-        getCurrentTask,
         getNextLiveClass,
         saveNextLiveClass,
         clearNextLiveClass,

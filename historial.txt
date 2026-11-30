@@ -7,41 +7,35 @@ ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
 [REGLA OPERATIVA ESTRICTA]
 - Entregar SIEMPRE archivos con CÓDIGO 100% COMPLETO para evitar errores al pegar.
 
-[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v0.7.0)]
+[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v0.8.0)]
 /MCME-Medical-Courses
   ├── historial.txt             --> Bitácora técnica y mapa maestro de rutas.
   ├── /assets                   --> Recursos multimedia (mcme-logo.svg y MCME.png).
   ├── /css                      --> Estilos globales modulares:
-  │     ├── variables.css       --> Tokens celestes clínicos + Modo Claro/Oscuro.
-  │     ├── base.css            --> Reset global, lienzo full-screen y alertas.
-  │     ├── buttons.css         --> Botones reutilizables.
-  │     ├── sidebar.css         --> Cajón lateral + submenú hover de Cursos Activos.
-  │     ├── accordion.css       --> Patrón "Ver más" limpio y cajas suaves pendientes.
-  │     ├── notifications.css   --> Campana clásica superior izquierda y bandeja.
-  │     ├── carousel.css        --> Carruseles horizontales táctiles.
-  │     └── responsive.css      --> Adaptación automática iOS, iPadOS y Android.
+  │     ├── variables.css, base.css, buttons.css, sidebar.css, accordion.css,
+  │     │   notifications.css, carousel.css, responsive.css
   ├── /js                       --> Lógica global compartida:
-  │     ├── responsive-device.js--> Detección automática OS/Viewport.
-  │     ├── theme.js            --> Modo claro/oscuro global.
-  │     ├── users-mock.js       --> Usuarios reales, roles y motor OTP recuperación.
-  │     ├── academic-store.js   --> Cursos/Labs, plantillas, inscripciones, Zoom, asistencia.
-  │     ├── notifications.js    --> Controlador global de notificaciones por usuario.
-  │     └── sidebar.js          --> Sidebar dinámico + hover de cursos activos + Dock móvil.
+  │     ├── responsive-device.js, theme.js, users-mock.js,
+  │     │   academic-store.js (Cursos, Plantillas, Tareas, Auto-Quizzes, Notas),
+  │     │   notifications.js, sidebar.js
   ├── /login                    --> Acceso Estudiante, Registro, Maestro y Recuperación OTP.
-  ├── /inicio                   --> Centro de Mando del Estudiante (Bento limpio + Notificaciones).
-  ├── /maestro                  --> Centro de Mando del Maestro (Cursos clicables + Solicitudes).
-  ├── /cursos                   --> Hub Completo de Cursos, Laboratorios y Módulos:
-  │     ├── cursos.html         --> Catálogo (Activos/Otros), Creador, Solicitudes y Aula.
-  │     ├── cursos.css          --> Diseño de tarjetas, autocompletado médico y modales.
-  │     └── cursos.js           --> Plantillas por título, Zoom, comentarios y código presencial.
+  ├── /inicio                   --> Centro de Mando Alumno (Promedio Oficial + Simulado).
+  ├── /maestro                  --> Centro de Mando Maestro (Zoom, Cursos, Solicitudes).
+  ├── /cursos                   --> Hub Completo de Cursos, Tareas Multimedia y Quizzes.
   └── /nube                     --> Plataforma de Videoclases estilo Streaming (Netflix).
 
+[MÓDULOS PENDIENTES EN SIDEBAR]
+- Alumno: /tareas/tareas.html ("Tareas entregadas" permanentes con feedback docente)
+- Comunes: /calendario/calendario.html, /libreria/libreria.html, /apps/apps.html,
+           /foro/foro.html, /chat/chat.html, /soporte/soporte.html
+
 [HISTORIAL DE VERSIONES]
-- v0.1.0 - v0.6.2: Base modular, Login/OTP, Responsive iOS/Android y Bento UI.
-- v0.7.0 (Hub Cursos y Módulos + Modalidades + Asistencia + Notificaciones):
-  Creación de /cursos/, campana de notificaciones superior izquierda, submenú
-  hover en Sidebar para cursos activos, creador de Cursos/Laboratorios con
-  autocompletado de etiquetas médicas y reutilización de plantillas por nombre,
-  flujo de solicitud/aprobación de inscripción, módulos con sesiones Zoom
-  agendables, comentarios finales y pase de asistencia presencial por código.
+- v0.1.0 - v0.7.0: Cimientos, Login/OTP, Responsive iOS/Android, Bento UI y Hub Cursos.
+- v0.8.0 (Pulido de Cursos, Subida Local, Auto-Formularios y Calificaciones 1-10):
+  Corrección de overflow en textos largos, desbloqueo universal de Cursos en Sidebar,
+  retiro de botón superior derecho de Cursos en Inicio Alumno, carga de imágenes/documentos
+  (DOC, CSV, PPTX, PDF, multimedia) desde PC/Celular, creador de formularios estilo
+  Google Forms con autocalificación inmediata, calificador docente del 1 al 10 con
+  comentarios en módulo, visor rápido de tareas entregadas e integración en Promedio
+  de Inicio + enlace futuro "Tareas entregadas" en Sidebar.
 ================================================================================

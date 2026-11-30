@@ -1,10 +1,10 @@
 /* ==========================================================================
-   MCME Medical Courses - Componente Global: Sidebar + Dock Móvil + Logo Home
+   MCME Medical Courses - Componente Global: Sidebar + Hover de Cursos Activos
    Archivo: js/sidebar.js
-   Versión: v0.6.1
-   Propósito: Renderizar el cajón lateral según rol ("student" | "teacher"),
-              enlazar todos los logotipos superiores [data-home-logo] al inicio
-              correspondiente, inyectar el Dock móvil y soportar gestos Swipe.
+   Versión: v0.8.0
+   Propósito: Habilitar navegación activa a "Cursos y Módulos" sin bloqueos,
+              desplegar cursos activos al mantener el cursor, e incluir la
+              futura herramienta "Tareas entregadas" para el alumno.
    ========================================================================== */
 
 (function initGlobalSidebarModule() {
@@ -29,6 +29,12 @@
     const homeHref = isTeacher ? "../maestro/maestro.html" : "../inicio/inicio.html";
     const homeId = isTeacher ? "maestro" : "inicio";
 
+    const store = window.MCME_ACADEMIC_STORE;
+    const activeUserCourses =
+        store && typeof store.getActiveCoursesForUser === "function"
+            ? store.getActiveCoursesForUser(session)
+            : [];
+
     const navGroups = [];
 
     if (isTeacher) {
@@ -36,25 +42,45 @@
             label: "Gestión Docente",
             items: [
                 { id: "maestro", name: "Inicio Maestro", icon: "🩺", href: "../maestro/maestro.html", ready: true },
-                { id: "crear-curso", name: "Creación de Curso", icon: "✨", href: "../cursos/crear-curso.html", ready: false },
-                { id: "crear-modulo", name: "Creación de Módulo", icon: "🧩", href: "../cursos/crear-modulo.html", ready: false }
+                { id: "crear-curso", name: "Creación de Curso", icon: "✨", href: "../cursos/cursos.html?action=create", ready: true },
+                { id: "crear-modulo", name: "Creación de Módulo", icon: "🧩", href: "../cursos/cursos.html", ready: true }
             ]
         });
     }
 
+    const academicItems = [
+        ...(isTeacher
+            ? []
+            : [{ id: "inicio", name: "Inicio", icon: "🏠", href: "../inicio/inicio.html", ready: true }]),
+        {
+            id: "cursos",
+            name: "Cursos y Módulos",
+            icon: "📚",
+            href: "../cursos/cursos.html",
+            ready: true,
+            hasActiveSubmenu: activeUserCourses.length > 0
+        },
+        ...(isTeacher
+            ? []
+            : [
+                  {
+                      id: "tareas-entregadas",
+                      name: "Tareas entregadas",
+                      icon: "📝",
+                      href: "../tareas/tareas.html",
+                      ready: false
+                  }
+              ]),
+        { id: "nube", name: "Nube (Videos)", icon: "☁️", href: "../nube/nube.html", ready: true },
+        { id: "calendario", name: "Calendario", icon: "📅", href: "../calendario/calendario.html", ready: false },
+        { id: "libreria", name: "Librería", icon: "📖", href: "../libreria/libreria.html", ready: false },
+        { id: "apps", name: "Apps", icon: "🎛️", href: "../apps/apps.html", ready: false }
+    ];
+
     navGroups.push(
         {
             label: "Área Académica",
-            items: [
-                ...(isTeacher
-                    ? []
-                    : [{ id: "inicio", name: "Inicio", icon: "🏠", href: "../inicio/inicio.html", ready: true }]),
-                { id: "cursos", name: "Cursos y Módulos", icon: "📚", href: "../cursos/cursos.html", ready: false },
-                { id: "nube", name: "Nube (Videos)", icon: "☁️", href: "../nube/nube.html", ready: true },
-                { id: "calendario", name: "Calendario", icon: "📅", href: "../calendario/calendario.html", ready: false },
-                { id: "libreria", name: "Librería", icon: "📖", href: "../libreria/libreria.html", ready: false },
-                { id: "apps", name: "Apps", icon: "🎛️", href: "../apps/apps.html", ready: false }
-            ]
+            items: academicItems
         },
         {
             label: "Comunidad y Ayuda",
@@ -72,6 +98,36 @@
                 const itemsHTML = group.items
                     .map((item) => {
                         const isActive = item.id === activePageId;
+
+                        if (item.id === "cursos" && item.hasActiveSubmenu) {
+                            const subLinks = activeUserCourses
+                                .map(
+                                    (c) => `
+                                    <li>
+                                        <a href="../cursos/cursos.html?course=${encodeURIComponent(c.id)}" class="sidebar-hover-submenu__link">
+                                            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${c.title}</span>
+                                            <span style="font-size:0.68rem;">${c.kind === "laboratorio" ? "LAB" : "→"}</span>
+                                        </a>
+                                    </li>
+                                `
+                                )
+                                .join("");
+
+                            return `
+                                <li id="sidebarCoursesHoverItem">
+                                    <a href="${item.href}" class="app-sidebar__link ${isActive ? "is-active" : ""}">
+                                        <span class="app-sidebar__link-left">
+                                            <span class="app-sidebar__icon" aria-hidden="true">${item.icon}</span>
+                                            <span>${item.name}</span>
+                                        </span>
+                                        <span class="app-sidebar__soon">${activeUserCourses.length} ▾</span>
+                                    </a>
+                                    <ul id="sidebarCoursesSubmenu" class="sidebar-hover-submenu">
+                                        ${subLinks}
+                                    </ul>
+                                </li>
+                            `;
+                        }
 
                         if (item.ready) {
                             return `
@@ -177,19 +233,14 @@
                 <span class="mobile-bottom-dock__icon" aria-hidden="true">${isTeacher ? "🩺" : "🏠"}</span>
                 <span>Inicio</span>
             </a>
+            <a href="../cursos/cursos.html" class="mobile-bottom-dock__item ${activePageId === "cursos" ? "is-active" : ""}">
+                <span class="mobile-bottom-dock__icon" aria-hidden="true">📚</span>
+                <span>Cursos</span>
+            </a>
             <a href="../nube/nube.html" class="mobile-bottom-dock__item ${activePageId === "nube" ? "is-active" : ""}">
                 <span class="mobile-bottom-dock__icon" aria-hidden="true">☁️</span>
                 <span>Nube</span>
             </a>
-            <button
-                type="button"
-                class="mobile-bottom-dock__item"
-                data-future-route="../cursos/cursos.html"
-                data-module-name="Cursos y Módulos"
-            >
-                <span class="mobile-bottom-dock__icon" aria-hidden="true">📚</span>
-                <span>Cursos</span>
-            </button>
             <button type="button" id="mobileDockMenuBtn" class="mobile-bottom-dock__item">
                 <span class="mobile-bottom-dock__icon" aria-hidden="true">☰</span>
                 <span>Menú</span>
@@ -205,7 +256,23 @@
     const logoutBtn = document.getElementById("logoutBtn");
     const futureLinks = mountPoint.querySelectorAll("[data-future-route]");
 
-    // Conecta cualquier logotipo superior [data-home-logo] al inicio correcto según rol
+    const hoverCoursesItem = document.getElementById("sidebarCoursesHoverItem");
+    const hoverCoursesSubmenu = document.getElementById("sidebarCoursesSubmenu");
+    let hoverTimer = null;
+
+    if (hoverCoursesItem && hoverCoursesSubmenu) {
+        hoverCoursesItem.addEventListener("mouseenter", () => {
+            hoverTimer = setTimeout(() => {
+                hoverCoursesSubmenu.classList.add("is-open");
+            }, 260);
+        });
+
+        hoverCoursesItem.addEventListener("mouseleave", () => {
+            if (hoverTimer) clearTimeout(hoverTimer);
+            hoverCoursesSubmenu.classList.remove("is-open");
+        });
+    }
+
     document.querySelectorAll("[data-home-logo]").forEach((logoLink) => {
         logoLink.setAttribute("href", homeHref);
     });
@@ -228,11 +295,8 @@
 
     function toggleSidebar() {
         const isOpen = appSidebar && appSidebar.classList.contains("is-open");
-        if (isOpen) {
-            closeSidebar();
-        } else {
-            openSidebar();
-        }
+        if (isOpen) closeSidebar();
+        else openSidebar();
     }
 
     if (sidebarToggleBtn) {
@@ -262,7 +326,6 @@
             toggleSidebar();
             return;
         }
-
         if (event.key === "Escape" && appSidebar && appSidebar.classList.contains("is-open")) {
             closeSidebar();
         }
@@ -287,7 +350,6 @@
             if (!event.changedTouches || event.changedTouches.length !== 1) return;
             const deltaX = event.changedTouches[0].clientX - touchStartX;
             const deltaY = Math.abs(event.changedTouches[0].clientY - touchStartY);
-
             if (deltaY > 60) return;
 
             const isOpen = appSidebar && appSidebar.classList.contains("is-open");
@@ -312,7 +374,6 @@
             const moduleName = btn.getAttribute("data-module-name");
             const futureRoute = btn.getAttribute("data-future-route");
             closeSidebar();
-
             window.dispatchEvent(
                 new CustomEvent("mcme:notify", {
                     detail: {

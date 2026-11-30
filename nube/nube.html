@@ -3,19 +3,17 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="mobile-web-app-capable" content="yes" />
     <title>Nube Multimedia | MCME Medical Courses</title>
 
-    <link rel="stylesheet" href="../css/variables.css?v=0.6.1" />
-    <link rel="stylesheet" href="../css/base.css?v=0.6.1" />
-    <link rel="stylesheet" href="../css/buttons.css?v=0.6.1" />
-    <link rel="stylesheet" href="../css/sidebar.css?v=0.6.1" />
-    <link rel="stylesheet" href="../css/accordion.css?v=0.6.1" />
-    <link rel="stylesheet" href="../css/carousel.css?v=0.6.1" />
-    <link rel="stylesheet" href="nube.css?v=0.6.1" />
-    <link rel="stylesheet" href="../css/responsive.css?v=0.6.1" />
+    <link rel="stylesheet" href="../css/variables.css?v=0.8.0" />
+    <link rel="stylesheet" href="../css/base.css?v=0.8.0" />
+    <link rel="stylesheet" href="../css/buttons.css?v=0.8.0" />
+    <link rel="stylesheet" href="../css/sidebar.css?v=0.8.0" />
+    <link rel="stylesheet" href="../css/accordion.css?v=0.8.0" />
+    <link rel="stylesheet" href="../css/notifications.css?v=0.8.0" />
+    <link rel="stylesheet" href="../css/carousel.css?v=0.8.0" />
+    <link rel="stylesheet" href="nube.css?v=0.8.0" />
+    <link rel="stylesheet" href="../css/responsive.css?v=0.8.0" />
 </head>
 <body data-page="nube">
     <div id="globalSidebarMount"></div>
@@ -25,13 +23,7 @@
             <header class="cloud-topbar">
                 <div class="cloud-topbar__inner">
                     <div class="cloud-topbar__left">
-                        <a
-                            href="../inicio/inicio.html"
-                            data-home-logo
-                            class="topbar-logo-home"
-                            aria-label="Volver al Inicio"
-                            title="Ir al Inicio"
-                        >
+                        <a href="../inicio/inicio.html" data-home-logo class="topbar-logo-home" title="Ir al Inicio">
                             <svg style="width: 92px; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
                                 <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
                                 <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
@@ -40,16 +32,11 @@
                             </svg>
                         </a>
 
-                        <button
-                            type="button"
-                            id="sidebarToggleBtn"
-                            class="sidebar-trigger-btn"
-                            aria-label="Abrir menú"
-                        >
+                        <div id="globalNotificationsMount"></div>
+
+                        <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Abrir menú">
                             <span class="sidebar-trigger-btn__bars" aria-hidden="true">
-                                <span></span>
-                                <span></span>
-                                <span></span>
+                                <span></span><span></span><span></span>
                             </span>
                             <span>Menú</span>
                             <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
@@ -62,26 +49,14 @@
                             id="cloudSearchInput"
                             class="cloud-search-input"
                             placeholder="Buscar por nombre de la clase, tema clínico o módulo..."
-                            aria-label="Buscar videoclases en Nube"
                         />
                     </div>
 
                     <div class="cloud-topbar__right">
-                        <button
-                            type="button"
-                            id="openUploadStudioBtn"
-                            class="btn btn--primary btn--sm"
-                            style="display: none;"
-                        >
+                        <button type="button" id="openUploadStudioBtn" class="btn btn--primary btn--sm" style="display: none;">
                             + Subir video
                         </button>
-
-                        <button
-                            type="button"
-                            id="themeToggleBtn"
-                            class="btn--theme"
-                            aria-label="Cambiar entre modo claro y modo oscuro"
-                        >
+                        <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
                             <span id="themeIcon" aria-hidden="true">🌙</span>
                             <span id="themeLabel">Modo oscuro</span>
                         </button>
@@ -96,34 +71,17 @@
                     <div>
                         <span class="v-tag">Estudio Docente MCME</span>
                         <h2 style="font-size: 1.25rem; margin-top: 6px;">Publicar videoclase en Nube</h2>
-                        <p style="font-size: 0.84rem; color: var(--text-secondary);">
-                            Para mantener indexada la base de datos, es obligatorio etiquetar Materia, Módulo y Nivel.
-                        </p>
                     </div>
 
                     <form id="uploadVideoForm" class="upload-grid" novalidate>
                         <div class="upload-field upload-field--wide">
                             <label for="vidTitle">Título de la clase *</label>
-                            <input
-                                type="text"
-                                id="vidTitle"
-                                class="upload-input"
-                                placeholder="Ej. Manejo agudo de cetoacidosis diabética"
-                                required
-                            />
+                            <input type="text" id="vidTitle" class="upload-input" required />
                         </div>
-
                         <div class="upload-field">
                             <label for="vidTopic">Nombre del tema *</label>
-                            <input
-                                type="text"
-                                id="vidTopic"
-                                class="upload-input"
-                                placeholder="Ej. Urgencias Endocrinas"
-                                required
-                            />
+                            <input type="text" id="vidTopic" class="upload-input" required />
                         </div>
-
                         <div class="upload-field">
                             <label for="vidSubject">Etiqueta: Materia *</label>
                             <select id="vidSubject" class="upload-select" required>
@@ -134,7 +92,6 @@
                                 <option value="Farmacología">Farmacología</option>
                             </select>
                         </div>
-
                         <div class="upload-field">
                             <label for="vidModule">Etiqueta: Módulo *</label>
                             <select id="vidModule" class="upload-select" required>
@@ -147,7 +104,6 @@
                                 <option value="Módulo 6">Módulo 6</option>
                             </select>
                         </div>
-
                         <div class="upload-field">
                             <label for="vidLevel">Etiqueta: Nivel *</label>
                             <select id="vidLevel" class="upload-select" required>
@@ -157,34 +113,17 @@
                                 <option value="Avanzado">Avanzado</option>
                             </select>
                         </div>
-
                         <div class="upload-field upload-field--wide">
-                            <label for="vidUrl">URL del video MP4 / Stream (opcional en prueba local)</label>
-                            <input
-                                type="url"
-                                id="vidUrl"
-                                class="upload-input"
-                                placeholder="https://... (deja vacío para usar video médico de demostración)"
-                            />
+                            <label for="vidUrl">URL del video MP4 (opcional)</label>
+                            <input type="url" id="vidUrl" class="upload-input" />
                         </div>
-
                         <div class="upload-field">
-                            <label for="vidDuration">Duración estimada</label>
-                            <input
-                                type="text"
-                                id="vidDuration"
-                                class="upload-input"
-                                placeholder="Ej. 28 min"
-                            />
+                            <label for="vidDuration">Duración</label>
+                            <input type="text" id="vidDuration" class="upload-input" placeholder="Ej. 28 min" />
                         </div>
-
                         <div style="grid-column: 1 / -1; display: flex; gap: 10px; justify-content: flex-end;">
-                            <button type="button" id="cancelUploadBtn" class="btn btn--secondary btn--sm">
-                                Cancelar
-                            </button>
-                            <button type="submit" class="btn btn--primary btn--sm">
-                                Publicar en Nube
-                            </button>
+                            <button type="button" id="cancelUploadBtn" class="btn btn--secondary btn--sm">Cancelar</button>
+                            <button type="submit" class="btn btn--primary btn--sm">Publicar en Nube</button>
                         </div>
                     </form>
                 </section>
@@ -194,9 +133,7 @@
                     <h1 id="billboardTitle" class="cloud-billboard__title"></h1>
                     <p id="billboardMeta" class="cloud-billboard__meta"></p>
                     <div>
-                        <button type="button" id="billboardPlayBtn" class="btn btn--secondary btn--sm">
-                            ▶ Reproducir ahora
-                        </button>
+                        <button type="button" id="billboardPlayBtn" class="btn btn--secondary btn--sm">▶ Reproducir ahora</button>
                     </div>
                 </section>
 
@@ -221,19 +158,18 @@
                     <span id="playerMetaTags" class="v-tag"></span>
                     <h3 id="playerTitle" style="margin-top: 6px;"></h3>
                 </div>
-                <button type="button" id="closePlayerBtn" class="btn btn--secondary btn--sm">
-                    Cerrar ✕
-                </button>
+                <button type="button" id="closePlayerBtn" class="btn btn--secondary btn--sm">Cerrar ✕</button>
             </div>
             <video id="cloudVideoElement" class="player-video" controls playsinline webkit-playsinline></video>
         </div>
     </div>
 
-    <script src="../js/responsive-device.js?v=0.6.1"></script>
-    <script src="../js/theme.js?v=0.6.1"></script>
-    <script src="../js/users-mock.js?v=0.6.1"></script>
-    <script src="../js/academic-store.js?v=0.6.1"></script>
-    <script src="../js/sidebar.js?v=0.6.1"></script>
-    <script src="nube.js?v=0.6.1"></script>
+    <script src="../js/responsive-device.js?v=0.8.0"></script>
+    <script src="../js/theme.js?v=0.8.0"></script>
+    <script src="../js/users-mock.js?v=0.8.0"></script>
+    <script src="../js/academic-store.js?v=0.8.0"></script>
+    <script src="../js/notifications.js?v=0.8.0"></script>
+    <script src="../js/sidebar.js?v=0.8.0"></script>
+    <script src="nube.js?v=0.8.0"></script>
 </body>
 </html>
