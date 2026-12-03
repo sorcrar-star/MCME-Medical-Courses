@@ -1,12 +1,16 @@
 /* ==========================================================================
-   MCME Medical Courses - Controlador del Hub de Cursos, Tareas y Calificaciones
+   MCME Medical Courses - Controlador del Hub de Cursos, Tareas y Libros
    Archivo: cursos/cursos.js
-   Versión: v0.9.1
+   Versión: v1.0.0
+   Propósito: Integrar vinculación de libros de la Librería (temporal o
+              permanente por libro) y botón "Agrega los libros a tu librería"
+              para desbloqueo automático del estudiante inscrito.
    ========================================================================== */
 
 (function initCoursesHubModule() {
     const SESSION_STORAGE_KEY = "mcme_active_session_v1";
     const store = window.MCME_ACADEMIC_STORE;
+    const libStore = window.MCME_LIBRARY_STORE;
 
     function getSession() {
         try {
@@ -62,6 +66,7 @@
     const courseLogoPreviewImg = document.getElementById("courseLogoPreviewImg");
     const courseLogoFileName = document.getElementById("courseLogoFileName");
     const clearCourseLogoBtn = document.getElementById("clearCourseLogoBtn");
+    const courseLibraryBooksPicker = document.getElementById("courseLibraryBooksPicker");
 
     const cTagSearchInput = document.getElementById("cTagSearchInput");
     const selectedTagsContainer = document.getElementById("selectedTagsContainer");
@@ -184,9 +189,7 @@
             }
 
             if (file.size > 2.4 * 1024 * 1024) {
-                return reject(
-                    new Error("En modo local sin servidor el archivo debe pesar menos de 2.4 MB.")
-                );
+                return reject(new Error("En modo local sin servidor el archivo debe pesar menos de 2.4 MB."));
             }
 
             const reader = new FileReader();
@@ -208,13 +211,52 @@
         pendingReqCount.textContent = String(pending.length);
     }
 
+    /* ==========================================================================
+       RENDERIZADOR DEL SELECTOR "VINCULAR LIBROS DE LIBRERÍA" EN CREAR CURSO
+       ========================================================================== */
+    function renderLibraryBooksPickerInModal() {
+        if (!courseLibraryBooksPicker || !libStore) return;
+        const books = libStore.getBooks();
+
+        if (books.length === 0) {
+            courseLibraryBooksPicker.innerHTML = `<p style="font-size:0.8rem; color:var(--text-muted);">Aún no hay libros cargados en la Librería.</p>`;
+            return;
+        }
+
+        courseLibraryBooksPicker.innerHTML = books
+            .map(
+                (bk) => `
+                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:10px 13px; border-radius:12px; background:var(--bg-input); border:1px solid var(--border-subtle);">
+                    <label style="display:flex; align-items:center; gap:9px; cursor:pointer; font-weight:600; font-size:0.84rem;">
+                        <input type="checkbox" data-pick-book="${bk.id}" />
+                        <span>📖 ${escapeHTML(bk.title)} <small style="color:var(--text-muted);">(${escapeHTML(bk.branch)})</small></span>
+                    </label>
+                    <select class="b-select" data-pick-duration="${bk.id}" style="max-width:230px; padding:6px 10px; font-size:0.78rem;">
+                        <option value="temporary">Acceso Temporal (Fin del curso)</option>
+                        <option value="permanent">Acceso Permanente</option>
+                    </select>
+                </div>
+            `
+            )
+            .join("");
+    }
+
+    function collectLinkedLibraryBooksFromModal() {
+        if (!courseLibraryBooksPicker) return [];
+        const checks = Array.from(courseLibraryBooksPicker.querySelectorAll("input[data-pick-book]:checked"));
+        return checks.map((cb) => {
+            const bookId = cb.getAttribute("data-pick-book");
+            const sel = courseLibraryBooksPicker.querySelector(`select[data-pick-duration="${bookId}"]`);
+            return {
+                bookId,
+                grantDuration: sel ? sel.value : "temporary"
+            };
+        });
+    }
+
     function appendQuizQuestionCard(containerEl, initialData) {
         if (!containerEl) return;
-        const qData = initialData || {
-            question: "",
-            options: ["", "", "", ""],
-            correctIndex: 0
-        };
+        const qData = initialData || { question: "", options: ["", "", "", ""], correctIndex: 0 };
 
         const wrapper = document.createElement("div");
         wrapper.className = "quiz-question-card";
@@ -249,12 +291,10 @@
         if (!containerEl) return [];
         const cards = Array.from(containerEl.querySelectorAll(".quiz-question-card"));
         const result = [];
-
         cards.forEach((card) => {
             const qText = card.querySelector("[data-q-text]").value.trim();
             const opts = [0, 1, 2, 3].map((i) => card.querySelector(`[data-q-opt="${i}"]`).value.trim());
             const correctIdx = Number(card.querySelector("[data-q-correct]").value) || 0;
-
             if (qText && opts.filter(Boolean).length >= 2) {
                 result.push({
                     question: qText,
@@ -296,10 +336,7 @@
         const enrollStatus = !isTeacher
             ? store.getStudentEnrollmentStatus(course.id, session.email)
             : "teacher";
-
-        const studentAvg = !isTeacher
-            ? store.getStudentCourseAverage(course.id, session.email)
-            : null;
+        const studentAvg = !isTeacher ? store.getStudentCourseAverage(course.id, session.email) : null;
 
         let actionHTML = "";
         if (isTeacher || enrollStatus === "approved") {
@@ -387,38 +424,30 @@
             otherList = filtered.filter((c) => !activeList.includes(c));
         }
 
-        if (activeCoursesGrid) {
-            activeCoursesGrid.innerHTML = "";
-            if (activeList.length === 0) {
-                activeCoursesGrid.innerHTML = `
-                    <div class="soft-pending-box" style="grid-column: 1 / -1;">
-                        <span class="soft-pending-box__title">Sin cursos activos todavía</span>
-                        <p class="soft-pending-box__note">
-                            ${
-                                isTeacher
-                                    ? "Pulsa '+ Crear curso' arriba a la derecha para publicar tu primer curso o laboratorio."
-                                    : "Explora abajo las recomendaciones y solicita inscripción."
-                            }
-                        </p>
-                    </div>
-                `;
-            } else {
-                activeList.forEach((c) => activeCoursesGrid.appendChild(buildCourseCardElement(c)));
-            }
+        activeCoursesGrid.innerHTML = "";
+        if (activeList.length === 0) {
+            activeCoursesGrid.innerHTML = `
+                <div class="soft-pending-box" style="grid-column: 1 / -1;">
+                    <span class="soft-pending-box__title">Sin cursos activos todavía</span>
+                    <p class="soft-pending-box__note">
+                        ${isTeacher ? "Pulsa '+ Crear curso' arriba a la derecha para publicar tu primer curso o laboratorio." : "Explora abajo las recomendaciones y solicita inscripción."}
+                    </p>
+                </div>
+            `;
+        } else {
+            activeList.forEach((c) => activeCoursesGrid.appendChild(buildCourseCardElement(c)));
         }
 
-        if (otherCoursesGrid) {
-            otherCoursesGrid.innerHTML = "";
-            if (otherList.length === 0) {
-                otherCoursesGrid.innerHTML = `
-                    <div class="soft-pending-box" style="grid-column: 1 / -1;">
-                        <span class="soft-pending-box__title">No hay otros cursos recomendados por mostrar</span>
-                        <p class="soft-pending-box__note">Los cursos adicionales aparecerán en esta sección.</p>
-                    </div>
-                `;
-            } else {
-                otherList.forEach((c) => otherCoursesGrid.appendChild(buildCourseCardElement(c)));
-            }
+        otherCoursesGrid.innerHTML = "";
+        if (otherList.length === 0) {
+            otherCoursesGrid.innerHTML = `
+                <div class="soft-pending-box" style="grid-column: 1 / -1;">
+                    <span class="soft-pending-box__title">No hay otros cursos recomendados por mostrar</span>
+                    <p class="soft-pending-box__note">Los cursos adicionales aparecerán en esta sección.</p>
+                </div>
+            `;
+        } else {
+            otherList.forEach((c) => otherCoursesGrid.appendChild(buildCourseCardElement(c)));
         }
     }
 
@@ -436,12 +465,10 @@
             try {
                 const dataUrl = await readFileFromDevice(file);
                 uploadedCourseLogoDataUrl = dataUrl;
-                if (courseLogoPreviewImg) {
-                    courseLogoPreviewImg.src = dataUrl;
-                    courseLogoPreviewImg.classList.add("is-visible");
-                }
-                if (courseLogoFileName) courseLogoFileName.textContent = file.name;
-                if (clearCourseLogoBtn) clearCourseLogoBtn.style.display = "inline-block";
+                courseLogoPreviewImg.src = dataUrl;
+                courseLogoPreviewImg.classList.add("is-visible");
+                courseLogoFileName.textContent = file.name;
+                clearCourseLogoBtn.style.display = "inline-block";
             } catch (err) {
                 showToast("error", err.message || "No se pudo leer la imagen.");
             }
@@ -451,20 +478,15 @@
     if (clearCourseLogoBtn) {
         clearCourseLogoBtn.addEventListener("click", () => {
             uploadedCourseLogoDataUrl = "";
-            if (cLogoFileInput) cLogoFileInput.value = "";
-            if (courseLogoPreviewImg) {
-                courseLogoPreviewImg.src = "";
-                courseLogoPreviewImg.classList.remove("is-visible");
-            }
-            if (courseLogoFileName) {
-                courseLogoFileName.textContent = "Ningún archivo seleccionado (se usará el vector elegido)";
-            }
+            cLogoFileInput.value = "";
+            courseLogoPreviewImg.src = "";
+            courseLogoPreviewImg.classList.remove("is-visible");
+            courseLogoFileName.textContent = "Ningún archivo seleccionado (se usará el vector elegido)";
             clearCourseLogoBtn.style.display = "none";
         });
     }
 
     function renderSelectedTags() {
-        if (!selectedTagsContainer) return;
         selectedTagsContainer.innerHTML = selectedTags
             .map(
                 (tag) => `
@@ -487,12 +509,9 @@
     }
 
     function renderTagSuggestions(query) {
-        if (!tagSuggestionsBar) return;
         const suggestions = store.getMedicalTagSuggestions(query, selectedTags);
         tagSuggestionsBar.innerHTML = suggestions
-            .map(
-                (sug) => `<button type="button" class="tag-suggestion-btn" data-add-tag="${escapeHTML(sug)}">+ ${escapeHTML(sug)}</button>`
-            )
+            .map((sug) => `<button type="button" class="tag-suggestion-btn" data-add-tag="${escapeHTML(sug)}">+ ${escapeHTML(sug)}</button>`)
             .join("");
 
         tagSuggestionsBar.querySelectorAll("[data-add-tag]").forEach((btn) => {
@@ -500,7 +519,7 @@
                 const tag = btn.getAttribute("data-add-tag");
                 if (!selectedTags.includes(tag)) {
                     selectedTags.push(tag);
-                    if (cTagSearchInput) cTagSearchInput.value = "";
+                    cTagSearchInput.value = "";
                     renderSelectedTags();
                     renderTagSuggestions("");
                 }
@@ -537,9 +556,7 @@
     if (cTitleInput) {
         cTitleInput.addEventListener("input", () => {
             matchedTemplate = store.findCourseTemplateByTitle(cTitleInput.value);
-            if (templateDetectedBanner) {
-                templateDetectedBanner.classList.toggle("is-visible", Boolean(matchedTemplate));
-            }
+            templateDetectedBanner.classList.toggle("is-visible", Boolean(matchedTemplate));
         });
     }
 
@@ -557,37 +574,29 @@
             document.getElementById("cSyllabusInput").value = matchedTemplate.syllabus;
             document.getElementById("cOutcomesInput").value = matchedTemplate.learningOutcomes;
             document.getElementById("cSupportLinksInput").value = (matchedTemplate.supportLinks || []).join("\n");
-            document.getElementById("cLibraryLinksInput").value = (matchedTemplate.libraryLinks || []).join("\n");
 
-            if (matchedTemplate.customImageUrl) {
-                uploadedCourseLogoDataUrl = matchedTemplate.customImageUrl;
-                if (courseLogoPreviewImg) {
-                    courseLogoPreviewImg.src = uploadedCourseLogoDataUrl;
-                    courseLogoPreviewImg.classList.add("is-visible");
-                }
-            }
             selectedTags = [...(matchedTemplate.tags || [])];
             selectedIconKey = matchedTemplate.iconKey || "cardio";
             renderSelectedTags();
             templateDetectedBanner.classList.remove("is-visible");
-            showToast("info", "Plantilla cargada. Define las nuevas fechas y edita el temario si lo deseas.");
+            showToast("info", "Plantilla cargada. Define fechas y ajusta el temario.");
         });
     }
 
     function openCreateModal() {
-        if (!createCourseModal) return;
         selectedTags = [];
         uploadedCourseLogoDataUrl = "";
-        if (courseQuizQuestionsList) courseQuizQuestionsList.innerHTML = "";
-        if (courseInitialQuizBox) courseInitialQuizBox.style.display = "none";
-        if (cIncludeQuizCheck) cIncludeQuizCheck.checked = false;
+        courseQuizQuestionsList.innerHTML = "";
+        courseInitialQuizBox.style.display = "none";
+        cIncludeQuizCheck.checked = false;
         renderSelectedTags();
         renderTagSuggestions("");
+        renderLibraryBooksPickerInModal();
         createCourseModal.classList.add("is-open");
     }
 
     function closeCreateModal() {
-        if (createCourseModal) createCourseModal.classList.remove("is-open");
+        createCourseModal.classList.remove("is-open");
     }
 
     if (openCreateCourseBtn) openCreateCourseBtn.addEventListener("click", openCreateModal);
@@ -598,7 +607,7 @@
         createCourseForm.addEventListener("submit", (event) => {
             event.preventDefault();
             const supportRaw = document.getElementById("cSupportLinksInput").value;
-            const libraryRaw = document.getElementById("cLibraryLinksInput").value;
+            const linkedBookSelections = collectLinkedLibraryBooksFromModal();
 
             let initialQuiz = null;
             if (cIncludeQuizCheck && cIncludeQuizCheck.checked) {
@@ -632,7 +641,7 @@
                 syllabus: document.getElementById("cSyllabusInput").value,
                 learningOutcomes: document.getElementById("cOutcomesInput").value,
                 supportLinks: supportRaw.split("\n").map((s) => s.trim()).filter(Boolean),
-                libraryLinks: libraryRaw.split("\n").map((s) => s.trim()).filter(Boolean),
+                libraryLinks: [],
                 initialQuiz
             };
 
@@ -641,6 +650,11 @@
             if (!res.ok) {
                 showToast("error", res.message);
                 return;
+            }
+
+            // Vincula formalmente cada libro seleccionado con su duración Temporal o Permanente
+            if (libStore && linkedBookSelections.length > 0) {
+                libStore.linkMultipleBooksToCourse(res.course.id, linkedBookSelections);
             }
 
             createCourseForm.reset();
@@ -652,7 +666,6 @@
     }
 
     function renderEnrollmentRequestsModal() {
-        if (!enrollRequestsBody) return;
         const pending = store.getPendingEnrollmentRequests(session.email);
         updatePendingCounter();
 
@@ -707,9 +720,7 @@
 
     function buildAcceptAttrFromFormats(formats) {
         const list = [];
-        if (formats.includes("docs")) {
-            list.push(".doc,.docx,.pdf,.csv,.pptx,.ppt,.xlsx,.xls,.txt");
-        }
+        if (formats.includes("docs")) list.push(".doc,.docx,.pdf,.csv,.pptx,.ppt,.xlsx,.xls,.txt");
         if (formats.includes("images")) list.push("image/*");
         if (formats.includes("video")) list.push("video/*");
         if (formats.includes("audio")) list.push("audio/*");
@@ -717,23 +728,17 @@
     }
 
     function openQuickSubmissionsModal(courseId, moduleIdOptional, customTitle) {
-        if (!submissionsQuickModal || !submissionsQuickBody) return;
         submissionsQuickTitle.textContent = customTitle || "Tareas entregadas";
-
         let subs = store.getSubmissionsForCourse(courseId, moduleIdOptional);
         if (!isTeacher) {
-            subs = subs.filter(
-                (s) => String(s.studentEmail).toLowerCase() === String(session.email).toLowerCase()
-            );
+            subs = subs.filter((s) => String(s.studentEmail).toLowerCase() === String(session.email).toLowerCase());
         }
 
         if (subs.length === 0) {
             submissionsQuickBody.innerHTML = `
                 <div class="soft-pending-box">
                     <span class="soft-pending-box__title">Sin tareas entregadas aquí todavía</span>
-                    <p class="soft-pending-box__note">
-                        ${isTeacher ? "Cuando los alumnos suban documentos o respondan formularios aparecerán aquí." : "Aún no has realizado entregas en esta sección."}
-                    </p>
+                    <p class="soft-pending-box__note">Aún no se registran entregas en esta sección.</p>
                 </div>
             `;
             submissionsQuickModal.classList.add("is-open");
@@ -749,28 +754,16 @@
                             <div>
                                 <strong>${escapeHTML(sub.assignmentTitle)}</strong>
                                 <span style="font-size:0.76rem; color:var(--text-muted); display:block;">
-                                    ${escapeHTML(sub.moduleTitle)} · Alumno: <strong>${escapeHTML(sub.studentName)}</strong> (${escapeHTML(sub.studentEmail)}) · ${sub.submittedAtLabel}
+                                    ${escapeHTML(sub.moduleTitle)} · Alumno: <strong>${escapeHTML(sub.studentName)}</strong> · ${sub.submittedAtLabel}
                                 </span>
                             </div>
                             <span class="c-pill ${isGraded ? "c-pill--presencial" : "c-pill--warning"}">
                                 ${isGraded ? `✓ Calificada: ${sub.grade} / 10` : "⏳ Por calificar"}
                             </span>
                         </div>
-
                         ${sub.textResponse ? `<p style="font-size:0.84rem; background:var(--bg-input); padding:10px; border-radius:10px;">${escapeHTML(sub.textResponse)}</p>` : ""}
-
-                        ${
-                            sub.fileDataUrl
-                                ? `<div><a href="${sub.fileDataUrl}" download="${escapeHTML(sub.fileName || "entrega")}" class="btn btn--secondary btn--sm">📎 Revisar / Descargar archivo (${escapeHTML(sub.fileName)})</a></div>`
-                                : ""
-                        }
-
-                        ${
-                            sub.teacherFeedback
-                                ? `<p style="font-size:0.82rem; color:var(--text-secondary);"><strong>Comentario del profesor:</strong> ${escapeHTML(sub.teacherFeedback)}</p>`
-                                : ""
-                        }
-
+                        ${sub.fileDataUrl ? `<div><a href="${sub.fileDataUrl}" download="${escapeHTML(sub.fileName || "entrega")}" class="btn btn--secondary btn--sm">📎 Revisar / Descargar (${escapeHTML(sub.fileName)})</a></div>` : ""}
+                        ${sub.teacherFeedback ? `<p style="font-size:0.82rem; color:var(--text-secondary);"><strong>Comentario:</strong> ${escapeHTML(sub.teacherFeedback)}</p>` : ""}
                         ${
                             isTeacher
                                 ? `
@@ -806,9 +799,7 @@
 
     if (openCourseSubmissionsQuickBtn) {
         openCourseSubmissionsQuickBtn.addEventListener("click", () => {
-            if (openedCourseId) {
-                openQuickSubmissionsModal(openedCourseId, null, "Tareas entregadas del curso");
-            }
+            if (openedCourseId) openQuickSubmissionsModal(openedCourseId, null, "Tareas entregadas del curso");
         });
     }
     if (closeSubmissionsQuickBtn) {
@@ -841,177 +832,22 @@
         });
     }
 
-    function buildAssignmentZoneHTML(course, mod) {
-        if (!mod.assignment || !mod.assignment.enabled) return "";
-
-        const a = mod.assignment;
-        const moduleSubs = store.getSubmissionsForCourse(course.id, mod.id);
-
-        if (isTeacher) {
-            const pendingCount = moduleSubs.filter((s) => s.status !== "graded").length;
-            const gradedCount = moduleSubs.filter((s) => s.status === "graded").length;
-
-            const selectorGradingHTML =
-                moduleSubs.length > 0
-                    ? `
-                    <div class="submission-box">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                            <strong style="font-size:0.86rem;">Calificar entrega directamente en este módulo</strong>
-                            <span style="font-size:0.76rem; color:var(--text-muted);">${pendingCount} por calificar · ${gradedCount} calificadas</span>
-                        </div>
-
-                        <div id="previewSelectedSub_${mod.id}" style="font-size:0.82rem; color:var(--text-secondary);"></div>
-
-                        <form class="teacher-quick-grader" data-inline-grade-mod="${mod.id}">
-                            <select class="b-select" data-student-sub-select="${mod.id}" required>
-                                ${moduleSubs
-                                    .map(
-                                        (s) => `
-                                    <option value="${s.id}">
-                                        ${escapeHTML(s.studentName)} (${s.status === "graded" ? `Calif: ${s.grade}` : "Por calificar"})
-                                    </option>
-                                `
-                                    )
-                                    .join("")}
-                            </select>
-                            <input type="number" class="b-input" data-inline-score min="1" max="10" step="0.1" placeholder="Nota 1-10" required />
-                            <input type="text" class="b-input" data-inline-comment placeholder="Comentario para el alumno..." />
-                            <button type="submit" class="btn btn--primary btn--sm">Calificar</button>
-                        </form>
-                    </div>
-                `
-                    : `<p style="font-size:0.82rem; color:var(--text-secondary);">Aún ningún alumno ha enviado esta tarea.</p>`;
-
-            return `
-                <div class="assignment-zone">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                        <div>
-                            <span class="c-pill">${a.mode === "quiz" ? "⚡ Formulario Autocalificable" : "📎 Entrega de Tarea / Documento"}</span>
-                            <h4 style="font-size:1rem; font-weight:800; margin-top:4px;">${escapeHTML(a.title)}</h4>
-                            ${a.instructions ? `<p style="font-size:0.82rem; color:var(--text-secondary);">${escapeHTML(a.instructions)}</p>` : ""}
-                        </div>
-                        <button type="button" class="btn btn--secondary btn--sm" data-open-mod-subs="${mod.id}">
-                            📂 Ver entregas (${moduleSubs.length})
-                        </button>
-                    </div>
-                    ${selectorGradingHTML}
-                </div>
-            `;
-        }
-
-        const mySub = store.getStudentSubmissionForModule(course.id, mod.id, session.email);
-
-        if (mySub) {
-            return `
-                <div class="assignment-zone">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                        <div>
-                            <span class="c-pill">Tu Tarea Entregada</span>
-                            <h4 style="font-size:1rem; font-weight:800; margin-top:4px;">${escapeHTML(a.title)}</h4>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                            ${
-                                mySub.status === "graded"
-                                    ? `<span class="grade-badge-large">⭐ Calificación: ${mySub.grade} / 10</span>`
-                                    : `<span class="c-pill c-pill--warning">⏳ Entregada · Pendiente por calificar</span>`
-                            }
-                            <button type="button" class="btn btn--secondary btn--sm" data-open-mod-subs="${mod.id}">
-                                Ver mi tarea entregada
-                            </button>
-                        </div>
-                    </div>
-                    ${
-                        mySub.teacherFeedback
-                            ? `<div class="submission-box"><strong>Comentario del profesor:</strong> <p style="font-size:0.85rem;">${escapeHTML(mySub.teacherFeedback)}</p></div>`
-                            : ""
-                    }
-                </div>
-            `;
-        }
-
-        if (a.mode === "quiz") {
-            const questionsHTML = (a.questions || [])
-                .map(
-                    (q, qIdx) => `
-                    <div class="submission-box">
-                        <strong style="font-size:0.88rem;">${qIdx + 1}. ${escapeHTML(q.question)}</strong>
-                        <div style="display:flex; flex-direction:column; gap:6px; margin-top:4px;">
-                            ${q.options
-                                .map(
-                                    (opt, oIdx) => `
-                                <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; cursor:pointer;">
-                                    <input type="radio" name="quiz_${mod.id}_q_${qIdx}" value="${oIdx}" required />
-                                    <span>${escapeHTML(opt)}</span>
-                                </label>
-                            `
-                                )
-                                .join("")}
-                        </div>
-                    </div>
-                `
-                )
-                .join("");
-
-            return `
-                <div class="assignment-zone">
-                    <div>
-                        <span class="c-pill">⚡ Formulario Autocalificable</span>
-                        <h4 style="font-size:1rem; font-weight:800; margin-top:4px;">${escapeHTML(a.title)}</h4>
-                        ${a.instructions ? `<p style="font-size:0.82rem; color:var(--text-secondary);">${escapeHTML(a.instructions)}</p>` : ""}
-                    </div>
-                    <form data-student-quiz-form="${mod.id}" style="display:flex; flex-direction:column; gap:10px;">
-                        ${questionsHTML}
-                        <button type="submit" class="btn btn--primary btn--sm" style="width:fit-content;">
-                            Enviar respuestas y obtener calificación
-                        </button>
-                    </form>
-                </div>
-            `;
-        }
-
-        const formats = a.allowedFormats || ["docs", "images", "text"];
-        const acceptAttr = buildAcceptAttrFromFormats(formats);
-        const allowFile = formats.some((f) => f !== "text");
-        const allowText = formats.includes("text");
-
-        return `
-            <div class="assignment-zone">
-                <div>
-                    <span class="c-pill">📝 Tarea Solicitada</span>
-                    <h4 style="font-size:1rem; font-weight:800; margin-top:4px;">${escapeHTML(a.title)}</h4>
-                    ${a.instructions ? `<p style="font-size:0.82rem; color:var(--text-secondary);">${escapeHTML(a.instructions)}</p>` : ""}
-                </div>
-
-                <form data-student-upload-form="${mod.id}" style="display:flex; flex-direction:column; gap:10px;">
-                    ${
-                        allowText
-                            ? `<textarea class="b-textarea" data-upload-text placeholder="Escribe aquí el desarrollo o notas de tu tarea..."></textarea>`
-                            : ""
-                    }
-                    ${
-                        allowFile
-                            ? `
-                            <div class="local-file-drop" style="background:var(--bg-surface);">
-                                <div>
-                                    <strong style="font-size:0.82rem; display:block;">Adjuntar desde tu PC o Celular</strong>
-                                    <span style="font-size:0.74rem; color:var(--text-muted);" data-file-label="${mod.id}">
-                                        Soporta DOC, DOCX, CSV, PPTX, PDF, Imágenes, Audio o Video
-                                    </span>
-                                </div>
-                                <label class="btn btn--secondary btn--sm" style="cursor:pointer; margin:0;">
-                                    📎 Seleccionar archivo
-                                    <input type="file" data-upload-file="${mod.id}" accept="${acceptAttr}" style="display:none;" />
-                                </label>
-                            </div>
-                        `
-                            : ""
-                    }
-                    <button type="submit" class="btn btn--primary btn--sm" style="width:fit-content;">
-                        Entregar tarea al profesor
-                    </button>
-                </form>
-            </div>
-        `;
+    function getCourseLinkedBooksMerged(course) {
+        const fromCourse = Array.isArray(course.linkedLibraryBooks) ? course.linkedLibraryBooks : [];
+        const fromLib = libStore
+            ? libStore
+                  .getBooks()
+                  .filter((b) => (b.linkedCourses || []).some((lc) => lc.courseId === course.id))
+                  .map((b) => {
+                      const rel = b.linkedCourses.find((lc) => lc.courseId === course.id);
+                      return { bookId: b.id, bookTitle: b.title, grantDuration: rel.grantDuration };
+                  })
+            : [];
+        const map = {};
+        [...fromCourse, ...fromLib].forEach((x) => {
+            map[x.bookId] = x;
+        });
+        return Object.values(map);
     }
 
     function renderCourseDetail() {
@@ -1021,6 +857,41 @@
         const enrolledStudents = store.getEnrolledStudentsForCourse(course.id);
         const isPresencial = course.modality === "Presencial";
         const studentAvg = !isTeacher ? store.getStudentCourseAverage(course.id, session.email) : null;
+
+        const linkedBooks = getCourseLinkedBooksMerged(course);
+        const alreadyUnlocked =
+            !isTeacher && libStore ? libStore.hasStudentUnlockedCourseBooks(session.email, course.id) : false;
+
+        let courseBooksBannerHTML = "";
+        if (linkedBooks.length > 0) {
+            courseBooksBannerHTML = `
+                <div class="module-zoom-banner" style="background: var(--brand-gradient-soft); border-color: var(--border-strong);">
+                    <div>
+                        <strong style="font-size: 0.92rem;">📚 Libros oficiales incluidos en este curso (${linkedBooks.length})</strong>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary);">
+                            ${linkedBooks
+                                .map(
+                                    (b) =>
+                                        `${escapeHTML(b.bookTitle)} (${
+                                            b.grantDuration === "permanent" ? "Permanente" : "Temporal durante el curso"
+                                        })`
+                                )
+                                .join(" · ")}
+                        </p>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        ${
+                            !isTeacher
+                                ? `<button type="button" id="unlockCourseBooksBtn" class="btn btn--primary btn--sm">
+                                    ${alreadyUnlocked ? "✓ Libros agregados · Sincronizar" : "📖 Agrega los libros a tu librería"}
+                                   </button>`
+                                : ""
+                        }
+                        <a href="../libreria/libreria.html" class="btn btn--secondary btn--sm" style="text-decoration:none;">Ir a Librería →</a>
+                    </div>
+                </div>
+            `;
+        }
 
         courseHeroContainer.innerHTML = `
             <div class="hub-course-card__top">
@@ -1039,20 +910,20 @@
                 </div>
             </div>
 
+            ${courseBooksBannerHTML}
+
             ${course.syllabus ? `<p style="font-size:0.86rem; color:var(--text-secondary);"><strong>Temario:</strong> ${escapeHTML(course.syllabus)}</p>` : ""}
             ${course.learningOutcomes ? `<p style="font-size:0.86rem; color:var(--text-secondary);"><strong>Qué aprenderás:</strong> ${escapeHTML(course.learningOutcomes)}</p>` : ""}
-
-            ${
-                (course.supportLinks || []).length > 0 || (course.libraryLinks || []).length > 0
-                    ? `
-                <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                    ${(course.supportLinks || []).map((l) => `<a href="${escapeHTML(l)}" target="_blank" rel="noopener" class="btn-see-more">🔗 Material de apoyo</a>`).join("")}
-                    ${(course.libraryLinks || []).map((b) => `<a href="../libreria/libreria.html" class="btn-see-more">📖 Librería: ${escapeHTML(b)}</a>`).join("")}
-                </div>
-            `
-                    : ""
-            }
         `;
+
+        const unlockBtn = document.getElementById("unlockCourseBooksBtn");
+        if (unlockBtn && libStore) {
+            unlockBtn.addEventListener("click", () => {
+                const res = libStore.unlockCourseBooksForStudent(session.email, course.id);
+                showToast(res.ok ? "success" : "error", res.message);
+                if (res.ok) renderCourseDetail();
+            });
+        }
 
         const modules = course.modules || [];
         if (modules.length === 0) {
@@ -1116,7 +987,6 @@
             }
 
             const alreadyInCalendar = store.isZoomScheduledForModule(session.email, course.id, mod.id);
-
             const zoomHTML = mod.zoomSession
                 ? `
                 <div class="module-zoom-banner">
@@ -1183,6 +1053,125 @@
         bindModuleInteractiveEvents(course);
     }
 
+    function buildAssignmentZoneHTML(course, mod) {
+        if (!mod.assignment || !mod.assignment.enabled) return "";
+        const a = mod.assignment;
+        const moduleSubs = store.getSubmissionsForCourse(course.id, mod.id);
+
+        if (isTeacher) {
+            const pendingCount = moduleSubs.filter((s) => s.status !== "graded").length;
+            const gradedCount = moduleSubs.filter((s) => s.status === "graded").length;
+            const selectorGradingHTML =
+                moduleSubs.length > 0
+                    ? `
+                    <div class="submission-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <strong style="font-size:0.86rem;">Calificar entrega directamente en este módulo</strong>
+                            <span style="font-size:0.76rem; color:var(--text-muted);">${pendingCount} por calificar · ${gradedCount} calificadas</span>
+                        </div>
+                        <div id="previewSelectedSub_${mod.id}" style="font-size:0.82rem; color:var(--text-secondary);"></div>
+                        <form class="teacher-quick-grader" data-inline-grade-mod="${mod.id}">
+                            <select class="b-select" data-student-sub-select="${mod.id}" required>
+                                ${moduleSubs
+                                    .map(
+                                        (s) => `<option value="${s.id}">${escapeHTML(s.studentName)} (${s.status === "graded" ? `Calif: ${s.grade}` : "Por calificar"})</option>`
+                                    )
+                                    .join("")}
+                            </select>
+                            <input type="number" class="b-input" data-inline-score min="1" max="10" step="0.1" placeholder="Nota 1-10" required />
+                            <input type="text" class="b-input" data-inline-comment placeholder="Comentario para el alumno..." />
+                            <button type="submit" class="btn btn--primary btn--sm">Calificar</button>
+                        </form>
+                    </div>
+                `
+                    : `<p style="font-size:0.82rem; color:var(--text-secondary);">Aún ningún alumno ha enviado esta tarea.</p>`;
+
+            return `
+                <div class="assignment-zone">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <div>
+                            <span class="c-pill">${a.mode === "quiz" ? "⚡ Formulario Autocalificable" : "📎 Entrega de Tarea / Documento"}</span>
+                            <h4 style="font-size:1rem; font-weight:800; margin-top:4px;">${escapeHTML(a.title)}</h4>
+                        </div>
+                        <button type="button" class="btn btn--secondary btn--sm" data-open-mod-subs="${mod.id}">📂 Ver entregas (${moduleSubs.length})</button>
+                    </div>
+                    ${selectorGradingHTML}
+                </div>
+            `;
+        }
+
+        const mySub = store.getStudentSubmissionForModule(course.id, mod.id, session.email);
+        if (mySub) {
+            return `
+                <div class="assignment-zone">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <div>
+                            <span class="c-pill">Tu Tarea Entregada</span>
+                            <h4 style="font-size:1rem; font-weight:800; margin-top:4px;">${escapeHTML(a.title)}</h4>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            ${mySub.status === "graded" ? `<span class="grade-badge-large">⭐ Calificación: ${mySub.grade} / 10</span>` : `<span class="c-pill c-pill--warning">⏳ Pendiente por calificar</span>`}
+                            <button type="button" class="btn btn--secondary btn--sm" data-open-mod-subs="${mod.id}">Ver mi entrega</button>
+                        </div>
+                    </div>
+                    ${mySub.teacherFeedback ? `<div class="submission-box"><strong>Comentario del profesor:</strong> <p style="font-size:0.85rem;">${escapeHTML(mySub.teacherFeedback)}</p></div>` : ""}
+                </div>
+            `;
+        }
+
+        if (a.mode === "quiz") {
+            const questionsHTML = (a.questions || [])
+                .map(
+                    (q, qIdx) => `
+                    <div class="submission-box">
+                        <strong style="font-size:0.88rem;">${qIdx + 1}. ${escapeHTML(q.question)}</strong>
+                        <div style="display:flex; flex-direction:column; gap:6px; margin-top:4px;">
+                            ${q.options
+                                .map(
+                                    (opt, oIdx) => `<label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; cursor:pointer;"><input type="radio" name="quiz_${mod.id}_q_${qIdx}" value="${oIdx}" required /><span>${escapeHTML(opt)}</span></label>`
+                                )
+                                .join("")}
+                        </div>
+                    </div>
+                `
+                )
+                .join("");
+
+            return `
+                <div class="assignment-zone">
+                    <h4 style="font-size:1rem; font-weight:800;">⚡ ${escapeHTML(a.title)}</h4>
+                    <form data-student-quiz-form="${mod.id}" style="display:flex; flex-direction:column; gap:10px;">
+                        ${questionsHTML}
+                        <button type="submit" class="btn btn--primary btn--sm" style="width:fit-content;">Enviar respuestas</button>
+                    </form>
+                </div>
+            `;
+        }
+
+        const formats = a.allowedFormats || ["docs", "images", "text"];
+        const acceptAttr = buildAcceptAttrFromFormats(formats);
+        const allowFile = formats.some((f) => f !== "text");
+        const allowText = formats.includes("text");
+
+        return `
+            <div class="assignment-zone">
+                <h4 style="font-size:1rem; font-weight:800;">📝 ${escapeHTML(a.title)}</h4>
+                <form data-student-upload-form="${mod.id}" style="display:flex; flex-direction:column; gap:10px;">
+                    ${allowText ? `<textarea class="b-textarea" data-upload-text placeholder="Escribe aquí tu tarea..."></textarea>` : ""}
+                    ${
+                        allowFile
+                            ? `<div class="local-file-drop" style="background:var(--bg-surface);">
+                                <span style="font-size:0.78rem;" data-file-label="${mod.id}">Adjuntar desde PC o Celular</span>
+                                <label class="btn btn--secondary btn--sm" style="cursor:pointer; margin:0;">📎 Seleccionar archivo <input type="file" data-upload-file="${mod.id}" accept="${acceptAttr}" style="display:none;" /></label>
+                               </div>`
+                            : ""
+                    }
+                    <button type="submit" class="btn btn--primary btn--sm" style="width:fit-content;">Entregar tarea</button>
+                </form>
+            </div>
+        `;
+    }
+
     function bindModuleInteractiveEvents(course) {
         modulesListContainer.querySelectorAll("[data-edit-mod]").forEach((btn) => {
             btn.addEventListener("click", () => openModuleEditor(btn.getAttribute("data-edit-mod")));
@@ -1204,8 +1193,7 @@
         modulesListContainer.querySelectorAll("[data-open-mod-subs]").forEach((btn) => {
             btn.addEventListener("click", () => {
                 const modId = btn.getAttribute("data-open-mod-subs");
-                const mod = course.modules.find((m) => m.id === modId);
-                openQuickSubmissionsModal(course.id, modId, `Entregas · ${mod ? mod.title : ""}`);
+                openQuickSubmissionsModal(course.id, modId, "Entregas del módulo");
             });
         });
 
@@ -1214,41 +1202,31 @@
             const previewEl = document.getElementById(`previewSelectedSub_${modId}`);
             const form = selectEl.closest("form");
 
-            const syncSelectedStudentPreview = () => {
+            const syncPreview = () => {
                 const subs = store.getSubmissionsForCourse(course.id, modId);
                 const chosen = subs.find((s) => s.id === selectEl.value);
                 if (!chosen || !previewEl) return;
-
-                const scoreInput = form.querySelector("[data-inline-score]");
-                const commentInput = form.querySelector("[data-inline-comment]");
-                if (scoreInput) scoreInput.value = chosen.grade !== null ? chosen.grade : "";
-                if (commentInput) commentInput.value = chosen.teacherFeedback || "";
-
+                form.querySelector("[data-inline-score]").value = chosen.grade !== null ? chosen.grade : "";
+                form.querySelector("[data-inline-comment]").value = chosen.teacherFeedback || "";
                 previewEl.innerHTML = `
-                    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; background:var(--bg-input);">
-                        <span>Entrega de <strong>${escapeHTML(chosen.studentName)}</strong> (${chosen.submittedAtLabel})</span>
-                        ${
-                            chosen.fileDataUrl
-                                ? `<a href="${chosen.fileDataUrl}" download="${escapeHTML(chosen.fileName || "tarea")}" class="btn-see-more">📎 Cargar / Descargar: ${escapeHTML(chosen.fileName)}</a>`
-                                : ""
-                        }
-                        ${chosen.textResponse ? `<span style="width:100%;"><strong>Texto:</strong> ${escapeHTML(chosen.textResponse)}</span>` : ""}
+                    <div style="padding:8px 10px; border-radius:10px; background:var(--bg-input);">
+                        <span>Entrega de <strong>${escapeHTML(chosen.studentName)}</strong></span>
+                        ${chosen.fileDataUrl ? `<a href="${chosen.fileDataUrl}" download="${escapeHTML(chosen.fileName || "tarea")}" class="btn-see-more" style="margin-left:8px;">📎 Descargar: ${escapeHTML(chosen.fileName)}</a>` : ""}
                     </div>
                 `;
             };
-
-            selectEl.addEventListener("change", syncSelectedStudentPreview);
-            syncSelectedStudentPreview();
+            selectEl.addEventListener("change", syncPreview);
+            syncPreview();
         });
 
         modulesListContainer.querySelectorAll("[data-inline-grade-mod]").forEach((form) => {
             form.addEventListener("submit", (e) => {
                 e.preventDefault();
-                const subId = form.querySelector("select").value;
-                const scoreVal = form.querySelector("[data-inline-score]").value;
-                const commentVal = form.querySelector("[data-inline-comment]").value;
-
-                const res = store.gradeStudentSubmission(subId, scoreVal, commentVal);
+                const res = store.gradeStudentSubmission(
+                    form.querySelector("select").value,
+                    form.querySelector("[data-inline-score]").value,
+                    form.querySelector("[data-inline-comment]").value
+                );
                 showToast(res.ok ? "success" : "error", res.message);
                 if (res.ok) renderCourseDetail();
             });
@@ -1259,9 +1237,7 @@
                 const modId = fileInput.getAttribute("data-upload-file");
                 const lbl = modulesListContainer.querySelector(`[data-file-label="${modId}"]`);
                 const file = fileInput.files && fileInput.files[0];
-                if (lbl && file) {
-                    lbl.textContent = `Seleccionado: ${file.name} (${Math.round(file.size / 1024)} KB)`;
-                }
+                if (lbl && file) lbl.textContent = `Seleccionado: ${file.name}`;
             });
         });
 
@@ -1276,16 +1252,13 @@
                 let fileDataUrl = "";
                 let fileName = "";
                 let fileMime = "";
-                let fileSizeLabel = "";
-
                 if (file) {
                     try {
                         fileDataUrl = await readFileFromDevice(file);
                         fileName = file.name;
                         fileMime = file.type;
-                        fileSizeLabel = `${Math.round(file.size / 1024)} KB`;
                     } catch (err) {
-                        showToast("error", err.message || "Error al adjuntar archivo.");
+                        showToast("error", err.message);
                         return;
                     }
                 }
@@ -1298,10 +1271,8 @@
                     textResponse: textEl ? textEl.value : "",
                     fileDataUrl,
                     fileName,
-                    fileMime,
-                    fileSizeLabel
+                    fileMime
                 });
-
                 showToast(res.ok ? "success" : "error", res.message);
                 if (res.ok) renderCourseDetail();
             });
@@ -1312,13 +1283,10 @@
                 e.preventDefault();
                 const modId = form.getAttribute("data-student-quiz-form");
                 const mod = course.modules.find((m) => m.id === modId);
-                if (!mod || !mod.assignment) return;
-
                 const answers = (mod.assignment.questions || []).map((_, qIdx) => {
                     const checked = form.querySelector(`input[name="quiz_${modId}_q_${qIdx}"]:checked`);
                     return checked ? Number(checked.value) : -1;
                 });
-
                 const res = store.submitModuleQuizTask({
                     courseId: course.id,
                     moduleId: modId,
@@ -1326,7 +1294,6 @@
                     studentName: session.names,
                     answers
                 });
-
                 showToast(res.ok ? "success" : "error", res.message);
                 if (res.ok) renderCourseDetail();
             });
@@ -1343,12 +1310,7 @@
             btn.addEventListener("click", () => {
                 const modId = btn.getAttribute("data-verify-attendance");
                 const input = modulesListContainer.querySelector(`[data-attendance-input="${modId}"]`);
-                const res = store.verifyPresencialAttendanceCode(
-                    course.id,
-                    modId,
-                    session.email,
-                    input ? input.value : ""
-                );
+                const res = store.verifyPresencialAttendanceCode(course.id, modId, session.email, input ? input.value : "");
                 showToast(res.ok ? "success" : "error", res.message);
                 if (res.ok) renderCourseDetail();
             });
@@ -1375,31 +1337,26 @@
             form.addEventListener("submit", (e) => {
                 e.preventDefault();
                 const modId = form.getAttribute("data-comment-form");
-                const input = form.querySelector("input");
-                store.addModuleComment(course.id, modId, session.names, session.role, input.value);
+                store.addModuleComment(course.id, modId, session.names, session.role, form.querySelector("input").value);
                 renderCourseDetail();
             });
         });
     }
 
-    if (mHasAssignmentCheck && mAssignmentFieldsGroup) {
+    if (mHasAssignmentCheck) {
         mHasAssignmentCheck.addEventListener("change", () => {
             mAssignmentFieldsGroup.style.display = mHasAssignmentCheck.checked ? "grid" : "none";
         });
     }
-
     if (mAssignmentModeSelect) {
         mAssignmentModeSelect.addEventListener("change", () => {
             const isQuiz = mAssignmentModeSelect.value === "quiz";
-            if (mUploadFormatsBox) mUploadFormatsBox.style.display = isQuiz ? "none" : "flex";
-            if (mQuizBuilderBox) mQuizBuilderBox.style.display = isQuiz ? "flex" : "none";
-            if (isQuiz && moduleQuizQuestionsList && moduleQuizQuestionsList.children.length === 0) {
-                appendQuizQuestionCard(moduleQuizQuestionsList);
-            }
+            mUploadFormatsBox.style.display = isQuiz ? "none" : "flex";
+            mQuizBuilderBox.style.display = isQuiz ? "flex" : "none";
+            if (isQuiz && moduleQuizQuestionsList.children.length === 0) appendQuizQuestionCard(moduleQuizQuestionsList);
         });
     }
-
-    if (mHasZoomCheck && mZoomFieldsGroup) {
+    if (mHasZoomCheck) {
         mHasZoomCheck.addEventListener("change", () => {
             mZoomFieldsGroup.style.display = mHasZoomCheck.checked ? "grid" : "none";
         });
@@ -1407,11 +1364,10 @@
 
     function openModuleEditor(moduleId) {
         const course = store.getCourseById(openedCourseId);
-        if (!course || !moduleEditorModal) return;
-
+        if (!course) return;
         moduleEditorForm.reset();
         editModuleIdInput.value = moduleId || "";
-        if (moduleQuizQuestionsList) moduleQuizQuestionsList.innerHTML = "";
+        moduleQuizQuestionsList.innerHTML = "";
 
         if (moduleId) {
             const mod = (course.modules || []).find((m) => m.id === moduleId);
@@ -1420,28 +1376,20 @@
                 mTitleInput.value = mod.title;
                 mDescInput.value = mod.description;
                 mContentInput.value = mod.content || "";
-
                 if (mod.assignment && mod.assignment.enabled) {
                     mHasAssignmentCheck.checked = true;
                     mAssignmentFieldsGroup.style.display = "grid";
                     mAssignmentTitle.value = mod.assignment.title || "";
                     mAssignmentModeSelect.value = mod.assignment.mode || "upload";
                     mAssignmentInstructions.value = mod.assignment.instructions || "";
-
                     const isQuiz = mod.assignment.mode === "quiz";
                     mUploadFormatsBox.style.display = isQuiz ? "none" : "flex";
                     mQuizBuilderBox.style.display = isQuiz ? "flex" : "none";
-
-                    if (isQuiz) {
-                        (mod.assignment.questions || []).forEach((q) =>
-                            appendQuizQuestionCard(moduleQuizQuestionsList, q)
-                        );
-                    }
+                    if (isQuiz) (mod.assignment.questions || []).forEach((q) => appendQuizQuestionCard(moduleQuizQuestionsList, q));
                 } else {
                     mHasAssignmentCheck.checked = false;
                     mAssignmentFieldsGroup.style.display = "none";
                 }
-
                 if (mod.zoomSession) {
                     mHasZoomCheck.checked = true;
                     mZoomFieldsGroup.style.display = "grid";
@@ -1458,27 +1406,19 @@
             moduleModalHeading.textContent = "Crear nuevo módulo";
             mHasAssignmentCheck.checked = false;
             mAssignmentFieldsGroup.style.display = "none";
-            mUploadFormatsBox.style.display = "flex";
-            mQuizBuilderBox.style.display = "none";
             mHasZoomCheck.checked = false;
             mZoomFieldsGroup.style.display = "none";
         }
-
         moduleEditorModal.classList.add("is-open");
     }
 
     if (openAddModuleBtn) openAddModuleBtn.addEventListener("click", () => openModuleEditor(""));
-    if (closeModuleModalBtn) {
-        closeModuleModalBtn.addEventListener("click", () => moduleEditorModal.classList.remove("is-open"));
-    }
+    if (closeModuleModalBtn) closeModuleModalBtn.addEventListener("click", () => moduleEditorModal.classList.remove("is-open"));
 
     if (moduleEditorForm) {
         moduleEditorForm.addEventListener("submit", (e) => {
             e.preventDefault();
-            const checkedFormats = Array.from(
-                moduleEditorForm.querySelectorAll("input[name='mFormatOpt']:checked")
-            ).map((cb) => cb.value);
-
+            const checkedFormats = Array.from(moduleEditorForm.querySelectorAll("input[name='mFormatOpt']:checked")).map((cb) => cb.value);
             const res = store.saveOrUpdateModule(openedCourseId, {
                 id: editModuleIdInput.value || null,
                 title: mTitleInput.value,
@@ -1496,49 +1436,34 @@
                 zoomTime: mZoomTimeInput.value,
                 zoomDuration: mZoomDurationInput.value
             });
-
             if (!res.ok) {
                 showToast("error", res.message);
                 return;
             }
-
             moduleEditorModal.classList.remove("is-open");
             renderCourseDetail();
-            showToast("success", "Módulo guardado correctamente.");
+            showToast("success", "Módulo guardado.");
         });
     }
 
     function openAttendanceChecklistModal(course, modId) {
         pendingAttendanceModuleId = modId;
         const enrolled = store.getEnrolledStudentsForCourse(course.id);
-
-        if (enrolled.length === 0) {
-            attendanceStudentsChecklist.innerHTML = `<p style="font-size:0.84rem; color:var(--text-muted);">No hay alumnos inscritos aún.</p>`;
-        } else {
-            attendanceStudentsChecklist.innerHTML = enrolled
-                .map(
-                    (stu) => `
-                    <label style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:var(--bg-input); cursor:pointer;">
-                        <input type="checkbox" value="${escapeHTML(stu.studentEmail)}" checked />
-                        <span><strong>${escapeHTML(stu.studentName)}</strong> (${escapeHTML(stu.studentEmail)})</span>
-                    </label>
-                `
-                )
-                .join("");
-        }
+        attendanceStudentsChecklist.innerHTML =
+            enrolled.length === 0
+                ? `<p style="font-size:0.84rem; color:var(--text-muted);">No hay alumnos inscritos aún.</p>`
+                : enrolled
+                      .map(
+                          (stu) => `<label style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:var(--bg-input); cursor:pointer;"><input type="checkbox" value="${escapeHTML(stu.studentEmail)}" checked /><span><strong>${escapeHTML(stu.studentName)}</strong> (${escapeHTML(stu.studentEmail)})</span></label>`
+                      )
+                      .join("");
         attendanceModal.classList.add("is-open");
     }
 
-    if (closeAttendanceModalBtn) {
-        closeAttendanceModalBtn.addEventListener("click", () => attendanceModal.classList.remove("is-open"));
-    }
-
+    if (closeAttendanceModalBtn) closeAttendanceModalBtn.addEventListener("click", () => attendanceModal.classList.remove("is-open"));
     if (confirmAttendanceCloseBtn) {
         confirmAttendanceCloseBtn.addEventListener("click", () => {
-            const checkedEmails = Array.from(
-                attendanceStudentsChecklist.querySelectorAll("input[type='checkbox']:checked")
-            ).map((cb) => cb.value);
-
+            const checkedEmails = Array.from(attendanceStudentsChecklist.querySelectorAll("input[type='checkbox']:checked")).map((cb) => cb.value);
             store.finalizeCourseModule(openedCourseId, pendingAttendanceModuleId, checkedEmails);
             attendanceModal.classList.remove("is-open");
             renderCourseDetail();
@@ -1548,10 +1473,6 @@
 
     const params = new URLSearchParams(window.location.search);
     renderCatalog();
-
-    if (params.get("action") === "create" && isTeacher) {
-        openCreateModal();
-    } else if (params.get("course")) {
-        openCourseDetail(params.get("course"));
-    }
+    if (params.get("action") === "create" && isTeacher) openCreateModal();
+    else if (params.get("course")) openCourseDetail(params.get("course"));
 })();

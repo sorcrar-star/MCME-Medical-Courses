@@ -5,14 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Cursos y Módulos | MCME Medical Courses</title>
 
-    <link rel="stylesheet" href="../css/variables.css?v=0.9.1" />
-    <link rel="stylesheet" href="../css/base.css?v=0.9.1" />
-    <link rel="stylesheet" href="../css/buttons.css?v=0.9.1" />
-    <link rel="stylesheet" href="../css/sidebar.css?v=0.9.1" />
-    <link rel="stylesheet" href="../css/accordion.css?v=0.9.1" />
-    <link rel="stylesheet" href="../css/notifications.css?v=0.9.1" />
-    <link rel="stylesheet" href="cursos.css?v=0.9.1" />
-    <link rel="stylesheet" href="../css/responsive.css?v=0.9.1" />
+    <link rel="stylesheet" href="../css/variables.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/base.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/buttons.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/sidebar.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/accordion.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/notifications.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/book-overlay.css?v=1.0.0" />
+    <link rel="stylesheet" href="cursos.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/responsive.css?v=1.0.0" />
 </head>
 <body data-page="cursos">
     <div id="globalSidebarMount"></div>
@@ -54,21 +55,11 @@
                     <div class="courses-topbar__right">
                         <a href="../calendario/calendario.html" class="btn btn--secondary btn--sm" style="text-decoration:none;">📅 Calendario</a>
 
-                        <button
-                            type="button"
-                            id="openEnrollRequestsBtn"
-                            class="btn btn--secondary btn--sm"
-                            style="display: none;"
-                        >
+                        <button type="button" id="openEnrollRequestsBtn" class="btn btn--secondary btn--sm" style="display: none;">
                             Solicitudes (<span id="pendingReqCount">0</span>)
                         </button>
 
-                        <button
-                            type="button"
-                            id="openCreateCourseBtn"
-                            class="btn btn--primary btn--sm"
-                            style="display: none;"
-                        >
+                        <button type="button" id="openCreateCourseBtn" class="btn btn--primary btn--sm" style="display: none;">
                             + Crear curso
                         </button>
 
@@ -136,7 +127,7 @@
         </div>
     </div>
 
-    <!-- MODAL 1: CREAR CURSO O LABORATORIO -->
+    <!-- MODAL 1: CREAR CURSO O LABORATORIO (Con herramienta "Vincular libros" de Librería) -->
     <div id="createCourseModal" class="mcme-modal" aria-hidden="true">
         <div class="mcme-modal__dialog">
             <div class="mcme-modal__header">
@@ -260,14 +251,18 @@
                     <textarea id="cOutcomesInput" class="b-textarea" placeholder="Competencias clínicas que dominará el estudiante..."></textarea>
                 </div>
 
-                <div class="b-field">
-                    <label for="cSupportLinksInput">Material de apoyo (enlaces, 1 por línea)</label>
+                <div class="b-field builder-full">
+                    <label for="cSupportLinksInput">Material de apoyo externo (enlaces, 1 por línea)</label>
                     <textarea id="cSupportLinksInput" class="b-textarea" placeholder="https://guia-clinica.org/..."></textarea>
                 </div>
 
-                <div class="b-field">
-                    <label for="cLibraryLinksInput">Libros de nuestra Librería MCME (1 por línea)</label>
-                    <textarea id="cLibraryLinksInput" class="b-textarea" placeholder="Ej. Tratado de Fisiología Guyton"></textarea>
+                <!-- NUEVA HERRAMIENTA: VINCULAR LIBROS DE LA LIBRERÍA CON DURACIÓN POR LIBRO -->
+                <div class="b-field builder-full">
+                    <label style="color: var(--text-accent); font-size: 0.86rem;">📖 Vincular libros disponibles en la Librería MCME</label>
+                    <span style="font-size: 0.76rem; color: var(--text-secondary);">
+                        Marca los libros que desbloqueará este curso y elige por cada uno si el acceso del alumno será <strong>Temporal</strong> (hasta finalizar el curso, conservando siempre sus notas) o <strong>Permanente</strong>.
+                    </span>
+                    <div id="courseLibraryBooksPicker" style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;"></div>
                 </div>
 
                 <div class="b-field builder-full" style="flex-direction: row; align-items: center; gap: 8px;">
@@ -447,12 +442,15 @@
         </div>
     </div>
 
-    <script src="../js/responsive-device.js?v=0.9.1"></script>
-    <script src="../js/theme.js?v=0.9.1"></script>
-    <script src="../js/users-mock.js?v=0.9.1"></script>
-    <script src="../js/academic-store.js?v=0.9.1"></script>
-    <script src="../js/notifications.js?v=0.9.1"></script>
-    <script src="../js/sidebar.js?v=0.9.1"></script>
-    <script src="cursos.js?v=0.9.1"></script>
+    <script src="../js/responsive-device.js?v=1.0.0"></script>
+    <script src="../js/theme.js?v=1.0.0"></script>
+    <script src="../js/users-mock.js?v=1.0.0"></script>
+    <script src="../js/academic-store.js?v=1.0.0"></script>
+    <script src="../js/library-store.js?v=1.0.0"></script>
+    <script src="../js/app-bridge.js?v=1.0.0"></script>
+    <script src="../js/book-overlay.js?v=1.0.0"></script>
+    <script src="../js/notifications.js?v=1.0.0"></script>
+    <script src="../js/sidebar.js?v=1.0.0"></script>
+    <script src="cursos.js?v=1.0.0"></script>
 </body>
 </html>

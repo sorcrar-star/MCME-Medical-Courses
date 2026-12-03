@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Librería Médica Cloud | MCME Medical Courses</title>
+
+    <link rel="stylesheet" href="../css/variables.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/base.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/buttons.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/sidebar.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/accordion.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/notifications.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/book-overlay.css?v=1.0.0" />
+    <link rel="stylesheet" href="libreria.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/responsive.css?v=1.0.0" />
+</head>
+<body data-page="libreria">
+    <div id="globalSidebarMount"></div>
+
+    <div class="app-shell">
+        <div class="lib-main">
+            <header class="lib-topbar">
+                <div class="lib-topbar__inner">
+                    <div class="lib-topbar__left">
+                        <a href="../inicio/inicio.html" data-home-logo class="topbar-logo-home" title="Ir al Inicio">
+                            <svg style="width: 92px; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
+                                <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
+                                <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                                <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
+                                <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
+                            </svg>
+                        </a>
+
+                        <div id="globalNotificationsMount"></div>
+
+                        <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Abrir menú">
+                            <span class="sidebar-trigger-btn__bars" aria-hidden="true">
+                                <span></span><span></span><span></span>
+                            </span>
+                            <span>Menú</span>
+                            <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
+                        </button>
+                    </div>
+
+                    <div class="lib-search-wrap">
+                        <input
+                            type="search"
+                            id="libSearchInput"
+                            class="lib-search-input"
+                            placeholder="Buscar libros, ramas médicas, temas o contenido en notas..."
+                        />
+                    </div>
+
+                    <div class="lib-topbar__right">
+                        <!-- Solo visible para Profesores -->
+                        <button type="button" id="openUploadBookBtn" class="btn btn--primary btn--sm" style="display: none;">
+                            + Subir libro (PDF / Word)
+                        </button>
+
+                        <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
+                            <span id="themeIcon" aria-hidden="true">🌙</span>
+                            <span id="themeLabel">Modo oscuro</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="lib-content">
+                <div id="libToast" class="alert-banner" role="status" aria-live="polite"></div>
+
+                <!-- ==========================================================
+                     BARRA PRINCIPAL DE SECCIÓN (LIBROS vs NOTAS)
+                     ========================================================== -->
+                <div id="libHubControls" class="lib-mode-bar">
+                    <div class="lib-segmented" role="tablist">
+                        <button type="button" id="tabBooksHub" class="lib-seg-btn is-active">📖 Estantería de Libros</button>
+                        <button type="button" id="tabNotesHub" class="lib-seg-btn">📝 Mis Notas y Compartidos</button>
+                    </div>
+
+                    <select id="branchFilterSelect" class="l-select" style="max-width: 240px;">
+                        <option value="all">Todas las ramas médicas</option>
+                    </select>
+                </div>
+
+                <!-- ==========================================================
+                     VISTA 1: CATÁLOGO Y ESTANTERÍA DE LIBROS
+                     ========================================================== -->
+                <section id="booksShelfSection" style="display: flex; flex-direction: column; gap: 18px;">
+                    <div class="lib-pills-row" id="shelfCategoryPills">
+                        <button type="button" class="lib-filter-pill is-active" data-shelf="all">Todos</button>
+                        <button type="button" class="lib-filter-pill" data-shelf="continue">⏳ Continuar leyendo</button>
+                        <button type="button" class="lib-filter-pill" data-shelf="favorites">⭐ Favoritos</button>
+                        <button type="button" class="lib-filter-pill" data-shelf="saved">🔖 Guardados</button>
+                        <button type="button" class="lib-filter-pill" data-shelf="purchased">🛒 Comprados / Curso</button>
+                        <button type="button" class="lib-filter-pill" data-shelf="recommended">✨ Recomendados</button>
+                    </div>
+
+                    <div id="booksGridContainer" class="books-grid"></div>
+                </section>
+
+                <!-- ==========================================================
+                     VISTA 2: CENTRO DE NOTAS (PROPIAS, FAVORITAS Y COMPARTIDAS)
+                     ========================================================== -->
+                <section id="notesHubSection" style="display: none; flex-direction: column; gap: 18px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <div class="lib-pills-row" id="notesFilterPills">
+                            <button type="button" class="lib-filter-pill is-active" data-notefilter="own">Mis notas</button>
+                            <button type="button" class="lib-filter-pill" data-notefilter="favorites">⭐ Favoritas</button>
+                            <button type="button" class="lib-filter-pill" data-notefilter="shared">🤝 Compartidos conmigo</button>
+                        </div>
+                        <button type="button" id="createStandaloneNoteBtn" class="btn btn--primary btn--sm">
+                            + Crear nota libre
+                        </button>
+                    </div>
+
+                    <div id="notesGridContainer" class="notes-grid"></div>
+                </section>
+
+                <!-- ==========================================================
+                     VISTA 3: LECTOR INTERACTIVO DENTRO DE LA PÁGINA + NOTA EN TIEMPO REAL
+                     ========================================================== -->
+                <section id="bookReaderWorkspace" class="reader-workspace" aria-label="Lector interactivo">
+                    <!-- Columna Izquierda: Página del Libro -->
+                    <div class="reader-paper-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                            <button type="button" id="closeReaderBackBtn" class="btn btn--secondary btn--sm">
+                                ← Volver a Librería
+                            </button>
+
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                                <span id="readerAccessBadge" class="book-badge"></span>
+                                <button type="button" id="pinFloatingReaderBtn" class="btn btn--secondary btn--sm" title="Mantener flotante al ir a Apps o Foro">
+                                    📌 Fijar flotante
+                                </button>
+                                <!-- Descarga habilitada ÚNICAMENTE para Profesores -->
+                                <a id="teacherDownloadBookBtn" href="#" download class="btn btn--primary btn--sm" style="display: none; text-decoration: none;">
+                                    ⬇ Descargar archivo (Docente)
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Banner de invitación si entró desde el Foro con pase de 24h -->
+                        <div id="forumPreviewBanner" class="forum-preview-banner" style="display: none;"></div>
+
+                        <!-- Barra de Herramientas de Selección -->
+                        <div class="reader-toolbar">
+                            <div class="reader-tools-group">
+                                <button type="button" id="btnHighlightSelection" class="tool-chip-btn" title="Selecciona texto y pulsa para subrayar">
+                                    🖍️ Subrayar
+                                </button>
+                                <button type="button" id="btnRemoveHighlight" class="tool-chip-btn" title="Selecciona texto subrayado para quitar marca">
+                                    🧽 Borrar subrayado
+                                </button>
+                                <button type="button" id="btnNewNoteHere" class="tool-chip-btn">
+                                    📝 Nota
+                                </button>
+                                <button type="button" id="btnLinkAppFromReader" class="tool-chip-btn">
+                                    🎛️ Vincular a Apps
+                                </button>
+                                <button type="button" id="btnAskInForum" class="tool-chip-btn">
+                                    💬 Preguntar en Foro
+                                </button>
+                            </div>
+
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <button type="button" id="prevPageBtn" class="btn btn--secondary btn--sm">←</button>
+                                <span id="pageIndicatorText" style="font-size: 0.82rem; font-weight: 800;">Pág. 1 / 1</span>
+                                <button type="button" id="nextPageBtn" class="btn btn--secondary btn--sm">→</button>
+                            </div>
+                        </div>
+
+                        <div id="readerBookHeader"></div>
+
+                        <!-- Lienzo interactivo (clic derecho habilitado para menú médico) -->
+                        <article id="readerPageCanvas" class="reader-page-canvas"></article>
+                    </div>
+
+                    <!-- Columna Derecha: Panel de Nota en Tiempo Real + Apps Vinculadas + Compartir -->
+                    <aside class="reader-note-drawer" aria-label="Editor de nota en tiempo real">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                            <div>
+                                <span style="font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--text-accent);">
+                                    Autoguardado en tiempo real
+                                </span>
+                                <h3 style="font-size: 1.08rem; font-weight: 800;">Cuaderno de Nota Activa</h3>
+                            </div>
+                            <span id="realtimeSaveStatus" style="font-size: 0.74rem; color: var(--text-muted);">Lista</span>
+                        </div>
+
+                        <div id="noteQuotePreviewBox" style="display: none; padding: 10px 12px; border-radius: 12px; background: var(--brand-gradient-soft); font-size: 0.8rem; border-left: 3px solid var(--text-accent);"></div>
+
+                        <div class="l-field">
+                            <label for="noteTitleInput">Título de la nota</label>
+                            <input type="text" id="noteTitleInput" class="l-input" placeholder="Ej. Fisiopatología y manejo de Loxoscelismo..." />
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div class="l-field">
+                                <label for="notePageStartInput">Página inicial</label>
+                                <input type="number" id="notePageStartInput" class="l-input" min="1" value="1" />
+                            </div>
+                            <div class="l-field">
+                                <label for="notePageEndInput">Página final</label>
+                                <input type="number" id="notePageEndInput" class="l-input" min="1" value="1" />
+                            </div>
+                        </div>
+
+                        <div class="l-field">
+                            <label for="noteCourseLinkSelect">Vincular a curso o módulo (opcional)</label>
+                            <select id="noteCourseLinkSelect" class="l-select">
+                                <option value="">Sin vincular a curso específico</option>
+                            </select>
+                        </div>
+
+                        <div class="l-field">
+                            <label for="noteContentTextarea">Desarrollo de tu nota (extensión ilimitada)</label>
+                            <textarea id="noteContentTextarea" class="l-textarea" style="min-height: 175px;" placeholder="Escribe tus apuntes clínicos aquí; todo se guarda automáticamente al instante..."></textarea>
+                        </div>
+
+                        <!-- Desplegable de Apps Vinculadas a esta Nota -->
+                        <details id="noteLinkedAppsDetails" class="mcme-disclosure" open>
+                            <summary class="mcme-disclosure__summary" style="padding: 12px 15px;">
+                                <span style="font-size: 0.85rem; font-weight: 800;">🎛️ Apps vinculadas (<span id="linkedAppsCount">0</span>)</span>
+                                <span class="mcme-disclosure__chevron">▾</span>
+                            </summary>
+                            <div class="mcme-disclosure__body" style="padding: 12px 15px;">
+                                <div id="linkedAppsListContainer" style="display: flex; flex-direction: column; gap: 8px;"></div>
+                                <button type="button" id="addAppLinkFromNoteBtn" class="btn btn--secondary btn--sm">
+                                    + Vincular una App / Caso clínico
+                                </button>
+                            </div>
+                        </details>
+
+                        <!-- Compartir mi nota por correo -->
+                        <div style="padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 8px;">
+                            <label style="font-size: 0.79rem; font-weight: 700; color: var(--text-secondary);">🤝 Compartir mi nota con otro usuario</label>
+                            <div style="display: flex; gap: 8px;">
+                                <input type="email" id="shareNoteEmailInput" class="l-input" placeholder="correo@ejemplo.com" />
+                                <button type="button" id="shareNoteSubmitBtn" class="btn btn--secondary btn--sm">Compartir</button>
+                            </div>
+                        </div>
+                    </aside>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- MENÚ CONTEXTUAL CLIC DERECHO DENTRO DEL LIBRO -->
+    <div id="readerContextMenu" class="reader-context-menu" role="menu">
+        <button type="button" class="ctx-menu-item" data-ctx="highlight">🖍️ Subrayar selección</button>
+        <button type="button" class="ctx-menu-item" data-ctx="unhighlight">🧽 Borrar subrayado</button>
+        <button type="button" class="ctx-menu-item" data-ctx="note">📝 Hacer nota de esto</button>
+        <button type="button" class="ctx-menu-item" data-ctx="app">🎛️ Vincular a Apps</button>
+        <button type="button" class="ctx-menu-item" data-ctx="forum">💬 Preguntar en Foro</button>
+    </div>
+
+    <!-- ======================================================================
+         MODAL 1: SUBIR LIBRO PDF O WORD (Exclusivo Profesores)
+         ====================================================================== -->
+    <div id="uploadBookModal" class="lib-modal" aria-hidden="true">
+        <div class="lib-modal__dialog">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="font-size: 1.22rem; font-weight: 800;">Subir Libro a Librería Cloud (PDF / Word)</h2>
+                <button type="button" id="closeUploadBookBtn" class="btn btn--secondary btn--sm">✕</button>
+            </div>
+
+            <form id="uploadBookForm" class="lib-form-grid" novalidate>
+                <div class="l-field lib-full">
+                    <label for="upBookTitle">Título del libro o manual *</label>
+                    <input type="text" id="upBookTitle" class="l-input" placeholder="Ej. Tratado Práctico de Urgencias Cardiovasculares" required />
+                </div>
+
+                <div class="l-field">
+                    <label for="upBookAuthor">Autor(es)</label>
+                    <input type="text" id="upBookAuthor" class="l-input" placeholder="Ej. Dr. Roberto Méndez" />
+                </div>
+
+                <div class="l-field">
+                    <label for="upBookBranch">Rama de la medicina *</label>
+                    <select id="upBookBranch" class="l-select" required></select>
+                </div>
+
+                <div class="l-field lib-full">
+                    <label for="upBookTags">Etiquetas específicas (separadas por coma)</label>
+                    <input type="text" id="upBookTags" class="l-input" placeholder="Ej. Arritmias, Choque, Reanimación, UCI" />
+                </div>
+
+                <div class="l-field">
+                    <label for="upBookFile">Archivo del libro (PDF o Word .docx/.doc)</label>
+                    <input type="file" id="upBookFile" class="l-input" accept=".pdf,.doc,.docx" />
+                </div>
+
+                <div class="l-field">
+                    <label for="upBookEmbedImg">Ilustración / imagen interna opcional</label>
+                    <input type="file" id="upBookEmbedImg" class="l-input" accept="image/*" />
+                </div>
+
+                <div class="l-field">
+                    <label for="upBookAccessType">Tipo de acceso para alumnos *</label>
+                    <select id="upBookAccessType" class="l-select">
+                        <option value="free">Gratuito (Abierto para todos los alumnos)</option>
+                        <option value="course_or_paid">Requiere Curso o Compra individual</option>
+                    </select>
+                </div>
+
+                <div id="paidBookOptionsGroup" class="lib-form-grid lib-full" style="display: none;">
+                    <div class="l-field">
+                        <label for="upBookCourseName">Vincular con curso (opcional: escribe o elige nombre)</label>
+                        <input type="text" id="upBookCourseName" list="existingCoursesDatalist" class="l-input" placeholder="Opcional: nombre del curso en Cursos y módulos..." />
+                        <datalist id="existingCoursesDatalist"></datalist>
+                    </div>
+
+                    <div class="l-field">
+                        <label for="upBookGrantDuration">Duración del acceso en el curso</label>
+                        <select id="upBookGrantDuration" class="l-select">
+                            <option value="temporary">Temporal (Termina al finalizar el curso; conserva notas)</option>
+                            <option value="permanent">Permanente para alumnos del curso</option>
+                        </select>
+                    </div>
+
+                    <div class="l-field lib-full">
+                        <label for="upBookPrice">Precio individual MXN (solo aplica para quienes NO estén en el curso)</label>
+                        <input type="number" id="upBookPrice" class="l-input" min="0" step="10" value="350" />
+                    </div>
+                </div>
+
+                <div class="l-field lib-full">
+                    <label for="upBookRawContent">Contenido interactivo de páginas (usa "---" en una línea para separar páginas; soporta hipervínculos [Texto](https://...))</label>
+                    <textarea id="upBookRawContent" class="l-textarea" style="min-height: 130px;" placeholder="Escribe o pega el texto de las páginas para habilitar subrayado y citas directas al Foro..."></textarea>
+                </div>
+
+                <div class="lib-full" style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="submit" class="btn btn--primary btn--sm">Publicar libro en la Nube</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         MODAL 2: INVITACIÓN A INSCRIBIRSE AL CURSO O COMPRAR EL LIBRO
+         ====================================================================== -->
+    <div id="lockedBookModal" class="lib-modal" aria-hidden="true">
+        <div class="lib-modal__dialog" style="max-width: 560px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="font-size: 1.18rem; font-weight: 800;">🔒 Acceso restringido a este libro</h2>
+                <button type="button" id="closeLockedBookModalBtn" class="btn btn--secondary btn--sm">✕</button>
+            </div>
+            <div id="lockedBookModalBody" style="display: flex; flex-direction: column; gap: 14px;"></div>
+        </div>
+    </div>
+
+    <script src="../js/responsive-device.js?v=1.0.0"></script>
+    <script src="../js/theme.js?v=1.0.0"></script>
+    <script src="../js/users-mock.js?v=1.0.0"></script>
+    <script src="../js/academic-store.js?v=1.0.0"></script>
+    <script src="../js/library-store.js?v=1.0.0"></script>
+    <script src="../js/app-bridge.js?v=1.0.0"></script>
+    <script src="../js/book-overlay.js?v=1.0.0"></script>
+    <script src="../js/notifications.js?v=1.0.0"></script>
+    <script src="../js/sidebar.js?v=1.0.0"></script>
+    <script src="libreria.js?v=1.0.0"></script>
+</body>
+</html>
