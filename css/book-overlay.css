@@ -1,0 +1,96 @@
+/* ==========================================================================
+   MCME Medical Courses - Componente Global: Cápsula Flotante Libro / Nota
+   Archivo: css/book-overlay.css
+   Versión: v1.0.0
+   Propósito: Mantener accesible el fragmento del libro o la nota en edición
+              mientras el usuario interactúa con Apps clínicas o el Foro.
+   ========================================================================== */
+
+.mcme-book-overlay {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    width: 350px;
+    max-width: calc(100vw - 28px);
+    z-index: 110;
+    border-radius: 22px;
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 24px 58px -12px rgba(2, 18, 36, 0.42);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+
+html[data-viewport="mobile"] .mcme-book-overlay {
+    bottom: calc(var(--mobile-dock-height, 68px) + env(safe-area-inset-bottom, 0px) + 18px);
+    right: 14px;
+    left: 14px;
+    width: auto;
+}
+
+.mcme-book-overlay.is-minimized .mcme-book-overlay__body {
+    display: none;
+}
+
+.mcme-book-overlay__head {
+    padding: 12px 15px;
+    background: var(--brand-gradient-soft);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.mcme-book-overlay__title {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mcme-book-overlay__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mcme-book-overlay__btn {
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    background: var(--bg-input);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+}
+
+.mcme-book-overlay__btn:hover {
+    color: var(--text-accent);
+    border-color: var(--border-strong);
+}
+
+.mcme-book-overlay__body {
+    padding: 14px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.mcme-book-overlay__excerpt {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: var(--bg-input);
+    border-left: 3px solid var(--text-accent);
+}
