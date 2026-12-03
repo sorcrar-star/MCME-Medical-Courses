@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Apps Clínicas Interactivas | MCME Medical Courses</title>
+
+    <link rel="stylesheet" href="../css/variables.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/base.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/buttons.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/sidebar.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/accordion.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/notifications.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/book-overlay.css?v=1.0.0" />
+    <link rel="stylesheet" href="apps.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/responsive.css?v=1.0.0" />
+</head>
+<body data-page="apps">
+    <div id="globalSidebarMount"></div>
+
+    <div class="app-shell">
+        <div class="apps-main">
+            <header class="apps-topbar">
+                <div class="apps-topbar__inner">
+                    <div class="apps-topbar__left">
+                        <a href="../inicio/inicio.html" data-home-logo class="topbar-logo-home" title="Ir al Inicio">
+                            <svg style="width: 92px; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
+                                <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
+                                <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                                <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
+                                <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
+                            </svg>
+                        </a>
+
+                        <div id="globalNotificationsMount"></div>
+
+                        <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Abrir menú">
+                            <span class="sidebar-trigger-btn__bars" aria-hidden="true">
+                                <span></span><span></span><span></span>
+                            </span>
+                            <span>Menú</span>
+                            <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
+                        </button>
+                    </div>
+
+                    <div class="apps-topbar__right">
+                        <a href="../libreria/libreria.html?tab=notes" class="btn btn--secondary btn--sm" style="text-decoration:none;">
+                            📝 Mis notas con Apps
+                        </a>
+                        <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
+                            <span id="themeIcon" aria-hidden="true">🌙</span>
+                            <span id="themeLabel">Modo oscuro</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="apps-content">
+                <div id="appsToast" class="alert-banner" role="status" aria-live="polite"></div>
+
+                <!-- BANNER DE VINCULACIÓN ACTIVA CON UNA NOTA DE LIBRERÍA -->
+                <div id="activeNoteLinkBanner" class="note-bridge-banner">
+                    <div>
+                        <strong style="font-size: 0.9rem; color: var(--text-accent);">🔗 Modo vinculación con tu Nota activo</strong>
+                        <p id="activeNoteLinkDesc" style="font-size: 0.8rem; color: var(--text-secondary);"></p>
+                    </div>
+                    <button type="button" id="cancelNoteLinkBridgeBtn" class="btn btn--secondary btn--sm">
+                        Cancelar vínculo y volver
+                    </button>
+                </div>
+
+                <!-- LANZADOR MODULAR DE APPS CLÍNICAS -->
+                <section aria-label="Catálogo de aplicaciones médicas">
+                    <div style="margin-bottom: 12px;">
+                        <span style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--text-accent);">
+                            Ecosistema Modular sin Dependencias
+                        </span>
+                        <h1 style="font-size: 1.45rem; font-weight: 800;">Selecciona una herramienta clínica</h1>
+                    </div>
+                    <div id="appsLauncherGrid" class="apps-launcher-grid"></div>
+                </section>
+
+                <!-- ESCENARIO DE LA APP SELECCIONADA + GUARDADO UNIVERSAL EN NOTA -->
+                <section id="activeAppStage" class="app-stage-card" aria-label="Área interactiva de la aplicación"></section>
+            </main>
+        </div>
+    </div>
+
+    <script src="../js/responsive-device.js?v=1.0.0"></script>
+    <script src="../js/theme.js?v=1.0.0"></script>
+    <script src="../js/users-mock.js?v=1.0.0"></script>
+    <script src="../js/academic-store.js?v=1.0.0"></script>
+    <script src="../js/library-store.js?v=1.0.0"></script>
+    <script src="../js/app-bridge.js?v=1.0.0"></script>
+    <script src="../js/book-overlay.js?v=1.0.0"></script>
+    <script src="../js/notifications.js?v=1.0.0"></script>
+    <script src="../js/sidebar.js?v=1.0.0"></script>
+    <script src="apps.js?v=1.0.0"></script>
+</body>
+</html>

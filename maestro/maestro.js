@@ -1,7 +1,9 @@
 /* ==========================================================================
    MCME Medical Courses - Controlador Bento del Maestro
    Archivo: maestro/maestro.js
-   Versión: v0.9.1
+   Versión: v1.0.0
+   Propósito: Conectar en vivo las etiquetas y menciones (@Maestro) generadas
+              en el nuevo módulo /foro/ hacia el panel de Inicio del profesor.
    ========================================================================== */
 
 (function initTeacherDashboard() {
@@ -256,7 +258,6 @@
 
         const firstTwo = report.slice(0, 2);
         const rest = report.slice(2);
-
         studentsPrimaryList.innerHTML = firstTwo.map(buildStudentItemHTML).join("");
 
         if (rest.length > 0 && studentsSeeMoreBtn && studentsExtraList) {
@@ -282,14 +283,46 @@
         );
     }
 
-    if (forumMentionsBody) {
-        forumMentionsBody.innerHTML = buildSoftPendingBox(
-            "las Etiquetas y menciones del foro",
-            "Foro Clínico (/foro/foro.html)"
-        );
+    function renderRealForumMentions() {
+        if (!forumMentionsBody) return;
+        const mentions = store.getForumMentions();
+        if (!mentions || mentions.length === 0) {
+            forumMentionsBody.innerHTML = `
+                <div class="soft-pending-box">
+                    <span class="soft-pending-box__title">Sin menciones nuevas</span>
+                    <p class="soft-pending-box__note">
+                        Cuando un alumno escriba <strong>@Maestro</strong> en <a href="../foro/foro.html" class="soft-pending-box__route">Foro Clínico →</a> aparecerá aquí.
+                    </p>
+                </div>
+            `;
+            return;
+        }
+
+        forumMentionsBody.innerHTML = `
+            <ul class="clean-feed-list">
+                ${mentions
+                    .slice(0, 3)
+                    .map(
+                        (m) => `
+                    <li>
+                        <a href="../foro/foro.html" class="feed-item" style="text-decoration:none;">
+                            <div class="feed-item__top">
+                                <span class="feed-item__name">${m.author}</span>
+                                <span class="status-badge status-badge--tag">${m.mentionTag}</span>
+                            </div>
+                            <p class="feed-item__text">${m.excerpt}</p>
+                            <span class="feed-item__meta">${m.forumThread} · ${m.timeAgo}</span>
+                        </a>
+                    </li>
+                `
+                    )
+                    .join("")}
+            </ul>
+        `;
     }
 
     renderNextClass();
     renderTeacherCoursesAndRequests();
     renderStudentsStatus();
+    renderRealForumMentions();
 })();

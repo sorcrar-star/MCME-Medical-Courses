@@ -1,10 +1,9 @@
 /* ==========================================================================
    MCME Medical Courses - Componente Global: Sidebar + Hover de Cursos Activos
    Archivo: js/sidebar.js
-   Versión: v0.9.1
-   Propósito: Habilitar navegación real a "Calendario" y "Cursos y Módulos",
-              desplegar cursos activos al mantener el cursor, y mostrar el Dock
-              móvil conectado a Inicio, Cursos y Calendario.
+   Versión: v1.0.0
+   Propósito: Habilitar navegación real hacia Cursos, Nube, Calendario,
+              Librería, Apps y Foro Clínico en toda la plataforma.
    ========================================================================== */
 
 (function initGlobalSidebarModule() {
@@ -71,10 +70,10 @@
                       ready: false
                   }
               ]),
+        { id: "libreria", name: "Librería", icon: "📖", href: "../libreria/libreria.html", ready: true },
+        { id: "apps", name: "Apps", icon: "🎛️", href: "../apps/apps.html", ready: true },
         { id: "nube", name: "Nube (Videos)", icon: "☁️", href: "../nube/nube.html", ready: true },
-        { id: "calendario", name: "Calendario", icon: "📅", href: "../calendario/calendario.html", ready: true },
-        { id: "libreria", name: "Librería", icon: "📖", href: "../libreria/libreria.html", ready: false },
-        { id: "apps", name: "Apps", icon: "🎛️", href: "../apps/apps.html", ready: false }
+        { id: "calendario", name: "Calendario", icon: "📅", href: "../calendario/calendario.html", ready: true }
     ];
 
     navGroups.push(
@@ -85,7 +84,7 @@
         {
             label: "Comunidad y Ayuda",
             items: [
-                { id: "foro", name: "Foro", icon: "💬", href: "../foro/foro.html", ready: false },
+                { id: "foro", name: "Foro", icon: "💬", href: "../foro/foro.html", ready: true },
                 { id: "chat", name: "Chat Profesores", icon: "👨‍⚕️", href: "../chat/chat.html", ready: false },
                 { id: "soporte", name: "Soporte", icon: "🛠️", href: "../soporte/soporte.html", ready: false }
             ]
@@ -201,14 +200,7 @@
                             <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
                         </svg>
                     </a>
-                    <button
-                        type="button"
-                        id="sidebarCloseBtn"
-                        class="app-sidebar__close"
-                        aria-label="Cerrar menú lateral"
-                    >
-                        ✕
-                    </button>
+                    <button type="button" id="sidebarCloseBtn" class="app-sidebar__close" aria-label="Cerrar menú lateral">✕</button>
                 </div>
 
                 <nav class="app-sidebar__nav">
@@ -237,9 +229,9 @@
                 <span class="mobile-bottom-dock__icon" aria-hidden="true">📚</span>
                 <span>Cursos</span>
             </a>
-            <a href="../calendario/calendario.html" class="mobile-bottom-dock__item ${activePageId === "calendario" ? "is-active" : ""}">
-                <span class="mobile-bottom-dock__icon" aria-hidden="true">📅</span>
-                <span>Agenda</span>
+            <a href="../libreria/libreria.html" class="mobile-bottom-dock__item ${activePageId === "libreria" ? "is-active" : ""}">
+                <span class="mobile-bottom-dock__icon" aria-hidden="true">📖</span>
+                <span>Librería</span>
             </a>
             <button type="button" id="mobileDockMenuBtn" class="mobile-bottom-dock__item">
                 <span class="mobile-bottom-dock__icon" aria-hidden="true">☰</span>
@@ -266,7 +258,6 @@
                 hoverCoursesSubmenu.classList.add("is-open");
             }, 260);
         });
-
         hoverCoursesItem.addEventListener("mouseleave", () => {
             if (hoverTimer) clearTimeout(hoverTimer);
             hoverCoursesSubmenu.classList.remove("is-open");
@@ -278,7 +269,6 @@
     });
 
     function openSidebar() {
-        if (!appSidebar || !sidebarOverlay) return;
         appSidebar.classList.add("is-open");
         appSidebar.setAttribute("aria-hidden", "false");
         sidebarOverlay.classList.add("is-visible");
@@ -286,7 +276,6 @@
     }
 
     function closeSidebar() {
-        if (!appSidebar || !sidebarOverlay) return;
         appSidebar.classList.remove("is-open");
         appSidebar.setAttribute("aria-hidden", "true");
         sidebarOverlay.classList.remove("is-visible");
@@ -294,8 +283,7 @@
     }
 
     function toggleSidebar() {
-        const isOpen = appSidebar && appSidebar.classList.contains("is-open");
-        if (isOpen) closeSidebar();
+        if (appSidebar.classList.contains("is-open")) closeSidebar();
         else openSidebar();
     }
 
@@ -320,47 +308,15 @@
             !event.shiftKey &&
             !event.altKey &&
             String(event.key).toLowerCase() === "b";
-
         if (isCtrlOrCmdB) {
             event.preventDefault();
             toggleSidebar();
             return;
         }
-        if (event.key === "Escape" && appSidebar && appSidebar.classList.contains("is-open")) {
+        if (event.key === "Escape" && appSidebar.classList.contains("is-open")) {
             closeSidebar();
         }
     });
-
-    let touchStartX = 0;
-    let touchStartY = 0;
-
-    document.addEventListener(
-        "touchstart",
-        (event) => {
-            if (!event.touches || event.touches.length !== 1) return;
-            touchStartX = event.touches[0].clientX;
-            touchStartY = event.touches[0].clientY;
-        },
-        { passive: true }
-    );
-
-    document.addEventListener(
-        "touchend",
-        (event) => {
-            if (!event.changedTouches || event.changedTouches.length !== 1) return;
-            const deltaX = event.changedTouches[0].clientX - touchStartX;
-            const deltaY = Math.abs(event.changedTouches[0].clientY - touchStartY);
-            if (deltaY > 60) return;
-
-            const isOpen = appSidebar && appSidebar.classList.contains("is-open");
-            if (!isOpen && touchStartX <= 28 && deltaX > 65) {
-                openSidebar();
-            } else if (isOpen && deltaX < -65) {
-                closeSidebar();
-            }
-        },
-        { passive: true }
-    );
 
     if (logoutBtn) {
         logoutBtn.addEventListener("click", () => {

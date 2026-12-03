@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Foro Clínico | MCME Medical Courses</title>
+
+    <link rel="stylesheet" href="../css/variables.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/base.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/buttons.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/sidebar.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/accordion.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/notifications.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/book-overlay.css?v=1.0.0" />
+    <link rel="stylesheet" href="foro.css?v=1.0.0" />
+    <link rel="stylesheet" href="../css/responsive.css?v=1.0.0" />
+</head>
+<body data-page="foro">
+    <div id="globalSidebarMount"></div>
+
+    <div class="app-shell">
+        <div class="forum-main">
+            <header class="forum-topbar">
+                <div class="forum-topbar__inner">
+                    <div class="forum-topbar__left">
+                        <a href="../inicio/inicio.html" data-home-logo class="topbar-logo-home" title="Ir al Inicio">
+                            <svg style="width: 92px; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
+                                <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
+                                <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                                <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
+                                <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
+                            </svg>
+                        </a>
+
+                        <div id="globalNotificationsMount"></div>
+
+                        <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Abrir menú">
+                            <span class="sidebar-trigger-btn__bars" aria-hidden="true">
+                                <span></span><span></span><span></span>
+                            </span>
+                            <span>Menú</span>
+                            <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
+                        </button>
+                    </div>
+
+                    <div class="forum-search-wrap">
+                        <input
+                            type="search"
+                            id="forumSearchInput"
+                            class="forum-search-input"
+                            placeholder="Buscar tema clínico, libro citado o @mención..."
+                        />
+                    </div>
+
+                    <div class="forum-topbar__right">
+                        <button type="button" id="openNewThreadModalBtn" class="btn btn--primary btn--sm">
+                            + Nuevo tema
+                        </button>
+
+                        <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
+                            <span id="themeIcon" aria-hidden="true">🌙</span>
+                            <span id="themeLabel">Modo oscuro</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="forum-content">
+                <div id="forumToast" class="alert-banner" role="status" aria-live="polite"></div>
+
+                <!-- BANNER DE CITA TRAÍDA CON CLIC DERECHO DESDE LA LIBRERÍA -->
+                <section id="incomingBookQuoteBanner" class="incoming-quote-box" aria-label="Cita seleccionada desde Librería">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <div>
+                            <span class="thread-tag">📖 Cita lista desde Librería</span>
+                            <h2 id="incomingQuoteMeta" style="font-size: 1.05rem; font-weight: 800; margin-top: 4px;"></h2>
+                        </div>
+                        <button type="button" id="discardIncomingQuoteBtn" class="btn--link" style="font-size: 0.8rem;">
+                            Descartar cita ✕
+                        </button>
+                    </div>
+
+                    <div id="incomingQuoteExcerpt" class="incoming-quote-excerpt"></div>
+
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                        <button type="button" id="startNewThreadWithQuoteBtn" class="btn btn--primary btn--sm">
+                            ✨ Abrir nuevo tema con esta cita
+                        </button>
+                        <span style="font-size: 0.8rem; color: var(--text-secondary);">
+                            o busca y selecciona un tema existente abajo para adjuntar tu cita en una respuesta.
+                        </span>
+                    </div>
+                </section>
+
+                <!-- DISTRIBUCIÓN PRINCIPAL DEL FORO -->
+                <div class="forum-layout">
+                    <aside class="forum-threads-panel" aria-label="Temas del foro">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <h1 style="font-size: 1.15rem; font-weight: 800;">Debates clínicos</h1>
+                            <span id="threadsCountLabel" style="font-size: 0.78rem; color: var(--text-muted);">0 temas</span>
+                        </div>
+
+                        <ul id="threadsListContainer" class="threads-list"></ul>
+                    </aside>
+
+                    <section id="threadDetailPanel" class="forum-detail-panel" aria-label="Contenido del debate"></section>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL: ABRIR NUEVO TEMA (CON O SIN CITA HIPERVINCULADA DE LIBRERÍA) -->
+    <div id="newThreadModal" class="forum-modal" aria-hidden="true">
+        <div class="forum-modal__dialog">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="font-size: 1.18rem; font-weight: 800;">Publicar nuevo tema en el Foro</h2>
+                <button type="button" id="closeNewThreadModalBtn" class="btn btn--secondary btn--sm">✕</button>
+            </div>
+
+            <div id="modalQuotePreview" class="incoming-quote-excerpt" style="display: none;"></div>
+
+            <form id="newThreadForm" style="display: flex; flex-direction: column; gap: 12px;" novalidate>
+                <div>
+                    <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-secondary);">Título de tu pregunta o caso clínico *</label>
+                    <input type="text" id="ntTitleInput" class="f-input" placeholder="Ej. Duda sobre criterios de antiveneno en Loxoscelismo" required />
+                </div>
+
+                <div>
+                    <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-secondary);">Rama / Especialidad</label>
+                    <select id="ntBranchSelect" class="f-select">
+                        <option value="Toxicología">Toxicología</option>
+                        <option value="Cardiología">Cardiología</option>
+                        <option value="Urgencias Médicas">Urgencias Médicas</option>
+                        <option value="Medicina Interna">Medicina Interna</option>
+                        <option value="Farmacología Clínica">Farmacología Clínica</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-secondary);">
+                        Planteamiento (usa <strong>@Maestro</strong> o <strong>@Dr.Méndez</strong> para etiquetar al profesor en su panel de Inicio) *
+                    </label>
+                    <textarea id="ntBodyInput" class="f-textarea" placeholder="Desarrolla tu pregunta clínica... Ej. @Maestro ¿en qué momento repetimos labs?" required></textarea>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                    <button type="submit" class="btn btn--primary btn--sm">Publicar tema</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/responsive-device.js?v=1.0.0"></script>
+    <script src="../js/theme.js?v=1.0.0"></script>
+    <script src="../js/users-mock.js?v=1.0.0"></script>
+    <script src="../js/academic-store.js?v=1.0.0"></script>
+    <script src="../js/library-store.js?v=1.0.0"></script>
+    <script src="../js/app-bridge.js?v=1.0.0"></script>
+    <script src="../js/book-overlay.js?v=1.0.0"></script>
+    <script src="../js/notifications.js?v=1.0.0"></script>
+    <script src="../js/sidebar.js?v=1.0.0"></script>
+    <script src="foro.js?v=1.0.0"></script>
+</body>
+</html>

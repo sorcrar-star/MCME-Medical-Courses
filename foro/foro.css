@@ -1,0 +1,292 @@
+/* ==========================================================================
+   MCME Medical Courses - Vista: Foro Clínico y Citas Interactivas de Librería
+   Archivo: foro/foro.css
+   Versión: v1.0.0
+   Propósito: Debates médicos limpios estilo Apple/Google con citas hipervinculadas
+              a páginas exactas de libros y detección de menciones @Maestro.
+   ========================================================================== */
+
+.forum-main {
+    min-height: 100vh;
+    padding-bottom: 86px;
+    min-width: 0;
+}
+
+.forum-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: rgba(255, 255, 255, 0.62);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+[data-theme="dark"] .forum-topbar {
+    background: rgba(7, 17, 29, 0.72);
+}
+
+.forum-topbar__inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 13px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.forum-topbar__left,
+.forum-topbar__right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.forum-search-wrap {
+    flex: 1;
+    max-width: 440px;
+    min-width: 220px;
+}
+
+.forum-search-input {
+    width: 100%;
+    padding: 10px 16px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 0.88rem;
+}
+
+.forum-search-input:focus {
+    outline: none;
+    border-color: var(--text-accent);
+    background: var(--bg-surface-elevated);
+    box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.14);
+}
+
+.forum-content {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 26px 28px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+
+/* Banner de Cita Pendiente traída desde un Libro en Librería */
+.incoming-quote-box {
+    display: none;
+    padding: 20px 22px;
+    border-radius: 22px;
+    background: var(--brand-gradient-soft);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-card);
+    flex-direction: column;
+    gap: 14px;
+}
+
+.incoming-quote-box.is-visible {
+    display: flex;
+}
+
+.incoming-quote-excerpt {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--bg-surface);
+    border-left: 4px solid var(--text-accent);
+    font-size: 0.86rem;
+    color: var(--text-primary);
+    line-height: 1.5;
+}
+
+/* Distribución de 2 Columnas: Lista de Temas + Hilo Activo */
+.forum-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.55fr;
+    gap: 22px;
+    align-items: start;
+}
+
+.forum-threads-panel,
+.forum-detail-panel {
+    padding: 24px;
+    border-radius: 24px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.threads-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.thread-item-btn {
+    width: 100%;
+    text-align: left;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: all var(--transition-fast);
+    overflow-wrap: anywhere;
+}
+
+.thread-item-btn:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+    transform: translateX(3px);
+}
+
+.thread-item-btn.is-active {
+    border-color: var(--text-accent);
+    background: var(--brand-gradient-soft);
+}
+
+.thread-tag {
+    width: fit-content;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    font-size: 0.68rem;
+    font-weight: 800;
+    background: var(--bg-surface-elevated);
+    color: var(--text-accent);
+}
+
+/* Cita Hipervinculada hacia Librería */
+.book-citation-card {
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--brand-gradient-soft);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-wrap: anywhere;
+}
+
+.book-citation-card__quote {
+    font-size: 0.88rem;
+    font-style: italic;
+    color: var(--text-primary);
+    line-height: 1.52;
+}
+
+.book-citation-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-accent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.book-citation-card__link:hover {
+    transform: translateY(-1px);
+    border-color: var(--text-accent);
+}
+
+.replies-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.reply-card {
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-wrap: anywhere;
+}
+
+.mention-pill {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-weight: 700;
+    background: rgba(14, 165, 233, 0.16);
+    color: var(--text-accent);
+}
+
+.f-input,
+.f-select,
+.f-textarea {
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.87rem;
+}
+
+.f-textarea {
+    min-height: 88px;
+    resize: vertical;
+}
+
+.forum-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 130;
+    background: rgba(5, 12, 24, 0.65);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.forum-modal.is-open {
+    display: flex;
+}
+
+.forum-modal__dialog {
+    width: 100%;
+    max-width: 620px;
+    border-radius: 24px;
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-strong);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+@media (max-width: 960px) {
+    .forum-layout {
+        grid-template-columns: 1fr;
+    }
+    .forum-topbar__inner,
+    .forum-content {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}

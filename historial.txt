@@ -4,45 +4,49 @@ TIPO: Plataforma LMS (Learning Management System) de Educación Médica Online
 ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
 ================================================================================
 
-[REGLA OPERATIVA ESTRICTA]
-- Entregar SIEMPRE archivos con CÓDIGO 100% COMPLETO para evitar errores al pegar.
+[REGLAS OPERATIVAS ESTRICTAS]
+1. Entregar SIEMPRE archivos con CÓDIGO 100% COMPLETO para evitar errores al pegar.
+2. Incluir SIEMPRE el flujo git add . -> git commit -> git push para actualizar
+   el repositorio remoto y publicar en vivo en GitHub Pages.
 
 [DESPLIEGUE Y FLUJO CONTINUO (GITHUB + GITHUB PAGES)]
-- Repositorio remoto: https://github.com/TU-USUARIO/MCME-Medical-Courses.git
-- Enlace público (GitHub Pages): https://TU-USUARIO.github.io/MCME-Medical-Courses/login/login.html
-- Flujo de actualización automática:
-  1) Guardar archivos en VS Code (Ctrl + S).
-  2) git add . -> git commit -m "..." -> git push (actualiza repositorio).
-  3) GitHub Pages publica automáticamente la nueva versión en la URL web.
+- Repositorio remoto: https://github.com/sorcrar-star/MCME-Medical-Courses.git
+- Enlace público cliente: https://sorcrar-star.github.io/MCME-Medical-Courses/
 
-[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v0.9.2)]
+[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v1.0.0)]
 /MCME-Medical-Courses
+  ├── index.html                --> Entrada raíz hacia /login/login.html.
   ├── historial.txt             --> Bitácora técnica y mapa maestro de rutas.
   ├── /assets                   --> Recursos multimedia (mcme-logo.svg y MCME.png).
   ├── /css                      --> Estilos globales modulares:
   │     ├── variables.css, base.css, buttons.css, sidebar.css, accordion.css,
-  │     │   notifications.css, carousel.css, responsive.css
-  ├── /js                       --> Lógica global compartida:
-  │     ├── responsive-device.js, theme.js, users-mock.js,
-  │     │   academic-store.js (Fuente unificada de Cursos, Módulos, Tareas y Calendario),
+  │     │   notifications.css, carousel.css, book-overlay.css, responsive.css
+  ├── /js                       --> Lógica global desacoplada:
+  │     ├── responsive-device.js, theme.js, users-mock.js, academic-store.js,
+  │     │   library-store.js, app-bridge.js, book-overlay.js,
   │     │   notifications.js, sidebar.js
   ├── /login                    --> Acceso Estudiante, Registro, Maestro y Recuperación OTP.
-  ├── /inicio                   --> Centro de Mando Alumno (incluye widget + agendado rápido Calendario).
-  ├── /maestro                  --> Centro de Mando Maestro (Zoom sincronizado con Calendario).
-  ├── /cursos                   --> Hub de Cursos, Tareas, Quizzes, Calificaciones y Zoom -> Calendario.
+  ├── /inicio                   --> Centro de Mando Alumno (Cursos, Racha, Promedio, Agenda).
+  ├── /maestro                  --> Centro de Mando Maestro (Zoom, Solicitudes, Menciones Foro).
+  ├── /cursos                   --> Hub de Cursos/Labs, Tareas, Quizzes y Vinculación de Libros.
+  ├── /libreria                 --> Librería Cloud (PDF/Word, Subrayado, Notas en vivo, Compartidos).
+  ├── /foro                     --> Foro Clínico con citas hipervinculadas y pase 24h (+-1 pág).
+  ├── /apps                     --> Ecosistema modular de Apps Clínicas (Toxicología 3D, etc.).
   ├── /nube                     --> Plataforma de Videoclases estilo Streaming (Netflix).
-  └── /calendario               --> Calendario Académico Mensual y Agenda:
-        ├── calendario.html, calendario.css, calendario.js
+  └── /calendario               --> Calendario Académico Mensual y Agenda.
 
 [MÓDULOS PENDIENTES EN SIDEBAR]
 - Alumno: /tareas/tareas.html ("Tareas entregadas" permanentes con feedback docente)
-- Comunes: /libreria/libreria.html, /apps/apps.html,
-           /foro/foro.html, /chat/chat.html, /soporte/soporte.html
+- Comunes: /chat/chat.html (Chat Rápido con Profesores), /soporte/soporte.html
 
 [HISTORIAL DE VERSIONES]
-- v0.1.0 - v0.8.0: Cimientos, Login/OTP, Responsive iOS/Android, Bento UI, Hub Cursos y Calificaciones.
-- v0.9.0 - v0.9.1: Creación de /calendario/ y conexión bidireccional real en Sidebar,
-  Inicio, Maestro y Cursos.
-- v0.9.2: Documentación de vinculación GitHub + GitHub Pages para publicación
-  continua desde Visual Studio Code hacia el enlace web del cliente.
+- v0.1.0 - v0.9.3: Cimientos, Login/OTP, Responsive iOS/Android, Bento UI, Cursos,
+  Nube, Calendario y publicación en GitHub Pages.
+- v1.0.0 (Ecosistema Integrado Librería Cloud + Foro con Citas + Apps Modulares):
+  Lanzamiento completo de /libreria/ (subida PDF/Word sin descarga para alumnos,
+  licencias temporales/permanentes por curso sin perder notas, compra individual,
+  subrayado, notas en tiempo real y notas compartidas por correo), puente universal
+  js/app-bridge.js + /apps/ (Toxicología 3D y simuladores con guardado/restauración
+  exacta del caso en la nota) y /foro/ (citas con hipervínculo que subrayan autor o
+  habilitan vista 24h de página anterior, actual y siguiente).
 ================================================================================
