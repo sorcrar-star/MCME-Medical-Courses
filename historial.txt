@@ -2,175 +2,113 @@
 PROYECTO: MCME Medical Courses
 TIPO: Plataforma LMS (Learning Management System) de Educación Médica Online
 ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS Puro)
-VERSIÓN MAESTRA ACTUAL: v1.2.1 (Inventario Completo de 50 Archivos Vigentes)
+VERSIÓN MAESTRA: v1.2.2 (Bitácora Ampliada de Visión, Reglas, Estado y Ruta)
 ================================================================================
 
-[1. REGLAS OPERATIVAS ESTRICTAS DEL PROYECTO (OBLIGATORIAS EN CADA SESIÓN)]
-1. ROL: Actuar como Arquitecto de Software / Programador Senior nivel enterprise,
-   explicando paso a paso con claridad sin asumir conocimientos previos.
-2. APERTURA DIRECTA: Nunca repetir ni parafrasear la solicitud del usuario al
-   inicio; abrir siempre directamente con un "Resumen de Actualización".
-3. CÓDIGO 100% COMPLETO SIEMPRE: Queda prohibido entregar fragmentos sueltos o
-   parciales. Cada archivo nuevo o modificado se entrega íntegro de principio a
-   fin (listo para Ctrl+A -> Ctrl+V -> Ctrl+S), indicando su ruta exacta y
-   usando query anti-caché (?v=...). Si una entrega tiene demasiados archivos,
-   dividirla en bloques ordenados (1/3, 2/3, 3/3) para jamás saturar el navegador.
-4. LECTURA EFICIENTE DE ESTADO: Tomar únicamente la ÚLTIMA versión vigente de
-   cada archivo listada en este historial (jamás releer versiones antiguas).
-5. FLUJO GITHUB OBLIGATORIO: Cerrar cada bloque de cambios con los comandos:
-   git add . -> git commit -m "..." -> git push (actualiza repo y GitHub Pages).
-6. IDENTIDAD VISUAL Y MULTIPLATAFORMA INQUEBRANTABLE:
-   - Estética celeste clínica traslúcida (Frosted Glass con backdrop-filter),
-     tipografía amigable (-apple-system / SF Pro / Inter / Segoe UI), cero bordes
-     toscos y cero barras verticales grises al hacer scroll.
-   - Haz de luz dinámico (Spotlight 60fps via --glow-x y --glow-y) que sigue al
-     cursor dentro de cada tarjeta en TODAS las páginas (Alumno y Maestro).
-   - Sin saludos redundantes ("Hola, Dr...", "Hola, Estudiante").
-   - Patrón limpio "Ver más ▾" dentro de tarjetas Bento para evitar saturación.
-   - Logo MCME fijo arriba a la izquierda ([data-home-logo]) que regresa al
-     Inicio según rol + Campana de notificaciones a su lado + Círculo de Perfil
-     estilo Google Account arriba a la derecha.
-   - Adaptación automática total para iPhone (iOS), iPad (iPadOS), iMac (macOS),
-     Windows y Android (Safe Areas, inputs 16px anti-zoom iOS, Dock móvil y Swipe).
-7. DESACOPLAMIENTO Y PREPARACIÓN BACKEND (FASE 2): Ningún módulo debe romper
-   otro. Usar contratos globales limpios pensados para migrar a SQL, S3/R2,
-   Stripe/MercadoPago, Google OAuth y SMTP para usuarios simultáneos.
-8. CIERRE CON RECOMENDACIONES: Incluir siempre recomendaciones técnicas o de
-   siguientes pasos al final de cada entrega.
+[1. QUÉ BUSCAMOS Y PROPÓSITO DEL PROYECTO]
+Construir MCME Medical Courses como una plataforma educativa médica integral,
+profesional, intuitiva y escalable, con dos experiencias diferenciadas:
+- Estudiante: Panel de inicio tipo Bento con curso activo, apuntes rápidos,
+  racha diaria, materias/cursos inscritos, tarea pendiente, promedio actual
+  (oficial + simulación) y agenda conectada; acceso a Cursos/Laboratorios,
+  Librería Cloud (lectura interactiva con subrayado, borrado, notas en vivo,
+  vinculación a Apps clínicas y citas al Foro), Foro Clínico, Nube de videos,
+  Calendario y Perfil/Pagos/Suscripciones.
+- Catedrático / Maestro: Centro de mando docente para programar clases Zoom
+  sincronizadas con Calendario, crear/editar cursos, laboratorios y módulos,
+  configurar tareas multimedia o formularios autocalificables estilo Google Forms,
+  calificar entregas del 1 al 10 con retroalimentación, pasar asistencia por
+  código (ASIS-...), aprobar inscripciones, subir libros PDF/Word con control de
+  acceso y descarga, subir videoclases a Nube y atender menciones en Foro.
+- Escalabilidad a producción (Fase 2): Diseñar hoy con desacoplamiento limpio,
+  llaves estructuradas y contratos claros para migrar sin romper la base a un
+  backend real con base de datos relacional (SQL), almacenamiento en nube
+  (S3/R2), pasarela de pagos/suscripciones, autenticación real/OAuth y soporte
+  para múltiples usuarios simultáneos.
 
---------------------------------------------------------------------------------
-[2. DESPLIEGUE Y CREDENCIALES BASE DE PRUEBA]
-- Repositorio GitHub: https://github.com/sorcrar-star/MCME-Medical-Courses.git
-- Web en vivo (GitHub Pages): https://sorcrar-star.github.io/MCME-Medical-Courses/
-- Cuenta Alumno inicial:  prueba@gmail.com  | Clave inicial: Hola1234 -> /inicio/inicio.html
-- Cuenta Maestro inicial: maestro@gmail.com | Clave inicial: Hola1234 -> /maestro/maestro.html
+[2. CÓMO TRABAJAMOS — REGLAS OPERATIVAS OBLIGATORIAS]
+1. Apertura directa: Comenzar siempre con un "Resumen de Actualización" (sin
+   repetir ni parafrasear la solicitud del usuario como introducción).
+2. Código 100% completo: Nunca entregar fragmentos sueltos o parciales. Cada
+   archivo creado o editado se entrega íntegro de inicio a fin (listo para
+   Ctrl+A -> Ctrl+V -> Ctrl+S), indicando su ruta exacta y actualizando
+   versiones anti-caché (?v=...) cuando corresponda.
+3. Entregas por bloques cuando sea necesario: Si una solicitud abarca muchos
+   archivos o módulos extensos, dividirla en bloques ordenados (1/N, 2/N...)
+   para evitar saturación de memoria o lentitud en el navegador.
+4. Último estado vigente como fuente de verdad: Considerar únicamente la
+   última versión registrada de cada archivo en este historial, sin releer
+   versiones intermedias obsoletas.
+5. Flujo GitHub al cierre de cambios: Incluir siempre los comandos
+   `git add .`, `git commit -m "..."` y `git push` para mantener actualizado
+   el repositorio remoto y el despliegue en GitHub Pages.
+6. Identidad visual y UX intocables:
+   - Estilo clínico celeste traslúcido (Frosted Glass con backdrop-filter),
+     tipografía amigable (-apple-system / SF Pro / Inter / Segoe UI), sin bordes
+     duros ni barras de desplazamiento grises toscas.
+   - Efecto Spotlight dinámico (60fps con --glow-x y --glow-y) siguiendo al
+     cursor dentro de las tarjetas en toda la plataforma.
+   - Sin saludos redundantes ("Hola...") ni saturación visual; usar patrones
+     desplegables limpios ("Ver más ▾") cuando haya listas extensas.
+   - Logo MCME fijo arriba a la izquierda ([data-home-logo]) con retorno al
+     inicio según rol, campana de notificaciones a su lado y círculo de perfil
+     tipo cuenta en la esquina superior derecha.
+   - Adaptación responsiva en iPhone (iOS), iPad (iPadOS), iMac (macOS),
+     Windows y Android (Safe Areas, inputs >=16px en móviles/táctil para evitar
+     auto-zoom, Dock inferior móvil y gestos swipe).
+7. Cierre con recomendaciones: Finalizar siempre con recomendaciones técnicas y
+   de siguientes pasos accionables.
 
---------------------------------------------------------------------------------
-[3. INVENTARIO COMPLETO DE LOS 50 ARCHIVOS Y SU ÚLTIMO ESTADO VIGENTE]
+[3. DÓNDE NOS QUEDAMOS — ESTADO ACTUAL DE LA PAUSA]
+- Entorno activo: Trabajamos en este chat con Gemini 4 Carbon y editamos en
+  Visual Studio Code, respaldando en GitHub (sorcrar-star/MCME-Medical-Courses)
+  con despliegue estático vía GitHub Pages (acelerado con `.nojekyll` en raíz).
+- Estado funcional alcanzado: Toda la columna vertebral del LMS, autenticación
+  por rol y recuperación OTP, paneles de Inicio y Maestro, Hub de Cursos y
+  Módulos, Nube de videos, Calendario, Librería Cloud con motor PDF/Word e
+  IndexedDB, Foro Clínico con citas hipervinculadas y vista previa de 24h
+  (páginas N-1, N, N+1), ecosistema inicial de Apps con puente desacoplado y
+  módulo de Perfil (avatar, contraseña, métodos de pago, suscripciones,
+  historial de pagos y privacidad) están construidos en la base del proyecto.
+- Pausa actual: Estamos cerrando esta pausa de organización, memoria y notas
+  antes de retomar la construcción de las siguientes piezas.
 
-A) RAÍZ Y RECURSOS MULTIMEDIA (5 archivos)
-  1. /.nojekyll                 [v1.2.0] -> Desactiva compilador Jekyll; acelera GitHub Pages a ~20s.
-  2. /index.html                [v0.9.3] -> Redirección limpia automática hacia login/login.html.
-  3. /historial.txt             [v1.2.1] -> Este mapa maestro integral de arquitectura y estado.
-  4. /assets/mcme-logo.svg      [v0.2.0] -> Logotipo vectorial MCME con pulso electrocardiográfico.
-  5. /assets/MCME.png           [v0.1.0] -> Recurso gráfico original de respaldo de marca.
+[4. INVENTARIO DE ARCHIVOS Y CONTRATOS CLAVE DEL PROYECTO]
+- Raíz y marca: `.nojekyll`, `index.html`, `historial.txt`, `assets/mcme-logo.svg`,
+  `assets/MCME.png`.
+- Estilos (`/css/`): `variables.css`, `base.css`, `buttons.css`, `sidebar.css`,
+  `accordion.css`, `notifications.css`, `carousel.css`, `book-overlay.css`,
+  `responsive.css`.
+- Motores globales (`/js/`): `responsive-device.js`, `theme.js`, `spotlight.js`,
+  `profile-menu.js`, `users-mock.js` (`window.MCME_DB`), `academic-store.js`
+  (`window.MCME_ACADEMIC_STORE`), `pdf-storage.js` (`window.MCME_PDF_STORAGE`),
+  `pdf-engine.js` (`window.MCME_PDF_ENGINE`), `library-store.js`
+  (`window.MCME_LIBRARY_STORE`), `app-bridge.js` (`window.MCME_APP_BRIDGE`),
+  `book-overlay.js`, `notifications.js`, `sidebar.js`.
+- Módulos por carpeta: `/login/`, `/inicio/`, `/maestro/`, `/cursos/`,
+  `/libreria/`, `/foro/`, `/apps/`, `/nube/`, `/calendario/`, `/perfil/`.
+- Persistencia actual (Fase 1): `localStorage`, `sessionStorage` e `IndexedDB`
+  (`mcme_binary_library_db_v1`), más eventos DOM `mcme:*`.
 
-B) HOJAS DE ESTILO GLOBALES EN /css/ (9 archivos)
-  6. /css/variables.css         [v1.1.1] -> Tokens celestes traslúcidos (Modo Claro y Modo Oscuro).
-  7. /css/base.css              [v1.2.0] -> Reset, scrollbars invisibles, Spotlight radial dinámico
-                                            en todas las tarjetas y estilos del Círculo de Perfil.
-  8. /css/buttons.css           [v1.1.1] -> Botones cristalinos (.btn--primary, --secondary, --zoom, --theme).
-  9. /css/sidebar.css           [v0.7.0] -> Cajón lateral flotante (Drawer) + submenú hover de cursos.
- 10. /css/accordion.css         [v0.6.2] -> Logo topbar (.topbar-logo-home), paneles "Ver más" (.card-more-panel)
-                                            y cajas suaves pendientes (.soft-pending-box).
- 11. /css/notifications.css     [v0.7.0] -> Campana superior izquierda, contador rojo y bandeja desplegable.
- 12. /css/carousel.css          [v0.5.0] -> Carruseles horizontales suaves con soporte táctil.
- 13. /css/book-overlay.css      [v1.0.0] -> Cápsula flotante inferior derecha de lectura / nota activa.
- 14. /css/responsive.css        [v1.2.0] -> Reglas automáticas iPhone, iPad, iMac 4K/5K, Windows y Android + Dock móvil.
-
-C) MOTORES GLOBALES COMPARTIDOS EN /js/ (12 archivos)
- 15. /js/responsive-device.js   [v0.6.0] -> Inyecta data-os, data-viewport, data-touch, data-orientation y --app-vh.
- 16. /js/theme.js               [v0.2.1] -> Conmutador persistente Modo Claro / Oscuro (data-theme).
- 17. /js/spotlight.js           [v1.2.0] -> Seguimiento 60fps del puntero (--glow-x, --glow-y) en todas las tarjetas.
- 18. /js/profile-menu.js        [v1.2.0] -> Inyecta automáticamente el Círculo de Perfil top-right estilo Google Account.
- 19. /js/users-mock.js          [v1.2.0] -> Usuarios reales, roles, recuperación OTP 6 dígitos, avatar de perfil,
-                                            cambio directo de clave, tarjetas enmascaradas, suscripciones y pagos.
- 20. /js/academic-store.js      [v0.9.1] -> Cursos/Laboratorios, plantillas por título, solicitudes de inscripción,
-                                            módulos, tareas multimedia, quizzes autocalificables estilo Google Forms,
-                                            calificaciones 1-10 con comentarios, códigos presenciales ASIS-... y Calendario.
- 21. /js/pdf-storage.js         [v1.1.1] -> Almacén IndexedDB ("mcme_binary_library_db_v1") para binarios PDF/Word pesados.
- 22. /js/pdf-engine.js          [v1.1.1] -> Motor PDF.js (Canvas con imágenes reales + TextLayer seleccionable) y Mammoth (.docx).
- 23. /js/library-store.js       [v1.2.0] -> Catálogo de libros, licencias temporales/permanentes por curso (sin perder notas),
-                                            compras conectadas a pagos, suscripción Librería Total, estantería, subrayados,
-                                            notas en tiempo real, notas compartidas por correo y pase 24h (+-1 pág) desde Foro.
- 24. /js/app-bridge.js          [v1.0.0] -> Puente desacoplado Notas <-> Apps (guarda y reabre estado exacto de cada caso).
- 25. /js/book-overlay.js        [v1.0.0] -> Controlador del mini-lector / cuaderno flotante entre módulos.
- 26. /js/notifications.js       [v0.7.0] -> Controlador global de la campana de notificaciones por correo activo.
- 27. /js/sidebar.js             [v1.2.0] -> Sidebar dinámico por rol, hover de cursos activos, gestos Swipe, Dock móvil
-                                            y auto-carga de spotlight.js + profile-menu.js en todas las vistas internas.
-
-D) MÓDULOS FUNCIONALES ENCAPSULADOS POR CARPETA (23 archivos en 9 carpetas)
-  * Carpeta /login/ (Acceso, Registro, Portal Docente y Recuperación OTP)
- 28. /login/login.html          [v0.6.1] -> Formularios Estudiante, Registro, Maestro y asistente OTP 3 pasos + ojo clave.
- 29. /login/login.css           [v0.5.2] -> Estilos de autenticación, botón ojo vectorial y bandeja simulada OTP.
- 30. /login/auth.js             [v0.5.2] -> Lógica de login por rol, validación código curso, Google y cambio de clave.
- 31. /login/login-animations.js [v0.3.0] -> Micro-interacciones suaves de entrada en tarjeta de acceso.
-
-  * Carpeta /inicio/ (Centro de Mando Bento del Estudiante)
- 32. /inicio/inicio.html        [v0.9.1] -> Curso activo, apuntes rápidos, racha diaria, cursos, tarea, promedio y agenda.
- 33. /inicio/inicio.css         [v0.6.2] -> Cuadrícula Bento espaciada con Spotlight y patrón "Ver más".
- 34. /inicio/inicio.js          [v0.9.1] -> Cruza progreso real, calificaciones oficiales + simuladas y calendario rápido.
- 35. /inicio/inicio-animations.js[v0.4.0]-> Animación de entrada escalonada en panel de inicio.
-
-  * Carpeta /maestro/ (Centro de Mando Bento del Profesor / Catedrático)
- 36. /maestro/maestro.html      [v0.9.1] -> Siguiente clase Zoom, cursos/solicitudes, atrasos de alumnos, chats y menciones.
- 37. /maestro/maestro.css       [v0.5.0] -> Distribución docente alineada a tokens globales.
- 38. /maestro/maestro.js        [v1.0.0] -> Programador Zoom -> Calendario, aprobación de alumnos y menciones reales @Maestro.
-
-  * Carpeta /cursos/ (Hub de Cursos, Laboratorios, Módulos, Tareas y Libros Vinculados)
- 39. /cursos/cursos.html        [v1.0.0] -> Catálogo (Activos / Otros), creador con logo local, etiquetas médicas, quizzes,
-                                            selector de libros de Librería (Temporal/Permanente) y aula interior.
- 40. /cursos/cursos.css         [v0.8.0] -> Estilos anti-desbordamiento, constructor Google Forms y calificador en línea.
- 41. /cursos/cursos.js          [v1.0.0] -> Plantillas por nombre, subida archivos alumno, calificación 1-10 + feedback,
-                                            pase de asistencia presencial ASIS-... y botón "Agrega los libros a tu librería".
-
-  * Carpeta /libreria/ (Librería Cloud, Visor PDF Nativo con Imágenes y Notas Colaborativas)
- 42. /libreria/libreria.html    [v1.1.1] -> Estantería, Centro de Notas, Dropzone PDF/Word y Visor Unificado con HUD + Popover.
- 43. /libreria/libreria.css     [v1.1.1] -> Marco unificado de lectura, capa transparente TextLayer y píldora sobre selección.
- 44. /libreria/libreria.js      [v1.2.0] -> Renderizado nativo PDF con imágenes reales, zoom, subrayado, notas en vivo y compartir.
-
-  * Carpeta /foro/ (Foro Clínico con Citas Hipervinculadas a Libros)
- 45. /foro/foro.html            [v1.0.0] -> Buscador de debates, recepción de citas desde Librería y modal de nuevo tema.
- 46. /foro/foro.css             [v1.0.0] -> Tarjetas de cita hipervinculada y píldoras de mención @Maestro.
- 47. /foro/foro.js              [v1.0.0] -> Publica citas exactas (abre subrayado con autor o pase 24h +-1 pág) y notifica menciones.
-
-  * Carpeta /apps/ (Ecosistema Modular de Aplicaciones Clínicas - Próximo a Independizar)
- 48. /apps/apps.html            [v1.0.0] -> Lanzador actual y escenario de plugins conectado a js/app-bridge.js.
- 49. /apps/apps.css             [v1.0.0] -> Escenario 3D interactivo y tarjetas de herramientas clínicas.
- 50. /apps/apps.js              [v1.0.0] -> 5 prototipos iniciales con guardado y restauración exacta de casos en Notas.
-
-  * Carpetas /nube/, /calendario/ y /perfil/ (9 archivos adicionales -> Total general: 59 archivos contando subarchivos)
-     - /nube/nube.html [v0.8.0], /nube/nube.css [v0.5.0], /nube/nube.js [v0.6.1] -> Catálogo tipo Netflix + subida docente etiquetada.
-     - /calendario/calendario.html [v0.9.0], /calendario/calendario.css [v0.9.0], /calendario/calendario.js [v0.9.1] -> Vista Mes y Agenda.
-     - /perfil/perfil.html [v1.2.0], /perfil/perfil.css [v1.2.0], /perfil/perfil.js [v1.2.0] -> Foto, clave estilo Google, tarjetas,
-       suscripciones, historial de pagos con folios y centro de privacidad ARCO (descarga JSON).
-
---------------------------------------------------------------------------------
-[4. MAPA EXACTO DE LLAVES DE ALMACENAMIENTO Y CONTRATOS GLOBALES]
-- window.MCME_DB (users-mock.js):
-  * localStorage: "mcme_mock_users_v1", "mcme_active_session_v1",
-                  "mcme_password_reset_tokens_v1", "mcme_user_billing_v1"
-- window.MCME_ACADEMIC_STORE (academic-store.js):
-  * localStorage: "mcme_real_courses_v2", "mcme_course_templates_v1",
-                  "mcme_course_enrollments_v1", "mcme_task_submissions_v1",
-                  "mcme_user_notifications_v1", "mcme_student_calendar_v1",
-                  "mcme_calendar_custom_events_v1", "mcme_real_next_class_v2",
-                  "mcme_real_cloud_videos_v2", "mcme_real_teacher_inbox_v2",
-                  "mcme_real_forum_mentions_v2"
-- window.MCME_LIBRARY_STORE + MCME_PDF_STORAGE + MCME_PDF_ENGINE:
-  * IndexedDB:    "mcme_binary_library_db_v1" (store: "book_binaries")
-  * localStorage: "mcme_lib_books_v2", "mcme_lib_user_grants_v2",
-                  "mcme_lib_user_purchases_v1", "mcme_lib_user_shelf_v1",
-                  "mcme_lib_highlights_v1", "mcme_lib_notes_v1",
-                  "mcme_lib_forum_24h_passes_v1", "mcme_lib_overlay_state_v1"
-- window.MCME_APP_BRIDGE (app-bridge.js) + Foro:
-  * sessionStorage: "mcme_app_bridge_active_context_v1", "mcme_forum_pending_quote_v1"
-  * localStorage:   "mcme_forum_threads_v1"
-- Eventos DOM Globales: "mcme:notify", "mcme:notifications-updated",
-  "mcme:calendar-updated", "mcme:book-overlay-changed", "mcme:profile-updated",
-  "mcme:viewportchange".
-
---------------------------------------------------------------------------------
-[5. HOJA DE RUTA PENDIENTE APROBADA (PRÓXIMOS PASOS)]
-1. Independizar /apps/ en HTML autónomos + crear "Biblioteca Comunitaria de Casos":
-   - /apps/apps.html (Lanzador puro + Biblioteca de Casos preconfigurados por alumnos/profesores).
-   - /apps/biotox-3d/index.html (100+ especies venenosas + alta docente + simulación cronometrada).
-   - /apps/antidotos/index.html (Enciclopedia de 100+ antídotos + interacciones alimentos/bebidas + simulador).
-   - /apps/casos-clinicos/index.html (300+ casos clínicos multi-especialidad con decisiones en tiempo real).
-   - /apps/atlas-anatomico/index.html (Atlas anatómico-fisiológico interactivo destacado).
-   - /apps/farmacodinamia/index.html (Simulador farmacológico longitudinal a mediano/largo plazo).
-2. Módulos restantes del Sidebar con etiqueta "Pronto":
-   - /tareas/tareas.html ("Tareas entregadas" permanentes con feedback docente).
-   - /chat/chat.html ("Chat Profesores").
-   - /soporte/soporte.html ("Soporte").
+[5. QUÉ SIGUE — HOJA DE RUTA PRIORITARIA]
+1. Ajustes y notas puntuales que surjan de esta pausa (revisión de detalles
+   visuales, de flujo o de persistencia antes de avanzar).
+2. Independización del ecosistema `/apps/` en páginas HTML autónomas conectadas
+   vía `js/app-bridge.js` + "Biblioteca Comunitaria de Casos" (creación,
+   configuración y descarga de pre-casos por alumnos y profesores).
+3. Desarrollo profundo de las Apps médicas especializadas:
+   - Toxicología / Especies venenosas (modelos 3D interactivos, origen/zonas,
+     sitios de mordedura/picadura, mecanismo del veneno, antídotos, cálculos,
+     alta docente de especies y simulación de casos cronometrados con ramas).
+   - Enciclopedia y Simulador de Antídotos (nombres, dosis, composición,
+     indicaciones/contraindicaciones, relación con alimentos/bebidas, cálculo
+     de dosis y simulación con evolución de escenarios).
+   - Enciclopedia / Simulador de Casos Clínicos y Diagnósticos (amplio catálogo
+     multiespecialidad con escenarios realistas y toma de decisiones).
+   - Atlas Anatómico Interactivo y Calculadora/Simulador de Medicamentos e
+     Interacciones (evolución longitudinal del paciente y recetas).
+4. Módulos restantes marcados como "Pronto" en el Sidebar:
+   - `/tareas/tareas.html` (Tareas entregadas del alumno).
+   - `/chat/chat.html` (Chat Profesores).
+   - `/soporte/soporte.html` (Soporte).
 ================================================================================
