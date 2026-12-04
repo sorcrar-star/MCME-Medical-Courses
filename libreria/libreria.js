@@ -1,13 +1,14 @@
 /* ==========================================================================
-   MCME Medical Courses - Controlador de Librería Cloud con Extracción PDF/Word
+   MCME Medical Courses - Controlador de Librería Cloud y Visor PDF Nativo
    Archivo: libreria/libreria.js
-   Versión: v1.1.0
+   Versión: v1.1.1
    ========================================================================== */
 
 (function initLibreriaController() {
     const SESSION_KEY = "mcme_active_session_v1";
     const libStore = window.MCME_LIBRARY_STORE;
     const pdfEngine = window.MCME_PDF_ENGINE;
+    const pdfStorage = window.MCME_PDF_STORAGE;
     const academicStore = window.MCME_ACADEMIC_STORE;
     const appBridge = window.MCME_APP_BRIDGE;
 
@@ -28,19 +29,6 @@
 
     const isTeacher = session.role === "teacher";
 
-    const BRANCH_ICONS = {
-        "Cardiología": "🫀",
-        "Toxicología": "🕷️",
-        "Urgencias Médicas": "🚑",
-        "Medicina Interna": "🩺",
-        "Farmacología Clínica": "💊",
-        "Neurología": "🧠",
-        "Anatomía y Fisiología": "🦴",
-        "Semiología Clínica": "📋",
-        "Pediatría": "👶",
-        "Cirugía General": "🔬"
-    };
-
     const libToast = document.getElementById("libToast");
     const libSearchInput = document.getElementById("libSearchInput");
     const openUploadBookBtn = document.getElementById("openUploadBookBtn");
@@ -58,23 +46,31 @@
     const createStandaloneNoteBtn = document.getElementById("createStandaloneNoteBtn");
     const notesGridContainer = document.getElementById("notesGridContainer");
 
+    // Visor Unificado
     const bookReaderWorkspace = document.getElementById("bookReaderWorkspace");
     const closeReaderBackBtn = document.getElementById("closeReaderBackBtn");
+    const readerBranchEyebrow = document.getElementById("readerBranchEyebrow");
+    const readerDocTitle = document.getElementById("readerDocTitle");
     const readerAccessBadge = document.getElementById("readerAccessBadge");
     const pinFloatingReaderBtn = document.getElementById("pinFloatingReaderBtn");
     const teacherDownloadBookBtn = document.getElementById("teacherDownloadBookBtn");
     const forumPreviewBanner = document.getElementById("forumPreviewBanner");
-    const readerBookHeader = document.getElementById("readerBookHeader");
+    const readerStageViewport = document.getElementById("readerStageViewport");
     const readerPageCanvas = document.getElementById("readerPageCanvas");
+
     const prevPageBtn = document.getElementById("prevPageBtn");
     const nextPageBtn = document.getElementById("nextPageBtn");
     const pageIndicatorText = document.getElementById("pageIndicatorText");
+    const zoomOutPdfBtn = document.getElementById("zoomOutPdfBtn");
+    const zoomInPdfBtn = document.getElementById("zoomInPdfBtn");
+    const zoomLabelText = document.getElementById("zoomLabelText");
 
     const btnHighlightSelection = document.getElementById("btnHighlightSelection");
     const btnRemoveHighlight = document.getElementById("btnRemoveHighlight");
     const btnNewNoteHere = document.getElementById("btnNewNoteHere");
     const btnLinkAppFromReader = document.getElementById("btnLinkAppFromReader");
     const btnAskInForum = document.getElementById("btnAskInForum");
+    const selectionFloatingPopover = document.getElementById("selectionFloatingPopover");
     const readerContextMenu = document.getElementById("readerContextMenu");
 
     const realtimeSaveStatus = document.getElementById("realtimeSaveStatus");
@@ -90,7 +86,6 @@
     const shareNoteEmailInput = document.getElementById("shareNoteEmailInput");
     const shareNoteSubmitBtn = document.getElementById("shareNoteSubmitBtn");
 
-    // Modal de carga automática PDF / Word
     const uploadBookModal = document.getElementById("uploadBookModal");
     const closeUploadBookBtn = document.getElementById("closeUploadBookBtn");
     const uploadBookForm = document.getElementById("uploadBookForm");
@@ -122,11 +117,12 @@
     let currentBook = null;
     let currentAccessInfo = null;
     let currentPageNum = 1;
+    let pdfZoomFactor = 1.0;
     let activeNoteRecord = null;
     let lastSelectedText = "";
     let forumHighlightQuote = "";
     let forumHighlightAuthor = "";
-    let parsedBookPayload = null; // Resultado automático de MCME_PDF_ENGINE
+    let parsedBookPayload = null;
     let toastTimer = null;
 
     function escapeHTML(str) {
@@ -144,13 +140,13 @@
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
             libToast.className = "alert-banner";
-        }, 4300);
+        }, 4200);
     }
 
     libStore.getMedicalBranches().forEach((br) => {
         const opt1 = document.createElement("option");
         opt1.value = br;
-        opt1.textContent = `${BRANCH_ICONS[br] || "📘"} ${br}`;
+        opt1.textContent = br;
         branchFilterSelect.appendChild(opt1);
 
         if (upBookBranch) {
@@ -170,11 +166,12 @@
     }
 
     /* ==========================================================================
-       1. PESTAÑAS Y ESTANTERÍA VISUAL
+       1. PESTAÑAS Y ESTANTERÍA DE LIBROS (CON MINIATURA REAL DE PORTADA PDF)
        ========================================================================== */
     function setHubMainTab(tabName) {
         activeMainTab = tabName;
         bookReaderWorkspace.classList.remove("is-active");
+        selectionFloatingPopover.classList.remove("is-visible");
         libHubControls.style.display = "flex";
 
         const isBooks = tabName === "books";
@@ -239,8 +236,8 @@
         if (filtered.length === 0) {
             booksGridContainer.innerHTML = `
                 <div class="soft-pending-box" style="grid-column: 1 / -1;">
-                    <span class="soft-pending-box__title">Sin resultados en esta estantería</span>
-                    <p class="soft-pending-box__note">Prueba cambiando la especialidad médica o el filtro superior.</p>
+                    <span class="soft-pending-box__title">No hay libros en esta vista</span>
+                    <p class="soft-pending-box__note">Cambia la especialidad o el filtro superior.</p>
                 </div>
             `;
             return;
@@ -253,41 +250,43 @@
             const prog = shelf.progress[bk.id];
             const totalPages = (bk.pages || []).length || 1;
             const pct = prog ? Math.min(100, Math.round((prog.currentPage / totalPages) * 100)) : 0;
-            const watermark = BRANCH_ICONS[bk.branch] || "📘";
 
             const card = document.createElement("article");
             card.className = "book-card";
 
+            const coverStyle = bk.coverThumbDataUrl
+                ? `style="background-image: url('${bk.coverThumbDataUrl}');"`
+                : "";
+
             const badgeHTML = access.allowed
-                ? `<span class="book-badge ${bk.accessType === "free" ? "book-badge--free" : ""}">${escapeHTML(access.badge || "Activo")}</span>`
+                ? `<span class="book-badge ${bk.accessType === "free" ? "book-badge--free" : ""}">${escapeHTML(access.badge || "Disponible")}</span>`
                 : `<span class="book-badge book-badge--locked">🔒 Curso o $${bk.priceMXN || 0} MXN</span>`;
 
             card.innerHTML = `
                 <div>
-                    <div class="book-card__cover">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; position:relative; z-index:1;">
+                    <div class="book-card__cover ${bk.coverThumbDataUrl ? "has-thumb" : ""}" ${coverStyle}>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                             ${badgeHTML}
                             <span class="book-badge">${escapeHTML(bk.format || "PDF")}</span>
                         </div>
-                        <span style="font-size:0.8rem; font-weight:800; color:var(--text-primary); position:relative; z-index:1;">
+                        <span style="font-size:0.78rem; font-weight:700; color:${bk.coverThumbDataUrl ? "#ffffff" : "var(--text-primary)"};">
                             ${escapeHTML(bk.branch)} · ${totalPages} págs.
                         </span>
-                        <span class="book-card__cover-watermark" aria-hidden="true">${watermark}</span>
                     </div>
 
                     <h3 class="book-card__title" style="margin-top:14px;">${escapeHTML(bk.title)}</h3>
                     <p class="book-card__author">${escapeHTML(bk.author)}</p>
 
-                    <div class="lib-pills-row" style="margin-top:9px; gap:6px;">
-                        ${(bk.tags || []).map((t) => `<span style="font-size:0.7rem; font-weight:700; padding:3px 9px; border-radius:99px; background:var(--bg-input); color:var(--text-accent);">#${escapeHTML(t)}</span>`).join("")}
+                    <div class="lib-pills-row" style="margin-top:8px; gap:6px;">
+                        ${(bk.tags || []).map((t) => `<span style="font-size:0.7rem; font-weight:600; padding:2px 8px; border-radius:99px; background:var(--bg-hover); color:var(--text-accent);">#${escapeHTML(t)}</span>`).join("")}
                     </div>
 
                     ${
                         prog
                             ? `
-                        <div style="margin-top:12px;">
-                            <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-weight:700; color:var(--text-secondary); margin-bottom:5px;">
-                                <span>Progreso: pág. ${prog.currentPage} de ${totalPages}</span>
+                        <div style="margin-top:11px;">
+                            <div style="display:flex; justify-content:space-between; font-size:0.73rem; color:var(--text-muted); margin-bottom:4px;">
+                                <span>Página ${prog.currentPage} de ${totalPages}</span>
                                 <span>${pct}%</span>
                             </div>
                             <div class="book-progress-mini"><span style="width:${pct}%;"></span></div>
@@ -300,10 +299,10 @@
                 <div class="book-card__actions">
                     <div style="display:flex; gap:6px;">
                         <button type="button" class="icon-toggle-btn ${isFav ? "is-on" : ""}" data-fav="${bk.id}" title="Favorito">⭐</button>
-                        <button type="button" class="icon-toggle-btn ${isSaved ? "is-on" : ""}" data-save="${bk.id}" title="Guardar en mi lista">🔖</button>
+                        <button type="button" class="icon-toggle-btn ${isSaved ? "is-on" : ""}" data-save="${bk.id}" title="Guardar">🔖</button>
                     </div>
                     <button type="button" class="btn ${access.allowed ? "btn--primary" : "btn--secondary"} btn--sm" data-open-book="${bk.id}">
-                        ${access.allowed ? (prog ? "Seguir leyendo →" : "Leer ahora") : "Desbloquear"}
+                        ${access.allowed ? (prog ? "Continuar →" : "Abrir libro") : "Desbloquear"}
                     </button>
                 </div>
             `;
@@ -331,40 +330,36 @@
                 ? courses
                       .map(
                           (c) => `
-                    <div style="padding:13px 15px; border-radius:16px; background:var(--bg-input); display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <div style="padding:12px 14px; border-radius:14px; background:var(--bg-input); display:flex; justify-content:space-between; align-items:center; gap:10px;">
                         <div>
-                            <strong style="font-size:0.92rem;">${escapeHTML(c.title)}</strong>
-                            <span style="display:block; font-size:0.76rem; color:var(--text-secondary);">Incluye acceso sin costo extra al inscribirte</span>
+                            <strong style="font-size:0.9rem;">${escapeHTML(c.title)}</strong>
+                            <span style="display:block; font-size:0.76rem; color:var(--text-secondary);">Incluye este libro para alumnos inscritos</span>
                         </div>
-                        <a href="../cursos/cursos.html?course=${encodeURIComponent(c.id)}" class="btn btn--primary btn--sm">Ir al curso →</a>
+                        <a href="../cursos/cursos.html?course=${encodeURIComponent(c.id)}" class="btn btn--primary btn--sm">Ver curso →</a>
                     </div>
                 `
                       )
                       .join("")
-                : `<p style="font-size:0.82rem; color:var(--text-muted);">Disponible por adquisición directa o cuando un profesor lo vincule a tu curso.</p>`;
+                : `<p style="font-size:0.82rem; color:var(--text-muted);">Disponible por compra individual o vinculación docente a curso.</p>`;
 
         lockedBookModalBody.innerHTML = `
-            <p style="font-size:0.9rem; color:var(--text-secondary);">
-                <strong>"${escapeHTML(book.title)}"</strong> requiere inscripción al curso o compra directa.
-                ${accessEval.expiredCourseGrant ? "<br><br><em>Tus notas creadas previamente siguen guardadas intactas en 'Mis Notas'.</em>" : ""}
+            <p style="font-size:0.88rem; color:var(--text-secondary);">
+                <strong>"${escapeHTML(book.title)}"</strong> requiere inscripción al curso o compra individual.
+                ${accessEval.expiredCourseGrant ? "<br><br><em>Tus notas personales siguen disponibles intactas en 'Mis Notas'.</em>" : ""}
             </p>
-
             <div style="display:flex; flex-direction:column; gap:8px;">
-                <strong style="font-size:0.82rem; color:var(--text-accent);">Opción 1: Curso vinculado</strong>
+                <strong style="font-size:0.82rem; color:var(--text-accent);">Opción 1: Inscribirte al curso</strong>
                 ${coursesHTML}
             </div>
-
             ${
                 book.priceMXN > 0
                     ? `
-                <div style="padding-top:14px; border-top:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                <div style="padding-top:12px; border-top:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center; gap:12px;">
                     <div>
-                        <strong style="font-size:0.92rem;">Opción 2: Desbloqueo permanente</strong>
-                        <span style="display:block; font-size:0.78rem; color:var(--text-secondary);">Acceso de por vida en tu cuenta: <strong>$${book.priceMXN} MXN</strong></span>
+                        <strong style="font-size:0.9rem;">Opción 2: Adquirir libro permanentemente</strong>
+                        <span style="display:block; font-size:0.78rem; color:var(--text-secondary);">Precio externos al curso: <strong>$${book.priceMXN} MXN</strong></span>
                     </div>
-                    <button type="button" id="buyBookNowBtn" class="btn btn--primary btn--sm">
-                        Adquirir ($${book.priceMXN})
-                    </button>
+                    <button type="button" id="buyBookNowBtn" class="btn btn--primary btn--sm">Comprar ($${book.priceMXN})</button>
                 </div>
             `
                     : ""
@@ -381,22 +376,21 @@
                 tryOpenBook(book.id, 1);
             });
         }
-
         lockedBookModal.classList.add("is-open");
     }
 
     closeLockedBookModalBtn.addEventListener("click", () => lockedBookModal.classList.remove("is-open"));
 
     /* ==========================================================================
-       2. MOTOR DE CARGA AUTOMÁTICA DE ARCHIVOS PDF / WORD (CERO ESCRITURA MANUAL)
+       2. IMPORTACIÓN DE PDF REAL (CON IMÁGENES) Y WORD
        ========================================================================== */
     function resetUploadDropzoneUI() {
         parsedBookPayload = null;
         pdfDropzoneBox.classList.remove("is-ready", "is-dragover");
         pdfDropzoneIcon.textContent = "📄";
-        pdfDropzoneTitle.textContent = "Arrastra aquí tu archivo PDF o Word (.docx) o haz clic para elegirlo";
+        pdfDropzoneTitle.textContent = "Arrastra aquí tu archivo PDF o Word (.docx) o haz clic para seleccionarlo";
         pdfDropzoneSubtitle.textContent =
-            "Extraeremos todas las páginas automáticamente para habilitar subrayado, notas y citas sin escribir nada.";
+            "Conserva el 100% de sus imágenes, diagramas, tablas y diseño original con selección de texto activa.";
         pdfExtractProgressWrap.classList.remove("is-active");
         pdfExtractBarFill.style.width = "0%";
         publishExtractedBookBtn.disabled = true;
@@ -405,18 +399,16 @@
     async function handleSelectedBookDocument(file) {
         if (!file || !pdfEngine) return;
 
-        // Autocompleta el título limpiando la extensión del archivo si estaba vacío
         if (!upBookTitle.value.trim()) {
-            const cleanName = file.name.replace(/\.(pdf|docx|doc)$/i, "").replace(/[_-]+/g, " ");
-            upBookTitle.value = cleanName;
+            upBookTitle.value = file.name.replace(/\.(pdf|docx|doc)$/i, "").replace(/[_-]+/g, " ");
         }
 
         publishExtractedBookBtn.disabled = true;
         pdfDropzoneBox.classList.remove("is-ready");
-        pdfDropzoneIcon.textContent = "⚙️";
-        pdfDropzoneTitle.textContent = `Extrayendo páginas de "${file.name}"...`;
+        pdfDropzoneIcon.textContent = "⏳";
+        pdfDropzoneTitle.textContent = `Procesando "${file.name}" con sus imágenes...`;
         pdfExtractProgressWrap.classList.add("is-active");
-        pdfExtractBarFill.style.width = "12%";
+        pdfExtractBarFill.style.width = "10%";
 
         try {
             const result = await pdfEngine.extractBookFromFile(file, (prog) => {
@@ -433,14 +425,14 @@
             parsedBookPayload = result;
             pdfDropzoneBox.classList.add("is-ready");
             pdfDropzoneIcon.textContent = "✅";
-            pdfDropzoneTitle.textContent = `¡Listo! "${file.name}" procesado con éxito`;
-            pdfDropzoneSubtitle.textContent = `${result.pages.length} página(s) interactivas extraídas y listas para subrayado, notas y Foro.`;
+            pdfDropzoneTitle.textContent = `¡"${file.name}" listo para publicar!`;
+            pdfDropzoneSubtitle.textContent = `${result.pages.length} página(s) con renderizado nativo de imágenes y capa de subrayado.`;
             pdfExtractBarFill.style.width = "100%";
-            pdfExtractStatusLabel.textContent = "Extracción completada al 100%";
+            pdfExtractStatusLabel.textContent = "Completado";
             publishExtractedBookBtn.disabled = false;
         } catch (err) {
             resetUploadDropzoneUI();
-            showToast("error", err.message || "Error al procesar el archivo PDF/Word.");
+            showToast("error", err.message || "Error al leer el archivo.");
         }
     }
 
@@ -456,9 +448,7 @@
             e.preventDefault();
             pdfDropzoneBox.classList.add("is-dragover");
         });
-        pdfDropzoneBox.addEventListener("dragleave", () => {
-            pdfDropzoneBox.classList.remove("is-dragover");
-        });
+        pdfDropzoneBox.addEventListener("dragleave", () => pdfDropzoneBox.classList.remove("is-dragover"));
         pdfDropzoneBox.addEventListener("drop", (e) => {
             e.preventDefault();
             pdfDropzoneBox.classList.remove("is-dragover");
@@ -472,18 +462,13 @@
             uploadBookForm.reset();
             resetUploadDropzoneUI();
             const courses = academicStore && academicStore.getCourses ? academicStore.getCourses() : [];
-            existingCoursesDatalist.innerHTML = courses
-                .map((c) => `<option value="${escapeHTML(c.title)}"></option>`)
-                .join("");
+            existingCoursesDatalist.innerHTML = courses.map((c) => `<option value="${escapeHTML(c.title)}"></option>`).join("");
             paidBookOptionsGroup.style.display = "none";
             uploadBookModal.classList.add("is-open");
         });
     }
 
-    if (closeUploadBookBtn) {
-        closeUploadBookBtn.addEventListener("click", () => uploadBookModal.classList.remove("is-open"));
-    }
-
+    if (closeUploadBookBtn) closeUploadBookBtn.addEventListener("click", () => uploadBookModal.classList.remove("is-open"));
     if (upBookAccessType) {
         upBookAccessType.addEventListener("change", () => {
             paidBookOptionsGroup.style.display = upBookAccessType.value === "free" ? "none" : "grid";
@@ -491,12 +476,15 @@
     }
 
     if (uploadBookForm) {
-        uploadBookForm.addEventListener("submit", (e) => {
+        uploadBookForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             if (!parsedBookPayload || !parsedBookPayload.pages) {
-                showToast("error", "Arrastra o selecciona primero tu archivo PDF o Word.");
+                showToast("error", "Selecciona primero tu archivo PDF o Word.");
                 return;
             }
+
+            publishExtractedBookBtn.disabled = true;
+            publishExtractedBookBtn.textContent = "Guardando libro...";
 
             const tagsArr = document
                 .getElementById("upBookTags")
@@ -504,7 +492,7 @@
                 .map((t) => t.trim())
                 .filter(Boolean);
 
-            const res = libStore.uploadBookByTeacher(
+            const res = await libStore.uploadBookByTeacher(
                 {
                     title: upBookTitle.value,
                     author: document.getElementById("upBookAuthor").value,
@@ -515,14 +503,19 @@
                     linkedCourseIdOrName: document.getElementById("upBookCourseName").value,
                     grantDuration: document.getElementById("upBookGrantDuration").value,
                     priceMXN: document.getElementById("upBookPrice").value,
-                    fileDataUrl: parsedBookPayload.fileDataUrl,
+                    binaryBuffer: parsedBookPayload.binaryBuffer,
+                    mimeType: parsedBookPayload.mimeType,
+                    coverThumbDataUrl: parsedBookPayload.coverThumbDataUrl,
                     fileName: parsedBookPayload.fileName,
                     extractedPages: parsedBookPayload.pages
                 },
                 session
             );
 
+            publishExtractedBookBtn.textContent = "Publicar libro en Librería";
+
             if (!res.ok) {
+                publishExtractedBookBtn.disabled = false;
                 showToast("error", res.message);
                 return;
             }
@@ -537,7 +530,7 @@
     }
 
     /* ==========================================================================
-       3. LECTOR INTERACTIVO + HERRAMIENTAS DE SUBRAYADO, NOTA, APPS Y FORO
+       3. VISOR UNIFICADO CON RENDERIZADO FIEL DE PDF + IMÁGENES + ZOOM
        ========================================================================== */
     function buildFigureSVG(svgType) {
         if (svgType === "spider") {
@@ -557,16 +550,13 @@
                 output = output.split(target).join(`<mark class="hl-mark" data-hl-id="${hl.id}">${target}</mark>`);
             }
         });
-
         if (forumHighlightQuote) {
             const fQuote = escapeHTML(forumHighlightQuote);
             if (fQuote && output.includes(fQuote)) {
                 const authorBadge = forumHighlightAuthor
                     ? `<span class="forum-quote-author-tag">Cita de ${escapeHTML(forumHighlightAuthor)}</span>`
                     : "";
-                output = output
-                    .split(fQuote)
-                    .join(`<mark class="hl-mark hl-mark--forum">${fQuote}</mark>${authorBadge}`);
+                output = output.split(fQuote).join(`<mark class="hl-mark hl-mark--forum">${fQuote}</mark>${authorBadge}`);
             }
         }
         return output;
@@ -588,6 +578,8 @@
 
         currentBook = book;
         currentAccessInfo = access;
+        pdfZoomFactor = 1.0;
+        zoomLabelText.textContent = "100%";
         forumHighlightQuote = opts.highlightQuote || "";
         forumHighlightAuthor = opts.quoteAuthor || "";
 
@@ -603,18 +595,35 @@
         notesHubSection.style.display = "none";
         bookReaderWorkspace.classList.add("is-active");
 
+        readerBranchEyebrow.textContent = `${book.branch} · ${book.format || "PDF"}`;
+        readerDocTitle.textContent = book.title;
+        readerAccessBadge.textContent = access.badge || "Lectura";
+
+        // Descarga real desde IndexedDB solo para profesores
         if (access.canDownload && isTeacher) {
             teacherDownloadBookBtn.style.display = "inline-flex";
-            if (book.fileDataUrl) {
-                teacherDownloadBookBtn.href = book.fileDataUrl;
-                teacherDownloadBookBtn.download = book.fileName || `${book.title}.pdf`;
-            } else {
+            teacherDownloadBookBtn.onclick = async () => {
+                if (pdfStorage) {
+                    const rec = await pdfStorage.getBookBinary(book.id);
+                    if (rec && rec.buffer) {
+                        const blob = new Blob([rec.buffer], { type: rec.mimeType || "application/pdf" });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement("a");
+                        a.href = url;
+                        a.download = rec.fileName || book.fileName || `${book.title}.pdf`;
+                        a.click();
+                        setTimeout(() => URL.revokeObjectURL(url), 1500);
+                        return;
+                    }
+                }
                 const blobTxt = (book.pages || [])
                     .map((p) => `${p.heading}\n` + (p.blocks || []).map((b) => b.text || "").join("\n"))
                     .join("\n\n");
-                teacherDownloadBookBtn.href = "data:text/plain;charset=utf-8," + encodeURIComponent(blobTxt);
-                teacherDownloadBookBtn.download = `${book.title}.txt`;
-            }
+                const a = document.createElement("a");
+                a.href = "data:text/plain;charset=utf-8," + encodeURIComponent(blobTxt);
+                a.download = `${book.title}.txt`;
+                a.click();
+            };
         } else {
             teacherDownloadBookBtn.style.display = "none";
         }
@@ -632,24 +641,23 @@
         renderCurrentReaderPage();
     }
 
-    function renderCurrentReaderPage() {
+    async function renderCurrentReaderPage() {
         if (!currentBook) return;
         const pages = currentBook.pages || [];
         const total = pages.length || 1;
 
-        readerAccessBadge.textContent = currentAccessInfo.badge || "Lectura activa";
+        selectionFloatingPopover.classList.remove("is-visible");
 
         if (currentAccessInfo.mode === "forum_preview_24h") {
             const courseInvite = (currentAccessInfo.availableCourses || [])[0];
             forumPreviewBanner.style.display = "flex";
             forumPreviewBanner.innerHTML = `
                 <div>
-                    <strong>👀 Vista previa desde el Foro (24h):</strong>
-                    Páginas habilitadas: <strong>${currentAccessInfo.allowedPages.join(", ")}</strong>.
+                    <strong>👀 Vista previa 24h desde Foro:</strong> Páginas habilitadas: <strong>${currentAccessInfo.allowedPages.join(", ")}</strong>.
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     ${courseInvite ? `<a href="../cursos/cursos.html?course=${encodeURIComponent(courseInvite.id)}" class="btn btn--primary btn--sm">Ver curso "${escapeHTML(courseInvite.title)}"</a>` : ""}
-                    ${currentBook.priceMXN > 0 ? `<button type="button" id="bannerBuyBookBtn" class="btn btn--secondary btn--sm">Adquirir libro ($${currentBook.priceMXN} MXN)</button>` : ""}
+                    ${currentBook.priceMXN > 0 ? `<button type="button" id="bannerBuyBookBtn" class="btn btn--secondary btn--sm">Adquirir ($${currentBook.priceMXN} MXN)</button>` : ""}
                 </div>
             `;
             const bBuy = document.getElementById("bannerBuyBookBtn");
@@ -664,28 +672,44 @@
             forumPreviewBanner.style.display = "none";
         }
 
-        readerBookHeader.innerHTML = `
-            <span style="font-size:0.76rem; font-weight:800; color:var(--text-accent);">${escapeHTML(currentBook.branch)} · ${escapeHTML(currentBook.format || "PDF")}</span>
-            <h2 style="font-size:1.4rem; font-weight:800;">${escapeHTML(currentBook.title)}</h2>
-        `;
-
-        pageIndicatorText.textContent = `Pág. ${currentPageNum} / ${total}`;
+        pageIndicatorText.textContent = `${currentPageNum} / ${total}`;
         prevPageBtn.disabled = currentPageNum <= 1;
         nextPageBtn.disabled = currentPageNum >= total;
 
         if (currentAccessInfo.mode === "forum_preview_24h" && !currentAccessInfo.allowedPages.includes(currentPageNum)) {
             readerPageCanvas.innerHTML = `
-                <div class="soft-pending-box">
-                    <span class="soft-pending-box__title">🔒 Página fuera de la vista rápida de 24 horas</span>
-                    <p class="soft-pending-box__note">Tu pase del Foro cubre las páginas ${currentAccessInfo.allowedPages.join(", ")}. Desbloquea el libro completo arriba.</p>
+                <div class="structured-doc-sheet">
+                    <h3>🔒 Página fuera del pase temporal de 24 horas</h3>
+                    <p style="color:var(--text-secondary);">Tu acceso desde el Foro incluye las páginas ${currentAccessInfo.allowedPages.join(", ")}. Desbloquea el libro arriba para ver todas las páginas.</p>
                 </div>
             `;
             return;
         }
 
-        const pageObj = pages[currentPageNum - 1] || pages[0];
         const pageHighlights = libStore.getHighlights(session.email, currentBook.id, currentPageNum);
 
+        // Si es un PDF real subido con binario en IndexedDB, renderiza el Canvas oficial con TODAS sus imágenes + TextLayer
+        if (currentBook.format === "PDF" && currentBook.hasNativeBinary && pdfEngine) {
+            const nativeRes = await pdfEngine.renderNativePdfPage({
+                bookId: currentBook.id,
+                pageNumber: currentPageNum,
+                containerEl: readerPageCanvas,
+                zoomFactor: pdfZoomFactor,
+                highlights: pageHighlights,
+                forumQuote: forumHighlightQuote,
+                forumAuthor: forumHighlightAuthor
+            });
+
+            if (nativeRes && nativeRes.ok) {
+                if (currentAccessInfo.mode === "full") {
+                    libStore.updateReadingProgress(session.email, currentBook.id, currentPageNum);
+                }
+                return;
+            }
+        }
+
+        // Respaldo estructurado (Word .docx con imágenes extraídas o libros semilla)
+        const pageObj = pages[currentPageNum - 1] || pages[0];
         const blocksHTML = (pageObj.blocks || [])
             .map((b) => {
                 if (b.type === "figure") {
@@ -702,8 +726,10 @@
             .join("");
 
         readerPageCanvas.innerHTML = `
-            <h3>${escapeHTML(pageObj.heading || `Página ${currentPageNum}`)}</h3>
-            ${blocksHTML}
+            <article class="structured-doc-sheet" style="transform: scale(${pdfZoomFactor}); transform-origin: top center;">
+                <h3>${escapeHTML(pageObj.heading || `Página ${currentPageNum}`)}</h3>
+                ${blocksHTML}
+            </article>
         `;
 
         if (currentAccessInfo.mode === "full") {
@@ -711,19 +737,45 @@
         }
     }
 
-    prevPageBtn.addEventListener("click", () => {
+    function goPrevPage() {
         if (currentPageNum > 1) {
             currentPageNum -= 1;
+            readerStageViewport.scrollTop = 0;
             renderCurrentReaderPage();
         }
-    });
+    }
 
-    nextPageBtn.addEventListener("click", () => {
+    function goNextPage() {
         const total = currentBook && currentBook.pages ? currentBook.pages.length : 1;
         if (currentPageNum < total) {
             currentPageNum += 1;
+            readerStageViewport.scrollTop = 0;
             renderCurrentReaderPage();
         }
+    }
+
+    prevPageBtn.addEventListener("click", goPrevPage);
+    nextPageBtn.addEventListener("click", goNextPage);
+
+    zoomOutPdfBtn.addEventListener("click", () => {
+        pdfZoomFactor = Math.max(0.7, Number((pdfZoomFactor - 0.15).toFixed(2)));
+        zoomLabelText.textContent = `${Math.round(pdfZoomFactor * 100)}%`;
+        renderCurrentReaderPage();
+    });
+
+    zoomInPdfBtn.addEventListener("click", () => {
+        pdfZoomFactor = Math.min(1.9, Number((pdfZoomFactor + 0.15).toFixed(2)));
+        zoomLabelText.textContent = `${Math.round(pdfZoomFactor * 100)}%`;
+        renderCurrentReaderPage();
+    });
+
+    // Navegación natural con flechas del teclado mientras lees el libro
+    document.addEventListener("keydown", (e) => {
+        if (!bookReaderWorkspace.classList.contains("is-active")) return;
+        const tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "ArrowLeft") goPrevPage();
+        if (e.key === "ArrowRight") goNextPage();
     });
 
     closeReaderBackBtn.addEventListener("click", () => setHubMainTab("books"));
@@ -736,11 +788,11 @@
             pageNumber: currentPageNum,
             noteId: activeNoteRecord ? activeNoteRecord.id : ""
         });
-        showToast("info", "Modo flotante activado: tu lectura te acompañará en Apps y Foro.");
+        showToast("info", "Ventana flotante fijada para acompañarte en Apps y Foro.");
     });
 
     /* ==========================================================================
-       4. SUBRAYADO, NOTAS EN TIEMPO REAL, APPS Y FORO
+       4. PÍLDORA FLOTANTE SOBRE SELECCIÓN + MENÚ CLIC DERECHO + NOTAS EN VIVO
        ========================================================================== */
     function captureCurrentSelection() {
         const sel = window.getSelection ? String(window.getSelection().toString()).trim() : "";
@@ -748,56 +800,76 @@
         return sel || lastSelectedText;
     }
 
-    document.addEventListener("selectionchange", () => {
-        if (!bookReaderWorkspace.classList.contains("is-active")) return;
-        const sel = window.getSelection ? String(window.getSelection().toString()).trim() : "";
-        if (sel && readerPageCanvas.contains(window.getSelection().anchorNode)) {
-            lastSelectedText = sel;
-        }
+    readerStageViewport.addEventListener("mouseup", () => {
+        setTimeout(() => {
+            const selObj = window.getSelection();
+            const txt = selObj ? String(selObj.toString()).trim() : "";
+            if (!txt || !selObj.rangeCount || !readerPageCanvas.contains(selObj.anchorNode)) {
+                selectionFloatingPopover.classList.remove("is-visible");
+                return;
+            }
+            lastSelectedText = txt;
+            const rect = selObj.getRangeAt(0).getBoundingClientRect();
+            const left = Math.min(Math.max(12, rect.left + rect.width / 2 - 135), window.innerWidth - 290);
+            const top = Math.max(12, rect.top - 48);
+
+            selectionFloatingPopover.style.left = `${left}px`;
+            selectionFloatingPopover.style.top = `${top}px`;
+            selectionFloatingPopover.classList.add("is-visible");
+        }, 20);
     });
 
     readerPageCanvas.addEventListener("contextmenu", (event) => {
         event.preventDefault();
         captureCurrentSelection();
-        const x = Math.min(event.clientX, window.innerWidth - 260);
-        const y = Math.min(event.clientY, window.innerHeight - 240);
+        selectionFloatingPopover.classList.remove("is-visible");
+        const x = Math.min(event.clientX, window.innerWidth - 250);
+        const y = Math.min(event.clientY, window.innerHeight - 235);
         readerContextMenu.style.left = `${x}px`;
         readerContextMenu.style.top = `${y}px`;
         readerContextMenu.classList.add("is-open");
     });
 
-    document.addEventListener("click", () => readerContextMenu.classList.remove("is-open"));
+    document.addEventListener("mousedown", (e) => {
+        if (!readerContextMenu.contains(e.target)) readerContextMenu.classList.remove("is-open");
+        if (!selectionFloatingPopover.contains(e.target) && !readerPageCanvas.contains(e.target)) {
+            selectionFloatingPopover.classList.remove("is-visible");
+        }
+    });
 
     function actionHighlight() {
         if (!currentBook) return;
         const txt = captureCurrentSelection();
         if (!txt) {
-            showToast("info", "Selecciona primero con el cursor o dedo el fragmento que deseas subrayar.");
+            showToast("info", "Selecciona primero texto directamente sobre la página del documento.");
             return;
         }
         libStore.addHighlight(session.email, { bookId: currentBook.id, pageNumber: currentPageNum, text: txt });
         lastSelectedText = "";
+        selectionFloatingPopover.classList.remove("is-visible");
         if (window.getSelection) window.getSelection().removeAllRanges();
         renderCurrentReaderPage();
-        showToast("success", "Fragmento subrayado.");
+        showToast("success", "Subrayado guardado sobre la página.");
     }
 
     function actionRemoveHighlight() {
         if (!currentBook) return;
         const txt = captureCurrentSelection();
         if (!txt) {
-            showToast("info", "Selecciona el texto subrayado que quieres limpiar.");
+            showToast("info", "Selecciona el texto subrayado que deseas quitar.");
             return;
         }
         const res = libStore.removeHighlightByText(session.email, currentBook.id, currentPageNum, txt);
         lastSelectedText = "";
+        selectionFloatingPopover.classList.remove("is-visible");
         renderCurrentReaderPage();
-        showToast("info", res.removedCount > 0 ? "Marca eliminada." : "No había subrayado en esa selección.");
+        showToast("info", res.removedCount > 0 ? "Subrayado eliminado." : "No se encontró marca en esa selección.");
     }
 
     function actionStartNoteFromSelection() {
         if (!currentBook) return;
         const txt = captureCurrentSelection();
+        selectionFloatingPopover.classList.remove("is-visible");
         notePageStartInput.value = currentPageNum;
         notePageEndInput.value = currentPageNum;
 
@@ -813,7 +885,6 @@
 
         ensureRealtimeNoteSaved(txt || undefined);
         noteContentTextarea.focus();
-        showToast("info", txt ? "Nota vinculada a tu selección." : `Nota lista en la página ${currentPageNum}.`);
     }
 
     function actionLinkToApp() {
@@ -836,7 +907,7 @@
         if (!currentBook) return;
         const txt = captureCurrentSelection();
         if (!txt) {
-            showToast("error", "Selecciona primero el párrafo que deseas llevar al Foro.");
+            showToast("error", "Selecciona sobre la hoja el fragmento que quieres preguntar en el Foro.");
             return;
         }
         libStore.addHighlight(session.email, { bookId: currentBook.id, pageNumber: currentPageNum, text: txt });
@@ -860,8 +931,19 @@
     btnLinkAppFromReader.addEventListener("click", actionLinkToApp);
     btnAskInForum.addEventListener("click", actionAskInForum);
 
+    selectionFloatingPopover.querySelectorAll("[data-pop]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const act = btn.getAttribute("data-pop");
+            if (act === "highlight") actionHighlight();
+            else if (act === "unhighlight") actionRemoveHighlight();
+            else if (act === "note") actionStartNoteFromSelection();
+            else if (act === "forum") actionAskInForum();
+        });
+    });
+
     readerContextMenu.querySelectorAll("[data-ctx]").forEach((btn) => {
         btn.addEventListener("click", () => {
+            readerContextMenu.classList.remove("is-open");
             const act = btn.getAttribute("data-ctx");
             if (act === "highlight") actionHighlight();
             else if (act === "unhighlight") actionRemoveHighlight();
@@ -924,7 +1006,7 @@
             content: noteContentTextarea.value
         });
         activeNoteRecord = saved;
-        realtimeSaveStatus.textContent = "✓ Guardado";
+        realtimeSaveStatus.textContent = "✓ Sincronizado";
         return saved;
     }
 
@@ -940,7 +1022,7 @@
         linkedAppsCount.textContent = String(list.length);
 
         if (list.length === 0) {
-            linkedAppsListContainer.innerHTML = `<p style="font-size:0.78rem; color:var(--text-muted);">Aún no has vinculado simulaciones de Apps a esta nota.</p>`;
+            linkedAppsListContainer.innerHTML = `<p style="font-size:0.78rem; color:var(--text-muted);">Sin simulaciones vinculadas todavía.</p>`;
             return;
         }
 
@@ -948,13 +1030,13 @@
             .map((appItem) => {
                 const openUrl = appBridge.buildOpenSavedAppCaseUrl(activeNoteRecord.id, appItem);
                 return `
-                    <div style="padding:10px 12px; border-radius:14px; background:var(--bg-input); border:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div style="padding:10px 12px; border-radius:12px; background:var(--bg-input); border:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center; gap:8px;">
                         <div style="min-width:0;">
                             <strong style="font-size:0.82rem; display:block;">${escapeHTML(appItem.caseTitle)}</strong>
                             <span style="font-size:0.73rem; color:var(--text-secondary);">${escapeHTML(appItem.appName)}</span>
                         </div>
                         <div style="display:flex; gap:6px; align-items:center;">
-                            <a href="${openUrl}" class="btn btn--primary btn--sm" style="padding:5px 10px; font-size:0.74rem;">Reabrir →</a>
+                            <a href="${openUrl}" class="btn btn--primary btn--sm" style="padding:5px 10px; font-size:0.74rem;">Abrir →</a>
                             <button type="button" class="gpa-remove-btn" data-unlink-app="${appItem.linkId}">✕</button>
                         </div>
                     </div>
@@ -1022,8 +1104,8 @@
         if (source.length === 0) {
             notesGridContainer.innerHTML = `
                 <div class="soft-pending-box" style="grid-column: 1 / -1;">
-                    <span class="soft-pending-box__title">No hay apuntes en esta categoría</span>
-                    <p class="soft-pending-box__note">Abre cualquier libro para crear notas con autoguardado instantáneo.</p>
+                    <span class="soft-pending-box__title">Sin apuntes en esta bandeja</span>
+                    <p class="soft-pending-box__note">Abre cualquier libro para tomar notas con autoguardado instantáneo.</p>
                 </div>
             `;
             return;
@@ -1040,9 +1122,9 @@
                         <span class="book-badge">${escapeHTML(nt.bookTitle)} (Págs. ${nt.pageStart}-${nt.pageEnd})</span>
                         ${isOwner ? `<button type="button" class="icon-toggle-btn ${nt.favorite ? "is-on" : ""}" data-fav-note="${nt.id}">⭐</button>` : `<span class="book-badge">De: ${escapeHTML(nt.ownerName)}</span>`}
                     </div>
-                    <h3 style="font-size:1.06rem; font-weight:800; margin-top:10px;">${escapeHTML(nt.title)}</h3>
+                    <h3 style="font-size:1.05rem; font-weight:700; margin-top:10px;">${escapeHTML(nt.title)}</h3>
                     ${nt.anchorQuote ? `<p style="font-size:0.79rem; color:var(--text-accent); margin-top:4px;">"${escapeHTML(nt.anchorQuote)}"</p>` : ""}
-                    <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:6px; white-space:pre-line;">${escapeHTML((nt.content || "").slice(0, 220))}${(nt.content || "").length > 220 ? "..." : ""}</p>
+                    <p style="font-size:0.84rem; color:var(--text-secondary); margin-top:6px; white-space:pre-line;">${escapeHTML((nt.content || "").slice(0, 220))}${(nt.content || "").length > 220 ? "..." : ""}</p>
                     ${
                         (nt.linkedApps || []).length > 0
                             ? `<div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px;">
@@ -1052,25 +1134,20 @@
                     }
                 </div>
                 <div class="book-card__actions">
-                    ${nt.bookId ? `<button type="button" class="btn btn--primary btn--sm" data-edit-note="${nt.id}">Abrir apunte</button>` : `<span></span>`}
+                    ${nt.bookId ? `<button type="button" class="btn btn--primary btn--sm" data-edit-note="${nt.id}">Abrir nota</button>` : `<span></span>`}
                     ${isOwner ? `<button type="button" class="btn--link" style="color:#ef4444; font-size:0.78rem;" data-del-note="${nt.id}">Eliminar</button>` : ""}
                 </div>
             `;
 
             const favBtn = card.querySelector("[data-fav-note]");
-            if (favBtn) {
-                favBtn.addEventListener("click", () => {
-                    libStore.toggleNoteFavorite(nt.id);
-                    renderNotesGrid();
-                });
-            }
+            if (favBtn) favBtn.addEventListener("click", () => { libStore.toggleNoteFavorite(nt.id); renderNotesGrid(); });
+
             const editBtn = card.querySelector("[data-edit-note]");
             if (editBtn) {
                 editBtn.addEventListener("click", () => {
                     const access = libStore.evaluateBookAccess(session, nt.bookId);
-                    if (access.allowed) {
-                        tryOpenBook(nt.bookId, nt.pageStart || 1, { openNoteId: nt.id });
-                    } else {
+                    if (access.allowed) tryOpenBook(nt.bookId, nt.pageStart || 1, { openNoteId: nt.id });
+                    else {
                         const newText = window.prompt("Edita tu nota permanente:", nt.content);
                         if (newText !== null) {
                             libStore.upsertNoteRealtime(session, { id: nt.id, content: newText });
@@ -1079,13 +1156,9 @@
                     }
                 });
             }
+
             const delBtn = card.querySelector("[data-del-note]");
-            if (delBtn) {
-                delBtn.addEventListener("click", () => {
-                    libStore.deleteNote(nt.id, session.email);
-                    renderNotesGrid();
-                });
-            }
+            if (delBtn) delBtn.addEventListener("click", () => { libStore.deleteNote(nt.id, session.email); renderNotesGrid(); });
 
             notesGridContainer.appendChild(card);
         });

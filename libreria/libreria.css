@@ -1,14 +1,14 @@
 /* ==========================================================================
-   MCME Medical Courses - Vista: Librería Cloud Rediseñada (Apple / Google / Duolingo)
+   MCME Medical Courses - Vista: Librería Cloud Traslúcida + Visor PDF Unificado
    Archivo: libreria/libreria.css
-   Versión: v1.1.0
-   Propósito: Jerarquía visual amigable, portadas con carácter, barra de lectura
-              flotante intuitiva y zona Drag & Drop automática para PDF / Word.
+   Versión: v1.1.1
+   Propósito: Cristal esmerilado con Spotlight, visor PDF nativo con capa de
+              texto transparente alineada y herramientas integradas al documento.
    ========================================================================== */
 
 .lib-main {
     min-height: 100vh;
-    padding-bottom: 92px;
+    padding-bottom: 88px;
     min-width: 0;
 }
 
@@ -18,12 +18,12 @@
     z-index: 40;
     backdrop-filter: blur(22px);
     -webkit-backdrop-filter: blur(22px);
-    background: rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.58);
     border-bottom: 1px solid var(--border-subtle);
 }
 
 [data-theme="dark"] .lib-topbar {
-    background: rgba(7, 17, 31, 0.78);
+    background: rgba(7, 17, 29, 0.66);
 }
 
 .lib-topbar__inner {
@@ -46,19 +46,18 @@
 
 .lib-search-wrap {
     flex: 1;
-    max-width: 460px;
+    max-width: 450px;
     min-width: 220px;
 }
 
 .lib-search-input {
     width: 100%;
-    padding: 11px 18px;
+    padding: 10px 17px;
     border-radius: var(--radius-pill);
-    border: 1.5px solid var(--border-subtle);
+    border: 1px solid var(--border-subtle);
     background: var(--bg-input);
     color: var(--text-primary);
-    font-size: 0.9rem;
-    font-weight: 500;
+    font-size: 0.89rem;
     transition: all var(--transition-fast);
 }
 
@@ -66,92 +65,91 @@
     outline: none;
     border-color: var(--sky-500);
     background: var(--bg-surface-elevated);
-    box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15);
+    box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.14);
 }
 
 .lib-content {
     max-width: 1240px;
     margin: 0 auto;
-    padding: 28px 28px 0;
+    padding: 26px 28px 0;
     display: flex;
     flex-direction: column;
     gap: 24px;
     min-width: 0;
 }
 
-/* Cabecera amigable de bienvenida contextual */
 .lib-hero-strip {
-    padding: 22px 26px;
-    border-radius: 26px;
+    padding: 18px 22px;
+    border-radius: var(--radius-lg);
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
     box-shadow: var(--shadow-card);
+    backdrop-filter: var(--blur-surface);
+    -webkit-backdrop-filter: var(--blur-surface);
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 16px;
+    gap: 14px;
 }
 
 .lib-segmented {
     display: inline-flex;
-    padding: 5px;
-    border-radius: 18px;
+    padding: 4px;
+    border-radius: var(--radius-pill);
     background: var(--bg-input);
     border: 1px solid var(--border-subtle);
-    gap: 5px;
+    gap: 4px;
 }
 
 .lib-seg-btn {
-    padding: 9px 18px;
-    border-radius: 14px;
-    font-size: 0.86rem;
-    font-weight: 800;
+    padding: 8px 17px;
+    border-radius: var(--radius-pill);
+    font-size: 0.84rem;
+    font-weight: 600;
     color: var(--text-secondary);
-    transition: all var(--transition-bounce);
+    transition: all var(--transition-fast);
 }
 
 .lib-seg-btn.is-active {
-    background: var(--bg-surface-elevated);
-    color: var(--text-accent);
-    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14);
-    transform: scale(1.02);
+    background: var(--brand-gradient);
+    color: #ffffff;
+    box-shadow: var(--shadow-button);
 }
 
-/* Píldoras amigables tipo Duolingo / Google Play */
 .lib-pills-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 9px;
+    gap: 8px;
     align-items: center;
 }
 
 .lib-filter-pill {
-    padding: 8px 15px;
-    border-radius: 14px;
-    font-size: 0.82rem;
-    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 0.81rem;
+    font-weight: 600;
     color: var(--text-secondary);
-    background: var(--bg-surface-elevated);
-    border: 1.5px solid var(--border-subtle);
-    box-shadow: 0 2px 0 rgba(15, 23, 42, 0.04);
-    transition: all var(--transition-bounce);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: all var(--transition-fast);
 }
 
 .lib-filter-pill:hover {
-    transform: translateY(-2px);
     border-color: var(--border-strong);
     color: var(--text-primary);
+    transform: translateY(-1px);
 }
 
 .lib-filter-pill.is-active {
-    color: #ffffff;
-    background: var(--brand-gradient);
-    border-color: transparent;
-    box-shadow: 0 3px 0 #0369a1, 0 8px 18px -6px rgba(14, 165, 233, 0.45);
+    color: var(--text-accent);
+    border-color: var(--border-strong);
+    background: var(--brand-gradient-soft);
 }
 
-/* Estantería de Libros con Portada Visual Viva */
+/* Tarjetas Traslúcidas de Libros con Spotlight */
 .books-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(292px, 1fr));
@@ -159,107 +157,94 @@
 }
 
 .book-card {
-    padding: 20px;
-    border-radius: 26px;
+    padding: 22px;
+    border-radius: var(--radius-lg);
     background: var(--bg-surface);
-    border: 1.5px solid var(--border-subtle);
+    border: 1px solid var(--border-subtle);
     box-shadow: var(--shadow-card);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 16px;
     transition:
-        transform var(--transition-bounce),
-        box-shadow var(--transition-base),
-        border-color var(--transition-fast);
+        transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 280ms ease,
+        box-shadow 280ms ease;
     min-width: 0;
+    overflow: hidden;
     overflow-wrap: anywhere;
 }
 
 .book-card:hover {
-    transform: translateY(-6px);
+    transform: translateY(-4px);
     border-color: var(--border-strong);
     box-shadow: var(--shadow-card-hover);
 }
 
 .book-card__cover {
     position: relative;
-    height: 132px;
-    padding: 15px 16px;
-    border-radius: 18px;
-    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 52%, #7dd3fc 100%);
-    border: 1px solid rgba(14, 165, 233, 0.22);
+    height: 136px;
+    padding: 14px 15px;
+    border-radius: 17px;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.16) 0%, rgba(2, 132, 199, 0.28) 100%);
+    border: 1px solid var(--border-subtle);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
+    background-size: cover;
+    background-position: center top;
 }
 
-[data-theme="dark"] .book-card__cover {
-    background: linear-gradient(135deg, rgba(14, 165, 233, 0.24) 0%, rgba(3, 105, 161, 0.42) 100%);
-}
-
-.book-card__cover-watermark {
+.book-card__cover.has-thumb::after {
+    content: "";
     position: absolute;
-    right: 12px;
-    bottom: -8px;
-    font-size: 3.4rem;
-    opacity: 0.2;
-    pointer-events: none;
-    transform: rotate(-8deg);
-    transition: transform var(--transition-bounce);
+    inset: 0;
+    background: linear-gradient(180deg, rgba(7, 17, 29, 0.35) 0%, rgba(7, 17, 29, 0.65) 100%);
+    z-index: 0;
 }
 
-.book-card:hover .book-card__cover-watermark {
-    transform: rotate(0deg) scale(1.08);
+.book-card__cover > * {
+    position: relative;
+    z-index: 1;
 }
 
 .book-badge {
     width: fit-content;
-    padding: 4px 10px;
+    padding: 3px 10px;
     border-radius: var(--radius-pill);
     font-size: 0.7rem;
-    font-weight: 800;
+    font-weight: 700;
     background: var(--bg-surface-elevated);
     color: var(--text-accent);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    border: 1px solid var(--border-subtle);
 }
 
 .book-badge--free {
-    background: #dcfce7;
-    color: #059669;
-}
-
-[data-theme="dark"] .book-badge--free {
-    background: rgba(16, 185, 129, 0.22);
-    color: #34d399;
+    background: rgba(16, 185, 129, 0.16);
+    color: #10b981;
 }
 
 .book-badge--locked {
-    background: #fef3c7;
-    color: #d97706;
-}
-
-[data-theme="dark"] .book-badge--locked {
-    background: rgba(245, 158, 11, 0.22);
-    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.16);
+    color: #f59e0b;
 }
 
 .book-card__title {
     font-size: 1.08rem;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--text-primary);
     line-height: 1.32;
 }
 
 .book-card__author {
-    font-size: 0.82rem;
+    font-size: 0.81rem;
     color: var(--text-secondary);
     margin-top: 3px;
 }
 
 .book-progress-mini {
-    height: 8px;
+    height: 6px;
     border-radius: 99px;
     background: var(--bg-input);
     overflow: hidden;
@@ -268,9 +253,7 @@
 .book-progress-mini > span {
     display: block;
     height: 100%;
-    border-radius: 99px;
-    background: linear-gradient(90deg, #10b981, #0ea5e9);
-    transition: width 420ms ease;
+    background: var(--brand-gradient);
 }
 
 .book-card__actions {
@@ -283,20 +266,21 @@
 }
 
 .icon-toggle-btn {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    border: 1.5px solid var(--border-subtle);
+    width: 35px;
+    height: 35px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
     background: var(--bg-input);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1rem;
-    transition: transform var(--transition-bounce), border-color var(--transition-fast), background var(--transition-fast);
+    font-size: 0.94rem;
+    transition: transform var(--transition-fast), border-color var(--transition-fast);
 }
 
 .icon-toggle-btn:hover {
-    transform: scale(1.1);
+    transform: scale(1.08);
+    border-color: var(--border-strong);
 }
 
 .icon-toggle-btn.is-on {
@@ -305,83 +289,12 @@
 }
 
 /* ==========================================================================
-   DROPZONE INTELIGENTE PARA CARGAR PDF / WORD SIN ESCRIBIR TEXTO
-   ========================================================================== */
-.pdf-smart-dropzone {
-    position: relative;
-    padding: 28px 22px;
-    border-radius: 22px;
-    border: 2px dashed var(--border-strong);
-    background: var(--brand-gradient-soft);
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    transition: all var(--transition-bounce);
-}
-
-.pdf-smart-dropzone:hover,
-.pdf-smart-dropzone.is-dragover {
-    transform: scale(1.01);
-    border-color: var(--sky-500);
-    background: rgba(14, 165, 233, 0.14);
-}
-
-.pdf-smart-dropzone.is-ready {
-    border-style: solid;
-    border-color: var(--emerald-500);
-    background: rgba(16, 185, 129, 0.1);
-}
-
-.pdf-dropzone-icon {
-    width: 60px;
-    height: 60px;
-    border-radius: 18px;
-    background: var(--bg-surface-elevated);
-    box-shadow: var(--shadow-card);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.85rem;
-}
-
-.pdf-extract-progress {
-    width: 100%;
-    max-width: 420px;
-    display: none;
-    flex-direction: column;
-    gap: 6px;
-    margin-top: 6px;
-}
-
-.pdf-extract-progress.is-active {
-    display: flex;
-}
-
-.pdf-extract-bar {
-    height: 9px;
-    border-radius: 99px;
-    background: var(--bg-input);
-    overflow: hidden;
-}
-
-.pdf-extract-bar > span {
-    display: block;
-    height: 100%;
-    width: 0%;
-    background: var(--brand-gradient);
-    transition: width 180ms ease;
-}
-
-/* ==========================================================================
-   VISOR DE LECTURA INTERACTIVO TIPO APPLE BOOKS
+   VISOR UNIFICADO DE DOCUMENTO (EL PDF Y SUS CONTROLES SON UN SOLO BLOQUE)
    ========================================================================== */
 .reader-workspace {
     display: none;
-    grid-template-columns: 1.65fr 1fr;
-    gap: 24px;
+    grid-template-columns: 1.72fr 1fr;
+    gap: 22px;
     align-items: start;
 }
 
@@ -389,111 +302,290 @@
     display: grid;
 }
 
-.reader-paper-card,
-.reader-note-drawer {
-    padding: 26px;
-    border-radius: 28px;
+.reader-unified-shell {
+    border-radius: 26px;
     background: var(--bg-surface);
-    border: 1.5px solid var(--border-subtle);
+    border: 1px solid var(--border-subtle);
     box-shadow: var(--shadow-card);
+    backdrop-filter: var(--blur-surface);
+    -webkit-backdrop-filter: var(--blur-surface);
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 18px;
     min-width: 0;
 }
 
-.reader-toolbar {
-    position: sticky;
-    top: 72px;
-    z-index: 20;
-    padding: 10px 14px;
-    border-radius: 18px;
+/* Barra superior integrada al marco del documento */
+.reader-unified-header {
+    padding: 14px 20px;
     background: var(--bg-surface-elevated);
-    border: 1.5px solid var(--border-strong);
-    box-shadow: 0 14px 32px -10px rgba(2, 132, 199, 0.22);
+    border-bottom: 1px solid var(--border-subtle);
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
 }
 
-.reader-tools-group {
+.reader-unified-title-wrap {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.tool-chip-btn {
-    padding: 8px 13px;
-    border-radius: 12px;
-    font-size: 0.8rem;
-    font-weight: 700;
-    background: var(--bg-input);
-    color: var(--text-primary);
-    border: 1px solid var(--border-subtle);
-    display: inline-flex;
     align-items: center;
-    gap: 6px;
-    transition: all var(--transition-bounce);
+    gap: 12px;
+    min-width: 0;
 }
 
-.tool-chip-btn:hover {
-    transform: translateY(-2px);
-    border-color: var(--sky-500);
-    color: var(--text-accent);
-    background: var(--brand-gradient-soft);
+.reader-doc-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 340px;
 }
 
-.reader-page-canvas {
-    padding: 32px 34px;
-    border-radius: 22px;
+/* Mesa de lectura donde reposa la hoja real del PDF */
+.reader-stage-viewport {
+    position: relative;
+    background: rgba(15, 23, 42, 0.045);
+    min-height: 620px;
+    max-height: 78vh;
+    overflow: auto;
+    padding: 24px 18px 84px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+[data-theme="dark"] .reader-stage-viewport {
+    background: rgba(2, 8, 18, 0.45);
+}
+
+/* Hoja Nativa de PDF.js (Canvas con imágenes reales + Capa de texto exacta) */
+.native-pdf-sheet {
+    position: relative;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 18px 46px -12px rgba(2, 12, 27, 0.32);
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+.native-pdf-canvas {
+    display: block;
+    pointer-events: none;
+}
+
+/* Capa oficial transparente de selección alineada sobre el Canvas del PDF */
+.native-pdf-textlayer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    line-height: 1;
+    text-size-adjust: none;
+    forced-color-adjust: none;
+    transform-origin: 0 0;
+    z-index: 2;
+}
+
+.native-pdf-textlayer span,
+.native-pdf-textlayer br {
+    color: transparent;
+    position: absolute;
+    white-space: pre;
+    cursor: text;
+    transform-origin: 0% 0%;
+}
+
+.native-pdf-textlayer ::selection {
+    background: rgba(14, 165, 233, 0.34);
+}
+
+.pdf-span-highlighted {
+    background: rgba(56, 189, 248, 0.38);
+    border-radius: 3px;
+    box-shadow: 0 1px 0 rgba(2, 132, 199, 0.75);
+}
+
+.pdf-span-forum-quote {
+    background: rgba(245, 158, 11, 0.38);
+    border-radius: 3px;
+    box-shadow: 0 2px 0 #d97706;
+}
+
+.pdf-floating-author-tag {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 5;
+    padding: 5px 11px;
+    border-radius: 99px;
+    background: rgba(245, 158, 11, 0.94);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+/* Hoja HTML para libros semilla o Word (.docx) */
+.structured-doc-sheet {
+    width: 100%;
+    max-width: 720px;
+    padding: 34px 38px;
+    border-radius: 14px;
     background: var(--bg-surface-elevated);
     border: 1px solid var(--border-subtle);
-    line-height: 1.82;
-    font-size: 1rem;
-    color: var(--text-primary);
+    box-shadow: 0 16px 40px -14px rgba(2, 18, 36, 0.18);
+    line-height: 1.8;
+    font-size: 0.97rem;
     display: flex;
     flex-direction: column;
     gap: 16px;
     overflow-wrap: anywhere;
 }
 
-.reader-page-canvas h3 {
-    font-size: 1.24rem;
-    font-weight: 800;
+.structured-doc-sheet h3 {
+    font-size: 1.22rem;
+    font-weight: 700;
     color: var(--text-accent);
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Dock Inferior Flotante Integrado DENTRO del Visor (Página + Zoom + Herramientas) */
+.reader-integrated-hud {
+    position: sticky;
+    bottom: 14px;
+    z-index: 15;
+    margin: -58px auto 14px;
+    width: fit-content;
+    max-width: calc(100% - 24px);
+    padding: 7px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 16px 38px -8px rgba(2, 18, 36, 0.34);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+}
+
+.hud-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--border-subtle);
+    margin: 0 4px;
+}
+
+.hud-btn {
+    padding: 6px 11px;
+    border-radius: var(--radius-pill);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.hud-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    color: var(--text-accent);
+}
+
+.hud-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+}
+
+.hud-page-pill {
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-input);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+/* Píldora Flotante Automática sobre Texto Seleccionado (Estilo Apple Books / Medium) */
+.selection-floating-popover {
+    position: fixed;
+    z-index: 160;
+    padding: 5px;
+    border-radius: var(--radius-pill);
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(18px);
+    display: none;
+    align-items: center;
+    gap: 3px;
+    animation: alertSmoothIn 150ms ease;
+}
+
+.selection-floating-popover.is-visible {
+    display: inline-flex;
+}
+
+.sel-pop-btn {
+    padding: 6px 11px;
+    border-radius: var(--radius-pill);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #f8fafc;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.sel-pop-btn:hover {
+    background: rgba(56, 189, 248, 0.25);
+    color: #7dd3fc;
+}
+
+/* Panel lateral de Nota en Tiempo Real */
+.reader-note-drawer {
+    padding: 24px;
+    border-radius: 26px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: var(--blur-surface);
+    -webkit-backdrop-filter: var(--blur-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-width: 0;
 }
 
 .hl-mark {
-    background: rgba(56, 189, 248, 0.34);
+    background: rgba(56, 189, 248, 0.30);
     color: inherit;
-    padding: 2px 5px;
-    border-radius: 6px;
+    padding: 1px 4px;
+    border-radius: 5px;
     border-bottom: 2px solid #0284c7;
 }
 
 .hl-mark--forum {
-    background: rgba(245, 158, 11, 0.3);
+    background: rgba(245, 158, 11, 0.28);
     border-bottom: 2px solid #f59e0b;
 }
 
 .forum-quote-author-tag {
     display: inline-block;
     margin-left: 6px;
-    padding: 2px 8px;
+    padding: 1px 8px;
     border-radius: 99px;
     font-size: 0.7rem;
-    font-weight: 800;
-    background: rgba(245, 158, 11, 0.22);
+    font-weight: 700;
+    background: rgba(245, 158, 11, 0.2);
     color: #d97706;
 }
 
 .book-figure-box {
-    padding: 18px;
-    border-radius: 18px;
+    padding: 16px;
+    border-radius: 16px;
     background: var(--bg-input);
     border: 1px solid var(--border-subtle);
     text-align: center;
@@ -505,52 +597,50 @@
 
 .book-figure-box img {
     max-width: 100%;
-    max-height: 360px;
-    border-radius: 12px;
-    box-shadow: var(--shadow-card);
+    max-height: 380px;
+    border-radius: 10px;
 }
 
 .book-inline-link {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 9px 15px;
-    border-radius: 13px;
+    padding: 8px 14px;
+    border-radius: 12px;
     background: var(--brand-gradient-soft);
     border: 1px solid var(--border-strong);
     color: var(--text-accent);
-    font-weight: 700;
-    font-size: 0.85rem;
+    font-weight: 600;
+    font-size: 0.84rem;
     text-decoration: none;
     width: fit-content;
 }
 
 .forum-preview-banner {
-    padding: 14px 18px;
-    border-radius: 18px;
-    background: rgba(245, 158, 11, 0.14);
-    border: 1.5px solid rgba(245, 158, 11, 0.45);
+    padding: 12px 18px;
+    background: rgba(245, 158, 11, 0.13);
+    border-bottom: 1px solid rgba(245, 158, 11, 0.35);
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 12px;
-    font-size: 0.84rem;
+    gap: 10px;
+    font-size: 0.82rem;
 }
 
 .reader-context-menu {
     position: fixed;
-    z-index: 150;
-    width: 245px;
-    padding: 8px;
-    border-radius: 18px;
+    z-index: 165;
+    width: 235px;
+    padding: 7px;
+    border-radius: 16px;
     background: var(--bg-surface-elevated);
-    border: 1.5px solid var(--border-strong);
-    box-shadow: 0 24px 52px -10px rgba(2, 18, 36, 0.45);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 22px 48px -10px rgba(2, 18, 36, 0.42);
     backdrop-filter: blur(20px);
     display: none;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
 }
 
 .reader-context-menu.is-open {
@@ -559,21 +649,86 @@
 
 .ctx-menu-item {
     width: 100%;
-    padding: 10px 13px;
-    border-radius: 12px;
-    font-size: 0.84rem;
-    font-weight: 700;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
     color: var(--text-primary);
     text-align: left;
     display: flex;
     align-items: center;
-    gap: 9px;
-    transition: background var(--transition-fast);
+    gap: 8px;
 }
 
 .ctx-menu-item:hover {
     background: var(--brand-gradient-soft);
     color: var(--text-accent);
+}
+
+/* Dropzone Traslúcido para PDF / Word */
+.pdf-smart-dropzone {
+    padding: 26px 20px;
+    border-radius: 20px;
+    border: 1.5px dashed var(--border-strong);
+    background: var(--brand-gradient-soft);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.pdf-smart-dropzone:hover,
+.pdf-smart-dropzone.is-dragover {
+    border-color: var(--sky-500);
+    background: var(--bg-hover);
+}
+
+.pdf-smart-dropzone.is-ready {
+    border-style: solid;
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.08);
+}
+
+.pdf-dropzone-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.65rem;
+}
+
+.pdf-extract-progress {
+    width: 100%;
+    max-width: 420px;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.pdf-extract-progress.is-active {
+    display: flex;
+}
+
+.pdf-extract-bar {
+    height: 7px;
+    border-radius: 99px;
+    background: var(--bg-input);
+    overflow: hidden;
+}
+
+.pdf-extract-bar > span {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: var(--brand-gradient);
+    transition: width 160ms ease;
 }
 
 .notes-grid {
@@ -584,29 +739,31 @@
 
 .note-card {
     padding: 22px;
-    border-radius: 24px;
+    border-radius: var(--radius-lg);
     background: var(--bg-surface);
-    border: 1.5px solid var(--border-subtle);
+    border: 1px solid var(--border-subtle);
     box-shadow: var(--shadow-card);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 12px;
+    overflow: hidden;
     overflow-wrap: anywhere;
-    transition: transform var(--transition-bounce), border-color var(--transition-fast);
+    transition: transform var(--transition-base), border-color var(--transition-fast), box-shadow var(--transition-base);
 }
 
 .note-card:hover {
     transform: translateY(-4px);
     border-color: var(--border-strong);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .lib-modal {
     position: fixed;
     inset: 0;
     z-index: 130;
-    background: rgba(5, 12, 24, 0.65);
-    backdrop-filter: blur(8px);
+    background: rgba(5, 12, 24, 0.58);
+    backdrop-filter: blur(10px);
     display: none;
     align-items: flex-start;
     justify-content: center;
@@ -621,14 +778,15 @@
 .lib-modal__dialog {
     width: 100%;
     max-width: 720px;
-    border-radius: 28px;
+    border-radius: 26px;
     background: var(--bg-surface-elevated);
-    border: 1.5px solid var(--border-strong);
-    box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.45);
-    padding: 28px;
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 28px 64px -14px rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(24px);
+    padding: 26px;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
     margin: auto 0;
 }
 
@@ -650,7 +808,7 @@
 
 .l-field label {
     font-size: 0.8rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--text-secondary);
 }
 
@@ -658,12 +816,11 @@
 .l-select,
 .l-textarea {
     width: 100%;
-    padding: 11px 14px;
-    border-radius: 14px;
-    border: 1.5px solid var(--border-subtle);
+    padding: 10px 13px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
     background: var(--bg-input);
     color: var(--text-primary);
-    font-family: inherit;
     font-size: 0.88rem;
     transition: border-color var(--transition-fast), background var(--transition-fast);
 }
@@ -693,7 +850,7 @@
         padding-left: 16px;
         padding-right: 16px;
     }
-    .reader-page-canvas {
+    .structured-doc-sheet {
         padding: 22px 18px;
     }
 }

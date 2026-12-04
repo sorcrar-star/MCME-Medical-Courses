@@ -1,13 +1,15 @@
 /* ==========================================================================
-   MCME Medical Courses - Sistema de Tokens Visuales (Apple + Google + Duolingo)
+   MCME Medical Courses - Tokens Visuales Traslúcidos y Amigables (Original + Plus)
    Archivo: css/variables.css
-   Versión: v1.1.0
-   Propósito: Paleta clínica amigable, sombras multicapa suaves, curvas orgánicas
-              y resortes de animación táctil (spring) en Modo Claro y Oscuro.
+   Versión: v1.1.1
+   Propósito: Restaurar el cristal esmerilado suave (Frosted Glass), tipografía
+              amigable y brillo Spotlight al pasar el cursor sin forzar la vista.
    ========================================================================== */
 
 :root {
-    /* Paleta Celeste Clínica Viva */
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+    /* Paleta Celeste Clínica Seria y Descansada */
     --sky-50: #f0f9ff;
     --sky-100: #e0f2fe;
     --sky-200: #bae6fd;
@@ -17,85 +19,79 @@
     --sky-600: #0284c7;
     --sky-700: #0369a1;
 
-    /* Acentos amigables de gamificación educativa (inspiración Duolingo sutil) */
-    --emerald-500: #10b981;
-    --emerald-600: #059669;
-    --amber-500: #f59e0b;
-    --violet-500: #8b5cf6;
-    --rose-500: #f43f5e;
-
-    /* Superficies Modo Claro (Aireado tipo Apple / Google Material 3) */
-    --bg-canvas: #f3f8fd;
+    /* Superficies Traslúcidas Modo Claro */
+    --bg-canvas: #eef7ff;
     --bg-canvas-gradient:
-        radial-gradient(1100px circle at 8% -10%, rgba(56, 189, 248, 0.16), transparent 58%),
-        radial-gradient(900px circle at 95% 105%, rgba(14, 165, 233, 0.12), transparent 55%),
-        linear-gradient(180deg, #f6faff 0%, #eef6fc 100%);
-    --bg-surface: rgba(255, 255, 255, 0.86);
-    --bg-surface-elevated: #ffffff;
-    --bg-input: #f1f6fb;
-    --bg-hover: rgba(14, 165, 233, 0.09);
+        radial-gradient(950px circle at 6% -8%, rgba(56, 189, 248, 0.20), transparent 60%),
+        radial-gradient(850px circle at 96% 104%, rgba(2, 132, 199, 0.14), transparent 58%),
+        linear-gradient(180deg, #f5faff 0%, #eaf4fc 100%);
+    --bg-surface: rgba(255, 255, 255, 0.68);
+    --bg-surface-elevated: rgba(255, 255, 255, 0.90);
+    --bg-input: rgba(241, 247, 253, 0.78);
+    --bg-hover: rgba(14, 165, 233, 0.08);
 
-    /* Tipografía con jerarquía nítida */
+    /* Tipografía suave sin contraste agresivo */
     --text-primary: #0f172a;
     --text-secondary: #475569;
     --text-muted: #64748b;
     --text-accent: #0284c7;
 
-    /* Bordes y relieves limpios */
-    --border-subtle: rgba(15, 23, 42, 0.08);
-    --border-strong: rgba(14, 165, 233, 0.34);
+    /* Bordes finos de cristal */
+    --border-subtle: rgba(14, 116, 144, 0.12);
+    --border-strong: rgba(14, 165, 233, 0.36);
 
-    /* Gradientes de marca */
-    --brand-gradient: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 52%, #0284c7 100%);
-    --brand-gradient-soft: linear-gradient(135deg, rgba(56, 189, 248, 0.13) 0%, rgba(2, 132, 199, 0.07) 100%);
+    /* Gradientes y Spotlight */
+    --brand-gradient: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 50%, #0284c7 100%);
+    --brand-gradient-soft: linear-gradient(135deg, rgba(56, 189, 248, 0.12) 0%, rgba(2, 132, 199, 0.05) 100%);
+    --spotlight-radial: radial-gradient(
+        420px circle at var(--glow-x, 50%) var(--glow-y, 0%),
+        rgba(56, 189, 248, 0.15),
+        transparent 68%
+    );
 
-    /* Sombras orgánicas multicapa (cero aspecto plano o duro) */
-    --shadow-card:
-        0 2px 6px rgba(15, 23, 42, 0.03),
-        0 14px 34px -10px rgba(2, 132, 199, 0.11);
-    --shadow-card-hover:
-        0 8px 18px rgba(15, 23, 42, 0.05),
-        0 24px 48px -12px rgba(2, 132, 199, 0.2);
-    --shadow-button: 0 8px 20px -6px rgba(14, 165, 233, 0.45);
-    --blur-surface: blur(20px);
+    /* Sombras difusas suaves */
+    --shadow-card: 0 18px 44px -14px rgba(2, 105, 161, 0.11);
+    --shadow-card-hover: 0 26px 58px -16px rgba(2, 132, 199, 0.22);
+    --shadow-button: 0 10px 24px -6px rgba(14, 165, 233, 0.42);
+    --blur-surface: blur(22px);
 
-    /* Radios amigables */
-    --radius-sm: 12px;
-    --radius-md: 16px;
-    --radius-lg: 26px;
+    /* Radios orgánicos */
+    --radius-sm: 11px;
+    --radius-md: 15px;
+    --radius-lg: 24px;
     --radius-pill: 9999px;
 
-    /* Curvas de animación con física suave (Spring / Ease-Out) */
-    --transition-fast: 190ms cubic-bezier(0.22, 1, 0.36, 1);
-    --transition-base: 320ms cubic-bezier(0.22, 1, 0.36, 1);
-    --transition-bounce: 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    /* Transiciones sedosas */
+    --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    --transition-base: 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-theme="dark"] {
-    --bg-canvas: #07111f;
+    --bg-canvas: #06101d;
     --bg-canvas-gradient:
-        radial-gradient(1000px circle at 10% -10%, rgba(14, 165, 233, 0.16), transparent 58%),
-        radial-gradient(850px circle at 92% 105%, rgba(2, 132, 199, 0.14), transparent 55%),
-        linear-gradient(180deg, #07111f 0%, #0b192c 100%);
-    --bg-surface: rgba(15, 29, 48, 0.82);
-    --bg-surface-elevated: #12243d;
+        radial-gradient(950px circle at 10% -10%, rgba(14, 165, 233, 0.18), transparent 60%),
+        radial-gradient(850px circle at 92% 106%, rgba(2, 132, 199, 0.14), transparent 58%),
+        linear-gradient(180deg, #06101d 0%, #0a1829 100%);
+    --bg-surface: rgba(13, 27, 45, 0.66);
+    --bg-surface-elevated: rgba(18, 36, 58, 0.88);
     --bg-input: rgba(255, 255, 255, 0.055);
-    --bg-hover: rgba(56, 189, 248, 0.13);
+    --bg-hover: rgba(56, 189, 248, 0.12);
 
     --text-primary: #f1f5f9;
     --text-secondary: #cbd5e1;
-    --text-muted: #94a3b8;
+    --text-muted: #8ea0b8;
     --text-accent: #38bdf8;
 
-    --border-subtle: rgba(148, 163, 184, 0.14);
-    --border-strong: rgba(56, 189, 248, 0.42);
+    --border-subtle: rgba(125, 211, 252, 0.13);
+    --border-strong: rgba(56, 189, 248, 0.40);
 
-    --brand-gradient-soft: linear-gradient(135deg, rgba(56, 189, 248, 0.16) 0%, rgba(2, 132, 199, 0.09) 100%);
+    --brand-gradient-soft: linear-gradient(135deg, rgba(56, 189, 248, 0.15) 0%, rgba(2, 132, 199, 0.07) 100%);
+    --spotlight-radial: radial-gradient(
+        430px circle at var(--glow-x, 50%) var(--glow-y, 0%),
+        rgba(56, 189, 248, 0.16),
+        transparent 68%
+    );
 
-    --shadow-card:
-        0 4px 12px rgba(0, 0, 0, 0.28),
-        0 20px 44px -14px rgba(0, 0, 0, 0.48);
-    --shadow-card-hover:
-        0 10px 26px rgba(0, 0, 0, 0.38),
-        0 28px 56px -12px rgba(14, 165, 233, 0.24);
+    --shadow-card: 0 20px 50px -16px rgba(0, 0, 0, 0.52);
+    --shadow-card-hover: 0 28px 62px -14px rgba(14, 165, 233, 0.24);
 }

@@ -1,11 +1,7 @@
 /* ==========================================================================
    MCME Medical Courses - Motor Cloud de Librería, Lectura y Notas Colaborativas
    Archivo: js/library-store.js
-   Versión: v1.1.0
-   Propósito: Soportar ingesta directa de páginas reales extraídas por
-              js/pdf-engine.js (PDF y Word .docx), control de licencias por
-              curso (temporales/permanentes sin perder notas), estantería,
-              subrayados, notas en vivo, compartición por correo y Foro 24h.
+   Versión: v1.1.1
    ========================================================================== */
 
 (function initLibraryStore() {
@@ -41,9 +37,10 @@
             branch: "Toxicología",
             tags: ["Arácnidos", "Alacranismo", "Faboterápicos", "Urgencias"],
             format: "PDF",
+            hasNativeBinary: false,
+            coverThumbDataUrl: "",
             accessType: "course_or_paid",
             priceMXN: 490,
-            fileDataUrl: "",
             fileName: "Toxicologia_Clinica_MCME.pdf",
             uploadedByEmail: "maestro@gmail.com",
             uploadedByName: "Dr. Roberto Méndez (Maestro)",
@@ -130,9 +127,10 @@
             branch: "Cardiología",
             tags: ["ECG", "Semiología", "Soplos", "Isquemia"],
             format: "DOCX",
+            hasNativeBinary: false,
+            coverThumbDataUrl: "",
             accessType: "free",
             priceMXN: 0,
-            fileDataUrl: "",
             fileName: "Atlas_Semiologia_ECG.docx",
             uploadedByEmail: "maestro@gmail.com",
             uploadedByName: "Dr. Roberto Méndez (Maestro)",
@@ -238,7 +236,7 @@
         return getBooks().find((b) => b.id === bookId) || null;
     }
 
-    function uploadBookByTeacher(payload, teacherSession) {
+    async function uploadBookByTeacher(payload, teacherSession) {
         const title = String(payload.title || "").trim();
         const branch = String(payload.branch || "").trim() || "Medicina Interna";
 
@@ -247,26 +245,41 @@
         }
 
         if (!Array.isArray(payload.extractedPages) || payload.extractedPages.length === 0) {
-            return {
-                ok: false,
-                message: "Selecciona un archivo PDF o Word (.docx) válido para importar sus páginas automáticamente."
-            };
+            return { ok: false, message: "Selecciona primero tu archivo PDF o Word (.docx)." };
         }
 
         const isFree = payload.accessType === "free";
         const priceMXN = isFree ? 0 : Math.max(0, Number(payload.priceMXN) || 0);
         const format = String(payload.format || "PDF").toUpperCase();
+        const bookId = "bk-" + Date.now();
+
+        // Guarda el binario completo con todas sus imágenes en IndexedDB
+        let storedInIdb = false;
+        if (payload.binaryBuffer && window.MCME_PDF_STORAGE) {
+            try {
+                await window.MCME_PDF_STORAGE.saveBookBinary(
+                    bookId,
+                    payload.binaryBuffer,
+                    payload.mimeType,
+                    payload.fileName
+                );
+                storedInIdb = true;
+            } catch (err) {
+                console.warn("IndexedDB fallback:", err);
+            }
+        }
 
         const newBook = {
-            id: "bk-" + Date.now(),
+            id: bookId,
             title,
             author: String(payload.author || teacherSession.names || "Cátedra MCME").trim(),
             branch,
             tags: Array.isArray(payload.tags) ? payload.tags : [],
             format,
+            hasNativeBinary: Boolean(storedInIdb && format === "PDF"),
+            coverThumbDataUrl: payload.coverThumbDataUrl || "",
             accessType: isFree ? "free" : "course_or_paid",
             priceMXN,
-            fileDataUrl: payload.fileDataUrl || "",
             fileName: payload.fileName || `${title.replace(/\s+/g, "_")}.${format.toLowerCase()}`,
             uploadedByEmail: norm(teacherSession.email),
             uploadedByName: teacherSession.names || "Profesor MCME",
@@ -298,23 +311,14 @@
 
         const books = getBooks();
         books.unshift(newBook);
-
-        // Si el binario original hace que exceda localStorage, guarda las páginas extraídas limpias sin el binario pesado
-        let saved = writeJSON(KEYS.BOOKS, books);
-        if (!saved && newBook.fileDataUrl) {
-            newBook.fileDataUrl = "";
-            saved = writeJSON(KEYS.BOOKS, books);
-        }
+        const saved = writeJSON(KEYS.BOOKS, books);
         if (!saved) {
-            return {
-                ok: false,
-                message: "Memoria local llena en el navegador. Elimina archivos pesados de prueba o usa un PDF más compacto."
-            };
+            return { ok: false, message: "No se pudo guardar el índice en memoria local." };
         }
 
         return {
             ok: true,
-            message: `¡Libro "${newBook.title}" importado con ${newBook.pages.length} página(s) interactivas listas para subrayar!`,
+            message: `¡"${newBook.title}" publicado con sus imágenes y ${newBook.pages.length} página(s) listas!`,
             book: newBook
         };
     }
@@ -510,33 +514,13 @@
         const email = norm(session.email);
 
         if (session.role === "teacher") {
-            return {
-                allowed: true,
-                mode: "full",
-                canDownload: true,
-                badge: "Acceso Docente Total",
-                book
-            };
+            return { allowed: true, mode: "full", canDownload: true, badge: "Acceso Docente", book };
         }
-
         if (book.accessType === "free") {
-            return {
-                allowed: true,
-                mode: "full",
-                canDownload: false,
-                badge: "Gratis",
-                book
-            };
+            return { allowed: true, mode: "full", canDownload: false, badge: "Gratuito", book };
         }
-
         if (getUserPurchasedBookIds(email).includes(bookId)) {
-            return {
-                allowed: true,
-                mode: "full",
-                canDownload: false,
-                badge: "Comprado",
-                book
-            };
+            return { allowed: true, mode: "full", canDownload: false, badge: "Adquirido", book };
         }
 
         const grants = readJSON(KEYS.BOOK_GRANTS, {})[email] || [];
@@ -546,22 +530,10 @@
         for (const g of grants) {
             if (g.bookId !== bookId) continue;
             if (g.grantDuration === "permanent" || !g.expiresAt) {
-                return {
-                    allowed: true,
-                    mode: "full",
-                    canDownload: false,
-                    badge: `Permanente (${g.courseTitle})`,
-                    book
-                };
+                return { allowed: true, mode: "full", canDownload: false, badge: `Permanente (${g.courseTitle})`, book };
             }
             if (new Date(g.expiresAt).getTime() >= nowMs) {
-                return {
-                    allowed: true,
-                    mode: "full",
-                    canDownload: false,
-                    badge: `Incluido en curso`,
-                    book
-                };
+                return { allowed: true, mode: "full", canDownload: false, badge: `Curso activo`, book };
             } else {
                 expiredCourseGrant = true;
             }
@@ -798,26 +770,22 @@
         if (!target || !target.includes("@")) {
             return { ok: false, message: "Ingresa un correo electrónico válido para compartir." };
         }
-
         const all = getAllNotesRaw();
         const idx = all.findIndex((n) => n.id === noteId);
         if (idx === -1) return { ok: false, message: "Escribe algo en tu nota antes de compartirla." };
 
         const note = all[idx];
         note.sharedWithEmails = Array.isArray(note.sharedWithEmails) ? note.sharedWithEmails : [];
-
         if (!note.sharedWithEmails.includes(target)) {
             note.sharedWithEmails.push(target);
             note.updatedAt = new Date().toISOString();
             all[idx] = note;
             saveAllNotesRaw(all);
-
             notifyUser(target, {
                 title: "📝 Te compartieron una nota de Librería",
-                message: `${senderSession.names || senderSession.email} compartió contigo la nota "${note.title}" (${note.bookTitle}).`
+                message: `${senderSession.names || senderSession.email} compartió contigo "${note.title}".`
             });
         }
-
         return { ok: true, message: `Nota compartida con ${target}.`, note };
     }
 

@@ -8,38 +8,34 @@ ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
 1. Entregar SIEMPRE archivos con CÓDIGO 100% COMPLETO para evitar errores al pegar.
 2. Incluir SIEMPRE el flujo git add . -> git commit -> git push para actualizar
    el repositorio remoto y publicar en vivo en GitHub Pages.
+3. Preservar la identidad visual traslúcida (Frosted Glass + Spotlight al pasar
+   el ratón + tipografía amigable sin bordes pesados): siempre sumar, nunca restar.
 
 [DESPLIEGUE Y FLUJO CONTINUO (GITHUB + GITHUB PAGES)]
 - Repositorio remoto: https://github.com/sorcrar-star/MCME-Medical-Courses.git
 - Enlace público cliente: https://sorcrar-star.github.io/MCME-Medical-Courses/
 
-[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v1.1.0)]
+[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v1.1.1)]
 /MCME-Medical-Courses
   ├── index.html                --> Entrada raíz hacia /login/login.html.
   ├── historial.txt             --> Bitácora técnica y mapa maestro de rutas.
   ├── /assets                   --> Recursos multimedia (mcme-logo.svg y MCME.png).
-  ├── /css                      --> Sistema de diseño Apple + Google + Duolingo:
+  ├── /css                      --> Cristal traslúcido + Spotlight global:
   │     ├── variables.css, base.css, buttons.css, sidebar.css, accordion.css,
   │     │   notifications.css, carousel.css, book-overlay.css, responsive.css
   ├── /js                       --> Motores globales desacoplados:
-  │     ├── responsive-device.js, theme.js, users-mock.js, academic-store.js,
-  │     │   pdf-engine.js (Extractor automático real de páginas PDF y Word .docx),
+  │     ├── responsive-device.js, theme.js, spotlight.js, users-mock.js,
+  │     │   academic-store.js, pdf-storage.js (IndexedDB alta capacidad),
+  │     │   pdf-engine.js (Canvas nativo PDF con imágenes reales + TextLayer),
   │     │   library-store.js, app-bridge.js, book-overlay.js,
   │     │   notifications.js, sidebar.js
-  ├── /login, /inicio, /maestro, /cursos, /libreria, /foro, /nube, /calendario
-  └── /apps                     --> Próxima independización en sub-aplicaciones HTML:
-        ├── apps.html           --> Catálogo Lanzador + Biblioteca Comunitaria de Casos
-        ├── /biotox-3d/         --> Toxinología Clínica 3D (100+ especies + escenarios cronometrados)
-        ├── /vademecum-antidotos/-> Enciclopedia y Simulador de Antídotos (100+ agentes)
-        ├── /casos-clinicos/    --> Simulador de Decisiones Médicas Reales (300+ casos)
-        ├── /atlas-anatomico/   --> Atlas Anatómico y Fisiológico Interactivo
-        └── /farmacodinamia/    --> Enciclopedia de Fármacos, Interacciones y Evolución Longitudinal
+  └── /login, /inicio, /maestro, /cursos, /libreria, /foro, /apps, /nube, /calendario
 
 [HISTORIAL DE VERSIONES]
-- v0.1.0 - v1.0.0: Ecosistema LMS completo desplegado en GitHub Pages.
-- v1.1.0 (Motor Automático PDF/Word + Evolución UI/UX Táctil): Creación de
-  js/pdf-engine.js para importar libros .pdf y .docx reales arrastrando el archivo
-  sin escribir texto manual, conservando subrayado, notas en vivo, Apps y Foro;
-  refinamiento visual global estilo Apple/Google/Duolingo en variables.css,
-  buttons.css y libreria/.
+- v0.1.0 - v1.0.0: Ecosistema LMS desplegado en GitHub Pages.
+- v1.1.0 - v1.1.1 (Visor PDF Nativo con Imágenes Reales + Restauración Cristal Spotlight):
+  Restauración de la estética traslúcida con iluminación Spotlight y fuente amigable;
+  creación de js/pdf-storage.js (IndexedDB) y renderizador Canvas + TextLayer en
+  js/pdf-engine.js para mostrar el 100% de las imágenes internas del PDF dentro de
+  un marco unificado con HUD inferior integrado y píldora flotante de selección.
 ================================================================================

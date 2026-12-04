@@ -1,9 +1,7 @@
 /* ==========================================================================
-   MCME Medical Courses - Botones Táctiles Amigables (Apple + Duolingo Feel)
+   MCME Medical Courses - Botones Cristalinos y Elegantes (Sin bordes duros)
    Archivo: css/buttons.css
-   Versión: v1.1.0
-   Propósito: Botones con jerarquía clara, relieve inferior sutil (tactile lip)
-              y respuesta elástica inmediata al pasar el cursor o tocar.
+   Versión: v1.1.1
    ========================================================================== */
 
 .btn {
@@ -12,110 +10,88 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 12px 20px;
-    border-radius: 15px;
-    font-size: 0.92rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    padding: 11px 19px;
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: -0.008em;
     line-height: 1.2;
     cursor: pointer;
     user-select: none;
     text-decoration: none;
     transition:
-        transform var(--transition-bounce),
+        transform var(--transition-fast),
         box-shadow var(--transition-fast),
         background var(--transition-fast),
         border-color var(--transition-fast);
 }
 
 .btn:disabled {
-    opacity: 0.52;
+    opacity: 0.48;
     cursor: not-allowed;
     transform: none !important;
 }
 
-/* Botón Principal con relieve táctil sutil e iluminación superior */
 .btn--primary {
     color: #ffffff;
     background: var(--brand-gradient);
     border: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow:
-        0 3px 0 #0369a1,
-        0 10px 22px -6px rgba(14, 165, 233, 0.48);
+    box-shadow: var(--shadow-button);
 }
 
 .btn--primary:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow:
-        0 5px 0 #0369a1,
-        0 16px 28px -6px rgba(14, 165, 233, 0.58);
+    transform: translateY(-1.5px);
+    box-shadow: 0 14px 28px -8px rgba(14, 165, 233, 0.56);
 }
 
 .btn--primary:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow:
-        0 1px 0 #0369a1,
-        0 6px 12px -4px rgba(14, 165, 233, 0.4);
+    transform: translateY(0) scale(0.98);
 }
 
-/* Botón Secundario limpio tipo cristal elevado */
 .btn--secondary {
     color: var(--text-primary);
-    background: var(--bg-surface-elevated);
+    background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    box-shadow:
-        0 2px 0 rgba(15, 23, 42, 0.06),
-        0 6px 14px -6px rgba(15, 23, 42, 0.08);
-}
-
-[data-theme="dark"] .btn--secondary {
-    box-shadow:
-        0 2px 0 rgba(0, 0, 0, 0.35),
-        0 6px 16px -6px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
 }
 
 .btn--secondary:hover:not(:disabled) {
-    transform: translateY(-2px);
+    transform: translateY(-1.5px);
     border-color: var(--border-strong);
+    background: var(--bg-hover);
     color: var(--text-accent);
-    background: var(--bg-surface-elevated);
 }
 
 .btn--secondary:active:not(:disabled) {
-    transform: translateY(1px);
+    transform: scale(0.98);
 }
 
-/* Botón Zoom / En Vivo */
 .btn--zoom {
     color: #ffffff;
     background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
-    box-shadow:
-        0 3px 0 #1d4ed8,
-        0 10px 22px -6px rgba(37, 99, 235, 0.45);
+    box-shadow: 0 10px 22px -6px rgba(37, 99, 235, 0.44);
 }
 
 .btn--zoom:hover:not(:disabled) {
-    transform: translateY(-2px);
+    transform: translateY(-1.5px);
 }
 
-/* Botón Google OAuth */
 .btn--google {
     width: 100%;
     color: var(--text-primary);
     background: var(--bg-surface-elevated);
     border: 1px solid var(--border-subtle);
-    box-shadow: 0 2px 0 rgba(15, 23, 42, 0.05);
 }
 
 .btn--google:hover {
     border-color: var(--border-strong);
-    transform: translateY(-1px);
+    background: var(--bg-hover);
 }
 
-/* Variantes de tamaño */
 .btn--sm {
-    padding: 8px 15px;
-    border-radius: 13px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
     font-size: 0.82rem;
 }
 
@@ -123,22 +99,20 @@
     width: 100%;
 }
 
-/* Botón enlace limpio */
 .btn--link {
     background: none;
     border: none;
     padding: 2px 4px;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--text-accent);
     cursor: pointer;
-    transition: color var(--transition-fast), transform var(--transition-fast);
+    transition: color var(--transition-fast);
 }
 
 .btn--link:hover {
     text-decoration: underline;
 }
 
-/* Selector de Tema (Claro / Oscuro) */
 .btn--theme {
     display: inline-flex;
     align-items: center;
@@ -147,14 +121,17 @@
     border-radius: var(--radius-pill);
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     font-size: 0.82rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--text-primary);
-    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.07);
-    transition: transform var(--transition-bounce), border-color var(--transition-fast);
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.08);
+    transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
 }
 
 .btn--theme:hover {
     transform: translateY(-1px);
     border-color: var(--border-strong);
+    background: var(--bg-hover);
 }
