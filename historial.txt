@@ -8,34 +8,39 @@ ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
 1. Entregar SIEMPRE archivos con CÓDIGO 100% COMPLETO para evitar errores al pegar.
 2. Incluir SIEMPRE el flujo git add . -> git commit -> git push para actualizar
    el repositorio remoto y publicar en vivo en GitHub Pages.
-3. Preservar la identidad visual traslúcida (Frosted Glass + Spotlight al pasar
-   el ratón + tipografía amigable sin bordes pesados): siempre sumar, nunca restar.
+3. Preservar la identidad visual traslúcida con haz de luz Spotlight que sigue
+   al ratón dentro de cada tarjeta, scrollbars invisibles y compatibilidad total
+   con iPhone, iPad, iMac, Windows y Android.
 
 [DESPLIEGUE Y FLUJO CONTINUO (GITHUB + GITHUB PAGES)]
 - Repositorio remoto: https://github.com/sorcrar-star/MCME-Medical-Courses.git
 - Enlace público cliente: https://sorcrar-star.github.io/MCME-Medical-Courses/
 
-[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v1.1.1)]
+[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v1.2.0)]
 /MCME-Medical-Courses
   ├── index.html                --> Entrada raíz hacia /login/login.html.
   ├── historial.txt             --> Bitácora técnica y mapa maestro de rutas.
   ├── /assets                   --> Recursos multimedia (mcme-logo.svg y MCME.png).
-  ├── /css                      --> Cristal traslúcido + Spotlight global:
+  ├── /css                      --> Cristal traslúcido + Scroll limpio + Multiplataforma:
   │     ├── variables.css, base.css, buttons.css, sidebar.css, accordion.css,
   │     │   notifications.css, carousel.css, book-overlay.css, responsive.css
   ├── /js                       --> Motores globales desacoplados:
-  │     ├── responsive-device.js, theme.js, spotlight.js, users-mock.js,
-  │     │   academic-store.js, pdf-storage.js (IndexedDB alta capacidad),
-  │     │   pdf-engine.js (Canvas nativo PDF con imágenes reales + TextLayer),
-  │     │   library-store.js, app-bridge.js, book-overlay.js,
-  │     │   notifications.js, sidebar.js
-  └── /login, /inicio, /maestro, /cursos, /libreria, /foro, /apps, /nube, /calendario
+  │     ├── responsive-device.js, theme.js, spotlight.js (60fps en todas las vistas),
+  │     │   profile-menu.js (Círculo de perfil top-right estilo Google Account),
+  │     │   users-mock.js (Usuarios, avatar, contraseña, pagos y suscripciones),
+  │     │   academic-store.js, pdf-storage.js, pdf-engine.js, library-store.js,
+  │     │   app-bridge.js, book-overlay.js, notifications.js, sidebar.js
+  ├── /login, /inicio, /maestro, /cursos, /libreria, /foro, /apps, /nube, /calendario
+  └── /perfil                   --> Hub Completo de Cuenta, Seguridad, Pagos y Privacidad:
+        ├── perfil.html, perfil.css, perfil.js
 
 [HISTORIAL DE VERSIONES]
-- v0.1.0 - v1.0.0: Ecosistema LMS desplegado en GitHub Pages.
-- v1.1.0 - v1.1.1 (Visor PDF Nativo con Imágenes Reales + Restauración Cristal Spotlight):
-  Restauración de la estética traslúcida con iluminación Spotlight y fuente amigable;
-  creación de js/pdf-storage.js (IndexedDB) y renderizador Canvas + TextLayer en
-  js/pdf-engine.js para mostrar el 100% de las imágenes internas del PDF dentro de
-  un marco unificado con HUD inferior integrado y píldora flotante de selección.
+- v0.1.0 - v1.1.1: Ecosistema LMS, PDF nativo con imágenes e IndexedDB.
+- v1.2.0 (Spotlight Dinámico Universal + Scroll Limpio + Hub Completo de Perfil):
+  Reparación del seguimiento del haz de luz Spotlight dentro de las tarjetas en
+  Maestro y todos los módulos; eliminación de barras verticales toscas al deslizar;
+  refuerzo responsivo para iPhone, iPad, iMac, Windows y Android; creación del
+  círculo global de perfil superior derecho (js/profile-menu.js) y del módulo
+  /perfil/ con foto propia, ver/cambiar contraseña estilo Google, métodos de pago,
+  suscripciones conectadas a Librería, historial de pagos y centro de privacidad.
 ================================================================================

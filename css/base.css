@@ -1,7 +1,11 @@
 /* ==========================================================================
-   MCME Medical Courses - Lienzo Base, Tipografía Amigable y Spotlight Global
+   MCME Medical Courses - Lienzo Base, Scroll Limpio y Spotlight Dinámico Real
    Archivo: css/base.css
-   Versión: v1.1.1
+   Versión: v1.2.0
+   Propósito:
+   1) Eliminar la barra vertical tosca al deslizar (estilo macOS/iOS minimalista).
+   2) Hacer que el haz de luz traslúcido siga en vivo al cursor dentro de cada
+      recuadro tanto en Alumno como en Maestro, Cursos, Librería, Foro, Apps y Perfil.
    ========================================================================== */
 
 *,
@@ -18,6 +22,33 @@ html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    /* Scrollbar ultrafino casi invisible en Firefox */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(14, 165, 233, 0.18) transparent;
+}
+
+/* Eliminación de la línea/barra gris clásica en Windows, Chrome, Edge y Safari */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.20);
+    border-radius: 9999px;
+    transition: background 200ms ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(14, 165, 233, 0.48);
+}
+
+::-webkit-scrollbar-corner {
+    background: transparent;
 }
 
 body {
@@ -30,6 +61,7 @@ body {
     background-color: var(--bg-canvas);
     background-image: var(--bg-canvas-gradient);
     background-attachment: fixed;
+    overflow-x: hidden;
     transition: background-color var(--transition-base), color var(--transition-base);
 }
 
@@ -53,55 +85,269 @@ svg {
     max-width: 100%;
 }
 
-/* Brillo traslúcido Spotlight al pasar el cursor en las tarjetas de toda la web */
+/* ==========================================================================
+   EFECTO SPOTLIGHT REAL QUE SIGUE AL CURSOR DENTRO DE CADA TARJETA
+   Nota clave: el radial-gradient DEBE declararse aquí (no en :root) para que
+   lea en vivo las coordenadas locales --glow-x y --glow-y de cada recuadro.
+   ========================================================================== */
 .dash-card,
 .t-card,
 .book-card,
 .note-card,
 .hub-course-card,
 .module-card,
+.course-hero-panel,
 .app-tile-btn,
+.app-stage-card,
 .cal-board-card,
-.cal-side-card {
+.cal-side-card,
+.forum-threads-panel,
+.forum-detail-panel,
+.lib-hero-strip,
+.reader-unified-shell,
+.reader-note-drawer,
+.profile-card {
     position: relative;
+    overflow: hidden;
     backdrop-filter: var(--blur-surface);
     -webkit-backdrop-filter: var(--blur-surface);
 }
 
+.dash-card::before,
+.t-card::before,
 .book-card::before,
 .note-card::before,
 .hub-course-card::before,
 .module-card::before,
-.t-card::before,
-.app-tile-btn::before {
+.course-hero-panel::before,
+.app-tile-btn::before,
+.app-stage-card::before,
+.cal-board-card::before,
+.cal-side-card::before,
+.forum-threads-panel::before,
+.forum-detail-panel::before,
+.lib-hero-strip::before,
+.reader-note-drawer::before,
+.profile-card::before {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: var(--spotlight-radial);
+    background: radial-gradient(
+        420px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+        rgba(56, 189, 248, 0.16),
+        rgba(14, 165, 233, 0.04) 42%,
+        transparent 70%
+    );
     opacity: 0;
     pointer-events: none;
-    transition: opacity 260ms ease;
+    transition: opacity 240ms ease;
     z-index: 0;
 }
 
+[data-theme="dark"] .dash-card::before,
+[data-theme="dark"] .t-card::before,
+[data-theme="dark"] .book-card::before,
+[data-theme="dark"] .note-card::before,
+[data-theme="dark"] .hub-course-card::before,
+[data-theme="dark"] .module-card::before,
+[data-theme="dark"] .course-hero-panel::before,
+[data-theme="dark"] .app-tile-btn::before,
+[data-theme="dark"] .app-stage-card::before,
+[data-theme="dark"] .cal-board-card::before,
+[data-theme="dark"] .cal-side-card::before,
+[data-theme="dark"] .forum-threads-panel::before,
+[data-theme="dark"] .forum-detail-panel::before,
+[data-theme="dark"] .lib-hero-strip::before,
+[data-theme="dark"] .reader-note-drawer::before,
+[data-theme="dark"] .profile-card::before {
+    background: radial-gradient(
+        440px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+        rgba(56, 189, 248, 0.19),
+        rgba(14, 165, 233, 0.05) 45%,
+        transparent 72%
+    );
+}
+
+.dash-card:hover::before,
+.t-card:hover::before,
 .book-card:hover::before,
 .note-card:hover::before,
 .hub-course-card:hover::before,
 .module-card:hover::before,
-.t-card:hover::before,
-.app-tile-btn:hover::before {
+.course-hero-panel:hover::before,
+.app-tile-btn:hover::before,
+.app-stage-card:hover::before,
+.cal-board-card:hover::before,
+.cal-side-card:hover::before,
+.forum-threads-panel:hover::before,
+.forum-detail-panel:hover::before,
+.lib-hero-strip:hover::before,
+.reader-note-drawer:hover::before,
+.profile-card:hover::before {
     opacity: 1;
 }
 
+/* Elevación suave unificada en tarjetas de Maestro igual que en Alumno */
+.t-card {
+    transition:
+        transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 280ms ease,
+        box-shadow 280ms ease;
+}
+
+.t-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-card-hover);
+}
+
+.dash-card > *,
+.t-card > *,
 .book-card > *,
 .note-card > *,
 .hub-course-card > *,
 .module-card > *,
-.t-card > *,
-.app-tile-btn > * {
+.course-hero-panel > *,
+.app-tile-btn > *,
+.app-stage-card > *,
+.cal-board-card > *,
+.cal-side-card > *,
+.forum-threads-panel > *,
+.forum-detail-panel > *,
+.lib-hero-strip > *,
+.reader-note-drawer > *,
+.profile-card > * {
     position: relative;
     z-index: 1;
+}
+
+/* ==========================================================================
+   CÍRCULO GLOBAL DE PERFIL Y MENÚ RÁPIDO ESTILO GOOGLE ACCOUNT (TOP-RIGHT)
+   ========================================================================== */
+.profile-top-widget {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.profile-avatar-trigger {
+    width: 38px;
+    height: 38px;
+    border-radius: 9999px;
+    padding: 2px;
+    background: var(--brand-gradient);
+    box-shadow: 0 6px 16px -4px rgba(14, 165, 233, 0.42);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.profile-avatar-trigger:hover {
+    transform: scale(1.06);
+    box-shadow: 0 10px 22px -4px rgba(14, 165, 233, 0.58);
+}
+
+.profile-avatar-trigger__inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    background: var(--bg-surface-elevated);
+    color: var(--text-accent);
+    font-size: 0.84rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.profile-avatar-trigger__inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-popover {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 315px;
+    max-width: calc(100vw - 28px);
+    z-index: 110;
+    padding: 18px;
+    border-radius: 24px;
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 26px 60px -12px rgba(2, 18, 36, 0.42);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+    animation: alertSmoothIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.profile-popover.is-open {
+    display: flex;
+}
+
+.profile-popover__hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.profile-popover__avatar-lg {
+    width: 64px;
+    height: 64px;
+    border-radius: 9999px;
+    background: var(--brand-gradient-soft);
+    border: 2px solid var(--border-strong);
+    color: var(--text-accent);
+    font-size: 1.35rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.profile-popover__avatar-lg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-popover__links {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.profile-popover__item {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.profile-popover__item:hover {
+    background: var(--bg-hover);
+    color: var(--text-accent);
 }
 
 /* Alertas suaves traslúcidas */

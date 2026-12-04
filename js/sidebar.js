@@ -1,13 +1,30 @@
 /* ==========================================================================
-   MCME Medical Courses - Componente Global: Sidebar + Hover de Cursos Activos
+   MCME Medical Courses - Sidebar Global + Auto-Inyección de Spotlight y Perfil
    Archivo: js/sidebar.js
-   Versión: v1.0.0
-   Propósito: Habilitar navegación real hacia Cursos, Nube, Calendario,
-              Librería, Apps y Foro Clínico en toda la plataforma.
+   Versión: v1.2.0
+   Propósito: Navegación global + carga automática de js/spotlight.js y
+              js/profile-menu.js en TODAS las páginas internas sin duplicar HTML.
    ========================================================================== */
 
 (function initGlobalSidebarModule() {
     const SESSION_STORAGE_KEY = "mcme_active_session_v1";
+
+    // Inyecta automáticamente Spotlight 60fps y el Círculo de Perfil en cualquier página interna
+    function ensureGlobalEnhancements() {
+        const helpers = [
+            { flag: "__MCME_SPOTLIGHT_ACTIVE__", src: "../js/spotlight.js?v=1.2.0" },
+            { flag: "__MCME_PROFILE_WIDGET_MOUNTED__", src: "../js/profile-menu.js?v=1.2.0" }
+        ];
+        helpers.forEach((h) => {
+            if (!window[h.flag] && !document.querySelector(`script[src*="${h.src.split("?")[0]}"]`)) {
+                const s = document.createElement("script");
+                s.src = h.src;
+                document.body.appendChild(s);
+            }
+        });
+    }
+
+    ensureGlobalEnhancements();
 
     const mountPoint = document.getElementById("globalSidebarMount");
     if (!mountPoint) return;
@@ -82,9 +99,10 @@
             items: academicItems
         },
         {
-            label: "Comunidad y Ayuda",
+            label: "Comunidad y Cuenta",
             items: [
                 { id: "foro", name: "Foro", icon: "💬", href: "../foro/foro.html", ready: true },
+                { id: "perfil", name: "Mi Perfil y Pagos", icon: "👤", href: "../perfil/perfil.html", ready: true },
                 { id: "chat", name: "Chat Profesores", icon: "👨‍⚕️", href: "../chat/chat.html", ready: false },
                 { id: "soporte", name: "Soporte", icon: "🛠️", href: "../soporte/soporte.html", ready: false }
             ]
@@ -209,11 +227,11 @@
             </div>
 
             <div class="app-sidebar__footer">
-                <div class="app-sidebar__user">
+                <a href="../perfil/perfil.html" class="app-sidebar__user" style="text-decoration:none; display:block;">
                     <span class="app-sidebar__role-badge">${roleLabel}</span>
                     <span id="sidebarStudentName" class="app-sidebar__user-name">${userName}</span>
                     <span id="sidebarStudentEmail" class="app-sidebar__user-email">${userEmail}</span>
-                </div>
+                </a>
                 <button type="button" id="logoutBtn" class="btn btn--secondary btn--sm btn--full">
                     Cerrar sesión
                 </button>
@@ -254,9 +272,7 @@
 
     if (hoverCoursesItem && hoverCoursesSubmenu) {
         hoverCoursesItem.addEventListener("mouseenter", () => {
-            hoverTimer = setTimeout(() => {
-                hoverCoursesSubmenu.classList.add("is-open");
-            }, 260);
+            hoverTimer = setTimeout(() => hoverCoursesSubmenu.classList.add("is-open"), 260);
         });
         hoverCoursesItem.addEventListener("mouseleave", () => {
             if (hoverTimer) clearTimeout(hoverTimer);
@@ -317,6 +333,34 @@
             closeSidebar();
         }
     });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    document.addEventListener(
+        "touchstart",
+        (event) => {
+            if (!event.touches || event.touches.length !== 1) return;
+            touchStartX = event.touches[0].clientX;
+            touchStartY = event.touches[0].clientY;
+        },
+        { passive: true }
+    );
+
+    document.addEventListener(
+        "touchend",
+        (event) => {
+            if (!event.changedTouches || event.changedTouches.length !== 1) return;
+            const deltaX = event.changedTouches[0].clientX - touchStartX;
+            const deltaY = Math.abs(event.changedTouches[0].clientY - touchStartY);
+            if (deltaY > 60) return;
+
+            const isOpen = appSidebar && appSidebar.classList.contains("is-open");
+            if (!isOpen && touchStartX <= 28 && deltaX > 65) openSidebar();
+            else if (isOpen && deltaX < -65) closeSidebar();
+        },
+        { passive: true }
+    );
 
     if (logoutBtn) {
         logoutBtn.addEventListener("click", () => {

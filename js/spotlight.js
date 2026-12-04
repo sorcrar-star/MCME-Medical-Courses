@@ -1,28 +1,39 @@
 /* ==========================================================================
-   MCME Medical Courses - Iluminación Interactiva Traslúcida (Spotlight)
+   MCME Medical Courses - Motor Universal de Luz Dinámica (Spotlight 60fps)
    Archivo: js/spotlight.js
-   Versión: v1.1.1
-   Propósito: Proveer en toda la plataforma el brillo radial suave que sigue
-              al puntero sobre tarjetas traslúcidas sin saturar la vista.
+   Versión: v1.2.0
+   Propósito: Seguir continuamente el movimiento del ratón dentro de cada
+              recuadro traslúcido en toda la plataforma (Alumno y Maestro).
    ========================================================================== */
 
 (function initGlobalSpotlight() {
+    if (window.__MCME_SPOTLIGHT_ACTIVE__) return;
+    window.__MCME_SPOTLIGHT_ACTIVE__ = true;
+
     const CARD_SELECTOR =
-        ".dash-card, .t-card, .book-card, .note-card, .hub-course-card, .module-card, .reader-unified-shell, .reader-note-drawer, .app-tile-btn, .cal-board-card, .cal-side-card";
+        ".dash-card, .t-card, .book-card, .note-card, .hub-course-card, .module-card, .course-hero-panel, .app-tile-btn, .app-stage-card, .cal-board-card, .cal-side-card, .forum-threads-panel, .forum-detail-panel, .lib-hero-strip, .reader-note-drawer, .profile-card";
+
+    let rafPending = false;
+    let lastEvent = null;
 
     document.addEventListener(
         "pointermove",
         (event) => {
             if (event.pointerType === "touch") return;
-            const card = event.target.closest(CARD_SELECTOR);
-            if (!card) return;
+            lastEvent = event;
+            if (rafPending) return;
 
-            const rect = card.getBoundingClientRect();
-            const x = event.clientX - rect.left;
-            const y = event.clientY - rect.top;
+            rafPending = true;
+            window.requestAnimationFrame(() => {
+                rafPending = false;
+                if (!lastEvent || !lastEvent.target || typeof lastEvent.target.closest !== "function") return;
+                const card = lastEvent.target.closest(CARD_SELECTOR);
+                if (!card) return;
 
-            card.style.setProperty("--glow-x", `${x}px`);
-            card.style.setProperty("--glow-y", `${y}px`);
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty("--glow-x", `${Math.round(lastEvent.clientX - rect.left)}px`);
+                card.style.setProperty("--glow-y", `${Math.round(lastEvent.clientY - rect.top)}px`);
+            });
         },
         { passive: true }
     );

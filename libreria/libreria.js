@@ -1,7 +1,7 @@
 /* ==========================================================================
    MCME Medical Courses - Controlador de Librería Cloud y Visor PDF Nativo
    Archivo: libreria/libreria.js
-   Versión: v1.1.1
+   Versión: v1.2.0
    ========================================================================== */
 
 (function initLibreriaController() {
@@ -46,7 +46,6 @@
     const createStandaloneNoteBtn = document.getElementById("createStandaloneNoteBtn");
     const notesGridContainer = document.getElementById("notesGridContainer");
 
-    // Visor Unificado
     const bookReaderWorkspace = document.getElementById("bookReaderWorkspace");
     const closeReaderBackBtn = document.getElementById("closeReaderBackBtn");
     const readerBranchEyebrow = document.getElementById("readerBranchEyebrow");
@@ -165,9 +164,6 @@
         bookReaderWorkspace.addEventListener("dragstart", (e) => e.preventDefault());
     }
 
-    /* ==========================================================================
-       1. PESTAÑAS Y ESTANTERÍA DE LIBROS (CON MINIATURA REAL DE PORTADA PDF)
-       ========================================================================== */
     function setHubMainTab(tabName) {
         activeMainTab = tabName;
         bookReaderWorkspace.classList.remove("is-active");
@@ -254,10 +250,7 @@
             const card = document.createElement("article");
             card.className = "book-card";
 
-            const coverStyle = bk.coverThumbDataUrl
-                ? `style="background-image: url('${bk.coverThumbDataUrl}');"`
-                : "";
-
+            const coverStyle = bk.coverThumbDataUrl ? `style="background-image: url('${bk.coverThumbDataUrl}');"` : "";
             const badgeHTML = access.allowed
                 ? `<span class="book-badge ${bk.accessType === "free" ? "book-badge--free" : ""}">${escapeHTML(access.badge || "Disponible")}</span>`
                 : `<span class="book-badge book-badge--locked">🔒 Curso o $${bk.priceMXN || 0} MXN</span>`;
@@ -340,30 +333,24 @@
                 `
                       )
                       .join("")
-                : `<p style="font-size:0.82rem; color:var(--text-muted);">Disponible por compra individual o vinculación docente a curso.</p>`;
+                : `<p style="font-size:0.82rem; color:var(--text-muted);">Disponible por compra individual o con tu suscripción Librería Total en Mi Perfil.</p>`;
 
         lockedBookModalBody.innerHTML = `
             <p style="font-size:0.88rem; color:var(--text-secondary);">
-                <strong>"${escapeHTML(book.title)}"</strong> requiere inscripción al curso o compra individual.
-                ${accessEval.expiredCourseGrant ? "<br><br><em>Tus notas personales siguen disponibles intactas en 'Mis Notas'.</em>" : ""}
+                <strong>"${escapeHTML(book.title)}"</strong> requiere curso activo, suscripción Librería Total o compra individual.
             </p>
             <div style="display:flex; flex-direction:column; gap:8px;">
-                <strong style="font-size:0.82rem; color:var(--text-accent);">Opción 1: Inscribirte al curso</strong>
+                <strong style="font-size:0.82rem; color:var(--text-accent);">Opción 1: Curso vinculado</strong>
                 ${coursesHTML}
             </div>
-            ${
-                book.priceMXN > 0
-                    ? `
-                <div style="padding-top:12px; border-top:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center; gap:12px;">
-                    <div>
-                        <strong style="font-size:0.9rem;">Opción 2: Adquirir libro permanentemente</strong>
-                        <span style="display:block; font-size:0.78rem; color:var(--text-secondary);">Precio externos al curso: <strong>$${book.priceMXN} MXN</strong></span>
-                    </div>
-                    <button type="button" id="buyBookNowBtn" class="btn btn--primary btn--sm">Comprar ($${book.priceMXN})</button>
-                </div>
-            `
-                    : ""
-            }
+            <div style="padding-top:12px; border-top:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <a href="../perfil/perfil.html?tab=billing" class="btn btn--secondary btn--sm">💳 Activar Suscripción Librería Total</a>
+                ${
+                    book.priceMXN > 0
+                        ? `<button type="button" id="buyBookNowBtn" class="btn btn--primary btn--sm">Comprar individual ($${book.priceMXN} MXN)</button>`
+                        : ""
+                }
+            </div>
         `;
 
         const buyBtn = document.getElementById("buyBookNowBtn");
@@ -381,9 +368,6 @@
 
     closeLockedBookModalBtn.addEventListener("click", () => lockedBookModal.classList.remove("is-open"));
 
-    /* ==========================================================================
-       2. IMPORTACIÓN DE PDF REAL (CON IMÁGENES) Y WORD
-       ========================================================================== */
     function resetUploadDropzoneUI() {
         parsedBookPayload = null;
         pdfDropzoneBox.classList.remove("is-ready", "is-dragover");
@@ -398,7 +382,6 @@
 
     async function handleSelectedBookDocument(file) {
         if (!file || !pdfEngine) return;
-
         if (!upBookTitle.value.trim()) {
             upBookTitle.value = file.name.replace(/\.(pdf|docx|doc)$/i, "").replace(/[_-]+/g, " ");
         }
@@ -513,7 +496,6 @@
             );
 
             publishExtractedBookBtn.textContent = "Publicar libro en Librería";
-
             if (!res.ok) {
                 publishExtractedBookBtn.disabled = false;
                 showToast("error", res.message);
@@ -529,9 +511,6 @@
         });
     }
 
-    /* ==========================================================================
-       3. VISOR UNIFICADO CON RENDERIZADO FIEL DE PDF + IMÁGENES + ZOOM
-       ========================================================================== */
     function buildFigureSVG(svgType) {
         if (svgType === "spider") {
             return `<svg width="120" height="80" viewBox="0 0 120 80" fill="none"><circle cx="60" cy="44" r="14" fill="#0284c7"/><circle cx="60" cy="24" r="8" fill="#0ea5e9"/><path d="M46 38 L18 20 M46 44 L14 44 M46 50 L20 68 M74 38 L102 20 M74 44 L106 44 M74 50 L100 68" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/></svg>`;
@@ -599,7 +578,6 @@
         readerDocTitle.textContent = book.title;
         readerAccessBadge.textContent = access.badge || "Lectura";
 
-        // Descarga real desde IndexedDB solo para profesores
         if (access.canDownload && isTeacher) {
             teacherDownloadBookBtn.style.display = "inline-flex";
             teacherDownloadBookBtn.onclick = async () => {
@@ -680,7 +658,7 @@
             readerPageCanvas.innerHTML = `
                 <div class="structured-doc-sheet">
                     <h3>🔒 Página fuera del pase temporal de 24 horas</h3>
-                    <p style="color:var(--text-secondary);">Tu acceso desde el Foro incluye las páginas ${currentAccessInfo.allowedPages.join(", ")}. Desbloquea el libro arriba para ver todas las páginas.</p>
+                    <p style="color:var(--text-secondary);">Tu acceso desde el Foro incluye las páginas ${currentAccessInfo.allowedPages.join(", ")}. Desbloquea el libro arriba.</p>
                 </div>
             `;
             return;
@@ -688,7 +666,6 @@
 
         const pageHighlights = libStore.getHighlights(session.email, currentBook.id, currentPageNum);
 
-        // Si es un PDF real subido con binario en IndexedDB, renderiza el Canvas oficial con TODAS sus imágenes + TextLayer
         if (currentBook.format === "PDF" && currentBook.hasNativeBinary && pdfEngine) {
             const nativeRes = await pdfEngine.renderNativePdfPage({
                 bookId: currentBook.id,
@@ -708,7 +685,6 @@
             }
         }
 
-        // Respaldo estructurado (Word .docx con imágenes extraídas o libros semilla)
         const pageObj = pages[currentPageNum - 1] || pages[0];
         const blocksHTML = (pageObj.blocks || [])
             .map((b) => {
@@ -769,10 +745,9 @@
         renderCurrentReaderPage();
     });
 
-    // Navegación natural con flechas del teclado mientras lees el libro
     document.addEventListener("keydown", (e) => {
         if (!bookReaderWorkspace.classList.contains("is-active")) return;
-        const tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
+        const tag = ((document.activeElement && document.activeElement.tagName) || "").toLowerCase();
         if (tag === "input" || tag === "textarea" || tag === "select") return;
         if (e.key === "ArrowLeft") goPrevPage();
         if (e.key === "ArrowRight") goNextPage();
@@ -791,16 +766,13 @@
         showToast("info", "Ventana flotante fijada para acompañarte en Apps y Foro.");
     });
 
-    /* ==========================================================================
-       4. PÍLDORA FLOTANTE SOBRE SELECCIÓN + MENÚ CLIC DERECHO + NOTAS EN VIVO
-       ========================================================================== */
     function captureCurrentSelection() {
         const sel = window.getSelection ? String(window.getSelection().toString()).trim() : "";
         if (sel) lastSelectedText = sel;
         return sel || lastSelectedText;
     }
 
-    readerStageViewport.addEventListener("mouseup", () => {
+    function showPopoverNearSelection() {
         setTimeout(() => {
             const selObj = window.getSelection();
             const txt = selObj ? String(selObj.toString()).trim() : "";
@@ -816,8 +788,11 @@
             selectionFloatingPopover.style.left = `${left}px`;
             selectionFloatingPopover.style.top = `${top}px`;
             selectionFloatingPopover.classList.add("is-visible");
-        }, 20);
-    });
+        }, 30);
+    }
+
+    readerStageViewport.addEventListener("mouseup", showPopoverNearSelection);
+    readerStageViewport.addEventListener("touchend", showPopoverNearSelection, { passive: true });
 
     readerPageCanvas.addEventListener("contextmenu", (event) => {
         event.preventDefault();
@@ -1062,9 +1037,6 @@
         if (res.ok) shareNoteEmailInput.value = "";
     });
 
-    /* ==========================================================================
-       5. CENTRO DE NOTAS
-       ========================================================================== */
     notesFilterPills.querySelectorAll("[data-notefilter]").forEach((pill) => {
         pill.addEventListener("click", () => {
             notesFilterPills.querySelectorAll("[data-notefilter]").forEach((p) => p.classList.remove("is-active"));

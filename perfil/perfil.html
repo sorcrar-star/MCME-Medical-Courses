@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Mi Perfil, Pagos y Privacidad | MCME Medical Courses</title>
+
+    <link rel="stylesheet" href="../css/variables.css?v=1.2.0" />
+    <link rel="stylesheet" href="../css/base.css?v=1.2.0" />
+    <link rel="stylesheet" href="../css/buttons.css?v=1.2.0" />
+    <link rel="stylesheet" href="../css/sidebar.css?v=1.2.0" />
+    <link rel="stylesheet" href="../css/accordion.css?v=1.2.0" />
+    <link rel="stylesheet" href="../css/notifications.css?v=1.2.0" />
+    <link rel="stylesheet" href="../css/book-overlay.css?v=1.2.0" />
+    <link rel="stylesheet" href="perfil.css?v=1.2.0" />
+    <link rel="stylesheet" href="../css/responsive.css?v=1.2.0" />
+</head>
+<body data-page="perfil">
+    <div id="globalSidebarMount"></div>
+
+    <div class="app-shell">
+        <div class="profile-main">
+            <header class="profile-topbar">
+                <div class="profile-topbar__inner">
+                    <div class="profile-topbar__left">
+                        <a href="../inicio/inicio.html" data-home-logo class="topbar-logo-home" title="Ir al Inicio">
+                            <svg style="width: 92px; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
+                                <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
+                                <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                                <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
+                                <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
+                            </svg>
+                        </a>
+
+                        <div id="globalNotificationsMount"></div>
+
+                        <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Abrir menú">
+                            <span class="sidebar-trigger-btn__bars" aria-hidden="true">
+                                <span></span><span></span><span></span>
+                            </span>
+                            <span>Menú</span>
+                            <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
+                        </button>
+                    </div>
+
+                    <div class="profile-topbar__right">
+                        <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
+                            <span id="themeIcon" aria-hidden="true">🌙</span>
+                            <span id="themeLabel">Modo oscuro</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="profile-content">
+                <div id="profileToast" class="alert-banner" role="status" aria-live="polite"></div>
+
+                <div class="profile-layout">
+                    <!-- COLUMNA IZQUIERDA: FOTO DE PERFIL Y MENÚ DE SECCIONES -->
+                    <aside class="profile-card" aria-label="Resumen de identidad">
+                        <div class="avatar-hero-box">
+                            <div id="profileBigAvatar" class="avatar-circle-xl"></div>
+
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;">
+                                <label for="avatarFileInput" class="btn btn--secondary btn--sm" style="cursor: pointer;">
+                                    📷 Cambiar foto
+                                </label>
+                                <input type="file" id="avatarFileInput" accept="image/*" style="display: none;" />
+                                <button type="button" id="removeAvatarBtn" class="btn--link" style="font-size: 0.76rem; display: none;">
+                                    Quitar
+                                </button>
+                            </div>
+
+                            <span id="profileRoleBadge" class="book-badge" style="padding: 3px 10px; border-radius: 99px; font-size: 0.7rem; font-weight: 700; background: var(--brand-gradient-soft); color: var(--text-accent);"></span>
+                            <h1 id="profileSidebarName" style="font-size: 1.15rem; font-weight: 700;"></h1>
+                            <p id="profileSidebarEmail" style="font-size: 0.82rem; color: var(--text-muted);"></p>
+                        </div>
+
+                        <nav class="profile-nav-list" role="tablist">
+                            <button type="button" class="profile-tab-btn is-active" data-ptab="general">
+                                👤 Información personal
+                            </button>
+                            <button type="button" class="profile-tab-btn" data-ptab="security">
+                                🔐 Contraseña y seguridad
+                            </button>
+                            <button type="button" class="profile-tab-btn" data-ptab="billing">
+                                💳 Suscripciones y métodos de pago
+                            </button>
+                            <button type="button" class="profile-tab-btn" data-ptab="history">
+                                🧾 Historial de pagos
+                            </button>
+                            <button type="button" class="profile-tab-btn" data-ptab="privacy">
+                                🛡️ Privacidad y datos
+                            </button>
+                        </nav>
+                    </aside>
+
+                    <!-- COLUMNA DERECHA: PANELES DE GESTIÓN -->
+                    <div>
+                        <!-- PESTAÑA 1: DATOS PERSONALES -->
+                        <section id="paneGeneral" class="profile-pane is-active">
+                            <article class="profile-card">
+                                <div>
+                                    <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-accent);">Identidad MCME</span>
+                                    <h2 style="font-size: 1.25rem; font-weight: 700; margin-top: 3px;">Información básica de tu perfil</h2>
+                                </div>
+
+                                <form id="profileInfoForm" class="p-grid" novalidate>
+                                    <div class="p-field" style="grid-column: 1 / -1;">
+                                        <label for="profNamesInput">Nombre completo visible en cursos y foro</label>
+                                        <input type="text" id="profNamesInput" class="p-input" required />
+                                    </div>
+
+                                    <div class="p-field">
+                                        <label for="profEmailReadonly">Correo electrónico de la cuenta</label>
+                                        <input type="email" id="profEmailReadonly" class="p-input" readonly style="opacity: 0.72;" />
+                                    </div>
+
+                                    <div class="p-field">
+                                        <label for="profSpecialtyInput">Área de interés o especialidad médica</label>
+                                        <input type="text" id="profSpecialtyInput" class="p-input" placeholder="Ej. Medicina Interna / Estudiante 6º sem" />
+                                    </div>
+
+                                    <div style="grid-column: 1 / -1; display: flex; justify-content: flex-end;">
+                                        <button type="submit" class="btn btn--primary btn--sm">Guardar cambios de perfil</button>
+                                    </div>
+                                </form>
+                            </article>
+                        </section>
+
+                        <!-- PESTAÑA 2: CONTRASEÑA Y SEGURIDAD ESTILO GOOGLE -->
+                        <section id="paneSecurity" class="profile-pane">
+                            <article class="profile-card">
+                                <div>
+                                    <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-accent);">Seguridad de Acceso</span>
+                                    <h2 style="font-size: 1.25rem; font-weight: 700; margin-top: 3px;">Ver y administrar tu contraseña</h2>
+                                    <p style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 4px;">
+                                        Igual que en el administrador de contraseñas de Google, puedes consultar tu clave activa o cambiarla en cualquier momento.
+                                    </p>
+                                </div>
+
+                                <div class="p-field">
+                                    <label for="currentStoredPassView">Tu contraseña activa actual</label>
+                                    <div class="pass-reveal-wrap">
+                                        <input type="password" id="currentStoredPassView" class="p-input" readonly />
+                                        <button type="button" class="pass-eye-btn" data-eye="currentStoredPassView">Mostrar</button>
+                                    </div>
+                                </div>
+
+                                <form id="changePasswordForm" class="p-grid" style="padding-top: 14px; border-top: 1px solid var(--border-subtle);" novalidate>
+                                    <div class="p-field" style="grid-column: 1 / -1;">
+                                        <label for="secOldPassInput">Confirma tu contraseña actual *</label>
+                                        <div class="pass-reveal-wrap">
+                                            <input type="password" id="secOldPassInput" class="p-input" placeholder="Escribe tu clave actual" required />
+                                            <button type="button" class="pass-eye-btn" data-eye="secOldPassInput">Mostrar</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-field">
+                                        <label for="secNewPassInput">Nueva contraseña (mín. 6 caracteres) *</label>
+                                        <div class="pass-reveal-wrap">
+                                            <input type="password" id="secNewPassInput" class="p-input" placeholder="Nueva contraseña" required />
+                                            <button type="button" class="pass-eye-btn" data-eye="secNewPassInput">Mostrar</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-field">
+                                        <label for="secConfirmPassInput">Confirmar nueva contraseña *</label>
+                                        <div class="pass-reveal-wrap">
+                                            <input type="password" id="secConfirmPassInput" class="p-input" placeholder="Repite la nueva contraseña" required />
+                                            <button type="button" class="pass-eye-btn" data-eye="secConfirmPassInput">Mostrar</button>
+                                        </div>
+                                    </div>
+
+                                    <div style="grid-column: 1 / -1; display: flex; justify-content: flex-end;">
+                                        <button type="submit" class="btn btn--primary btn--sm">Actualizar contraseña</button>
+                                    </div>
+                                </form>
+                            </article>
+                        </section>
+
+                        <!-- PESTAÑA 3: SUSCRIPCIONES Y MÉTODOS DE PAGO -->
+                        <section id="paneBilling" class="profile-pane">
+                            <article class="profile-card">
+                                <div>
+                                    <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-accent);">Membresías Académicas</span>
+                                    <h2 style="font-size: 1.25rem; font-weight: 700; margin-top: 3px;">Tus suscripciones MCME</h2>
+                                    <p style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 3px;">
+                                        Arquitectura lista para conexión con Stripe / MercadoPago en Fase 2. Activar Librería Total desbloquea todos los libros hoy mismo.
+                                    </p>
+                                </div>
+
+                                <div id="subscriptionsPlansContainer" class="sub-plans-grid"></div>
+                            </article>
+
+                            <article class="profile-card">
+                                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                                    <div>
+                                        <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-accent);">Billetera Segura</span>
+                                        <h2 style="font-size: 1.2rem; font-weight: 700; margin-top: 3px;">Métodos de pago guardados</h2>
+                                    </div>
+                                    <button type="button" id="toggleAddCardFormBtn" class="btn btn--secondary btn--sm">+ Agregar tarjeta</button>
+                                </div>
+
+                                <div id="savedCardsList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+
+                                <form id="addCardForm" class="card-more-panel" novalidate>
+                                    <div class="p-grid">
+                                        <div class="p-field" style="grid-column: 1 / -1;">
+                                            <label for="cardHolderInput">Nombre del titular en la tarjeta *</label>
+                                            <input type="text" id="cardHolderInput" class="p-input" placeholder="Ej. Sofía Valeria Mendoza" required />
+                                        </div>
+                                        <div class="p-field">
+                                            <label for="cardNumberInput">Número de tarjeta (solo se guardan últimos 4 dígitos) *</label>
+                                            <input type="text" id="cardNumberInput" class="p-input" placeholder="4152 3138 0000 1234" maxlength="19" inputmode="numeric" required />
+                                        </div>
+                                        <div class="p-field">
+                                            <label for="cardExpiryInput">Vencimiento (MM/AA) *</label>
+                                            <input type="text" id="cardExpiryInput" class="p-input" placeholder="08/29" maxlength="5" required />
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
+                                        <button type="submit" class="btn btn--primary btn--sm">Guardar método de pago</button>
+                                    </div>
+                                </form>
+                            </article>
+                        </section>
+
+                        <!-- PESTAÑA 4: HISTORIAL DE PAGOS -->
+                        <section id="paneHistory" class="profile-pane">
+                            <article class="profile-card">
+                                <div>
+                                    <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-accent);">Comprobantes y Folios</span>
+                                    <h2 style="font-size: 1.25rem; font-weight: 700; margin-top: 3px;">Historial de pagos</h2>
+                                    <p style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 3px;">
+                                        Aquí se registran automáticamente todas tus compras de libros, cursos y renovaciones de suscripción.
+                                    </p>
+                                </div>
+
+                                <ul id="transactionsHistoryList" class="tx-table-list"></ul>
+                            </article>
+                        </section>
+
+                        <!-- PESTAÑA 5: PRIVACIDAD Y PROTECCIÓN DE DATOS -->
+                        <section id="panePrivacy" class="profile-pane">
+                            <article class="profile-card">
+                                <div>
+                                    <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-accent);">Transparencia y Confidencialidad</span>
+                                    <h2 style="font-size: 1.25rem; font-weight: 700; margin-top: 3px;">Cómo protegemos y manejamos tus datos en MCME</h2>
+                                </div>
+
+                                <div class="privacy-pillar">
+                                    <strong style="font-size: 0.92rem;">1. Propiedad absoluta de tus apuntes y actividad académica</strong>
+                                    <p style="font-size: 0.83rem; color: var(--text-secondary);">
+                                        Tus notas en Librería, subrayados, casos simulados en Apps y tareas entregadas te pertenecen únicamente a ti. Solo son visibles para terceros cuando tú decides explícitamente compartir una nota por correo o publicar una cita en el Foro.
+                                    </p>
+                                </div>
+
+                                <div class="privacy-pillar">
+                                    <strong style="font-size: 0.92rem;">2. Tokenización financiera (Cero almacenamiento de CVV o PAN completo)</strong>
+                                    <p style="font-size: 0.83rem; color: var(--text-secondary);">
+                                        MCME nunca almacena códigos de seguridad CVV ni números completos de tarjetas. Únicamente conservamos la referencia enmascarada (últimos 4 dígitos) y en producción el procesamiento se delega bajo estándar PCI-DSS Nivel 1.
+                                    </p>
+                                </div>
+
+                                <div class="privacy-pillar">
+                                    <strong style="font-size: 0.92rem;">3. Cifrado de credenciales y sesiones</strong>
+                                    <p style="font-size: 0.83rem; color: var(--text-secondary);">
+                                        En esta Fase 1 de demostración tus datos viven aislados localmente en tu propio navegador; al activar el servidor Backend (Fase 2), las contraseñas se almacenan con hash criptográfico Argon2id y transporte TLS 1.3.
+                                    </p>
+                                </div>
+
+                                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-top: 8px;">
+                                    <span style="font-size: 0.8rem; color: var(--text-muted);">Derechos ARCO: puedes descargar una copia legible de tus datos registrados.</span>
+                                    <button type="button" id="exportMyDataBtn" class="btn btn--secondary btn--sm">⬇ Descargar resumen de mis datos (JSON)</button>
+                                </div>
+                            </article>
+                        </section>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="../js/responsive-device.js?v=1.2.0"></script>
+    <script src="../js/theme.js?v=1.2.0"></script>
+    <script src="../js/spotlight.js?v=1.2.0"></script>
+    <script src="../js/users-mock.js?v=1.2.0"></script>
+    <script src="../js/academic-store.js?v=1.2.0"></script>
+    <script src="../js/library-store.js?v=1.2.0"></script>
+    <script src="../js/app-bridge.js?v=1.2.0"></script>
+    <script src="../js/book-overlay.js?v=1.2.0"></script>
+    <script src="../js/notifications.js?v=1.2.0"></script>
+    <script src="../js/profile-menu.js?v=1.2.0"></script>
+    <script src="../js/sidebar.js?v=1.2.0"></script>
+    <script src="perfil.js?v=1.2.0"></script>
+</body>
+</html>

@@ -1,22 +1,18 @@
 /* ==========================================================================
-   MCME Medical Courses - Simulador de Base de Datos, Roles y Recuperación
+   MCME Medical Courses - Base de Usuarios, Roles, Perfil, Pagos y Suscripciones
    Archivo: js/users-mock.js
-   Versión: v0.5.2
-   Propósito: Proveer cuentas de Alumno y Maestro, autenticación por rol y
-              motor de recuperación de contraseña por código OTP de seguridad
-              con expiración (10 min) y escritura directa en base de datos.
-   FUTURA CONEXIÓN (Fase 2 - Backend):
-   - POST /api/auth/forgot-password -> Envía correo real vía SMTP/Resend/SES.
-   - POST /api/auth/verify-reset-code -> Valida OTP en servidor.
-   - POST /api/auth/reset-password -> Hashea con Argon2/bcrypt y actualiza SQL.
+   Versión: v1.2.0
+   Propósito: Gestionar autenticación Alumno/Maestro, recuperación OTP, avatar
+              de perfil, actualización de contraseña tipo Google Account,
+              métodos de pago tokenizados, suscripciones y bitácora de pagos.
    ========================================================================== */
 
 (function initMockDatabaseModule() {
     const USERS_STORAGE_KEY = "mcme_mock_users_v1";
     const SESSION_STORAGE_KEY = "mcme_active_session_v1";
     const RESET_TOKENS_STORAGE_KEY = "mcme_password_reset_tokens_v1";
+    const BILLING_STORAGE_KEY = "mcme_user_billing_v1";
 
-    // Tiempo de vida del código de seguridad: 10 minutos
     const RESET_CODE_TTL_MS = 10 * 60 * 1000;
 
     const VALID_COURSE_CODES = [
@@ -36,6 +32,7 @@
             password: "Hola1234",
             role: "student",
             provider: "local",
+            avatarDataUrl: "",
             createdAt: "2026-01-10T10:00:00.000Z"
         },
         {
@@ -48,29 +45,29 @@
             password: "Hola1234",
             role: "teacher",
             provider: "local",
+            avatarDataUrl: "",
             createdAt: "2026-01-05T08:00:00.000Z"
         }
     ];
+
+    function normEmail(email) {
+        return String(email || "").trim().toLowerCase();
+    }
 
     function getUsers() {
         try {
             const raw = localStorage.getItem(USERS_STORAGE_KEY);
             let users = raw ? JSON.parse(raw) : [];
-            if (!Array.isArray(users)) {
-                users = [];
-            }
+            if (!Array.isArray(users)) users = [];
 
             let modified = false;
 
             DEFAULT_USERS.forEach((seedUser) => {
-                const index = users.findIndex(
-                    (u) => String(u.email || "").trim().toLowerCase() === seedUser.email.toLowerCase()
-                );
-
+                const index = users.findIndex((u) => normEmail(u.email) === normEmail(seedUser.email));
                 if (index === -1) {
                     users.push({ ...seedUser });
                     modified = true;
-                } else if (seedUser.email.toLowerCase() === "maestro@gmail.com") {
+                } else if (normEmail(seedUser.email) === "maestro@gmail.com") {
                     if (users[index].role !== "teacher" || !users[index].password) {
                         users[index] = {
                             ...users[index],
@@ -85,20 +82,15 @@
 
             users = users.map((u) => ({
                 ...u,
-                role:
-                    u.role ||
-                    (String(u.email || "").trim().toLowerCase() === "maestro@gmail.com"
-                        ? "teacher"
-                        : "student")
+                avatarDataUrl: u.avatarDataUrl || "",
+                role: u.role || (normEmail(u.email) === "maestro@gmail.com" ? "teacher" : "student")
             }));
 
             if (!raw || modified) {
                 localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
             }
-
             return users;
         } catch (error) {
-            console.error("MCME DB Mock: Error leyendo usuarios.", error);
             return [...DEFAULT_USERS];
         }
     }
@@ -108,11 +100,9 @@
     }
 
     function findUserByEmail(email) {
-        const normalizedEmail = String(email || "").trim().toLowerCase();
-        if (!normalizedEmail) return undefined;
-        return getUsers().find(
-            (user) => String(user.email || "").trim().toLowerCase() === normalizedEmail
-        );
+        const clean = normEmail(email);
+        if (!clean) return undefined;
+        return getUsers().find((user) => normEmail(user.email) === clean);
     }
 
     function isValidCourseCode(code) {
@@ -123,7 +113,7 @@
     }
 
     function registerUser(userData) {
-        const email = String(userData.email || "").trim().toLowerCase();
+        const email = normEmail(userData.email);
         const names = String(userData.names || "").trim();
         const birthdate = String(userData.birthdate || "").trim();
         const courseCode = String(userData.courseCode || "").trim().toUpperCase();
@@ -146,6 +136,7 @@
             password,
             role: "student",
             provider: "local",
+            avatarDataUrl: "",
             createdAt: new Date().toISOString()
         };
 
@@ -170,10 +161,7 @@
             existingUser.courseCode = cleanCode;
             existingUser.provider = "google";
             existingUser.role = "student";
-            const updatedUsers = getUsers().map((u) =>
-                u.id === existingUser.id ? existingUser : u
-            );
-            saveUsers(updatedUsers);
+            saveUsers(getUsers().map((u) => (u.id === existingUser.id ? existingUser : u)));
             return {
                 ok: true,
                 code: "GOOGLE_LINKED",
@@ -191,6 +179,7 @@
             password: null,
             role: "student",
             provider: "google",
+            avatarDataUrl: "",
             createdAt: new Date().toISOString()
         };
 
@@ -208,85 +197,39 @@
 
     function authenticateUser(email, password) {
         const user = findUserByEmail(email);
-
         if (!user) {
-            return {
-                ok: false,
-                code: "USER_NOT_FOUND",
-                message: "Correo no registrado: no encontramos ninguna cuenta con ese correo electrónico."
-            };
+            return { ok: false, code: "USER_NOT_FOUND", message: "Correo no registrado." };
         }
-
         if (user.role === "teacher") {
             return {
                 ok: false,
                 code: "WRONG_PORTAL_TEACHER",
-                message: "Este correo pertenece a un maestro. Haz clic abajo en '¿Eres maestro?' para iniciar sesión."
+                message: "Este correo pertenece a un maestro. Haz clic abajo en '¿Eres maestro?'."
             };
         }
-
         if (user.provider === "google" && !user.password) {
-            return {
-                ok: false,
-                code: "GOOGLE_ACCOUNT",
-                message: "Esta cuenta está vinculada con Google. Usa el botón 'Continuar con Google'."
-            };
+            return { ok: false, code: "GOOGLE_ACCOUNT", message: "Usa el botón 'Continuar con Google'." };
         }
-
         if (String(user.password) !== String(password)) {
-            return {
-                ok: false,
-                code: "WRONG_PASSWORD",
-                message: "Contraseña incorrecta. Verifica mayúsculas y números e inténtalo de nuevo."
-            };
+            return { ok: false, code: "WRONG_PASSWORD", message: "Contraseña incorrecta." };
         }
-
-        return {
-            ok: true,
-            code: "AUTH_OK",
-            message: "Inicio de sesión exitoso.",
-            user
-        };
+        return { ok: true, code: "AUTH_OK", message: "Inicio de sesión exitoso.", user };
     }
 
     function authenticateTeacher(email, password) {
         const user = findUserByEmail(email);
-
         if (!user) {
-            return {
-                ok: false,
-                code: "TEACHER_NOT_FOUND",
-                message: "Correo docente no existente: verifica que sea tu cuenta institucional (ej. maestro@gmail.com)."
-            };
+            return { ok: false, code: "TEACHER_NOT_FOUND", message: "Correo docente no existente." };
         }
-
         if (user.role !== "teacher") {
-            return {
-                ok: false,
-                code: "NOT_A_TEACHER",
-                message: "Esta cuenta está registrada como estudiante, no como maestro. Vuelve al acceso de alumnos."
-            };
+            return { ok: false, code: "NOT_A_TEACHER", message: "Esta cuenta es de estudiante, no de maestro." };
         }
-
         if (String(user.password) !== String(password)) {
-            return {
-                ok: false,
-                code: "WRONG_PASSWORD",
-                message: "Contraseña de profesor equivocada. Revisa tus datos e inténtalo nuevamente."
-            };
+            return { ok: false, code: "WRONG_PASSWORD", message: "Contraseña de profesor equivocada." };
         }
-
-        return {
-            ok: true,
-            code: "TEACHER_AUTH_OK",
-            message: "Credenciales docentes verificadas correctamente.",
-            user
-        };
+        return { ok: true, code: "TEACHER_AUTH_OK", message: "Credenciales docentes verificadas.", user };
     }
 
-    /* ==========================================================================
-       SISTEMA DE RECUPERACIÓN DE CONTRASEÑA (PREPARADO PARA BACKEND SMTP / API)
-       ========================================================================== */
     function getResetTokensMap() {
         try {
             const raw = localStorage.getItem(RESET_TOKENS_STORAGE_KEY);
@@ -300,39 +243,20 @@
         localStorage.setItem(RESET_TOKENS_STORAGE_KEY, JSON.stringify(map));
     }
 
-    /**
-     * Paso 1: Genera un código de seguridad de 6 dígitos para el correo indicado.
-     * En Fase 2 (Backend): hará fetch('POST /api/auth/forgot-password', { email })
-     * y el servidor enviará el correo real sin exponer nunca el código en el cliente.
-     */
     function requestPasswordReset(email) {
-        const cleanEmail = String(email || "").trim().toLowerCase();
+        const cleanEmail = normEmail(email);
         const user = findUserByEmail(cleanEmail);
-
         if (!user) {
-            return {
-                ok: false,
-                code: "EMAIL_NOT_FOUND",
-                message: "No existe ninguna cuenta registrada con ese correo electrónico."
-            };
+            return { ok: false, code: "EMAIL_NOT_FOUND", message: "No existe cuenta con ese correo." };
         }
-
         if (user.provider === "google" && !user.password) {
-            return {
-                ok: false,
-                code: "GOOGLE_MANAGED",
-                message: "Esta cuenta inicia sesión mediante Google y no utiliza contraseña local."
-            };
+            return { ok: false, code: "GOOGLE_MANAGED", message: "Esta cuenta inicia sesión mediante Google." };
         }
-
-        // Genera código numérico aleatorio de 6 dígitos (100000 - 999999)
         const securityCode = String(Math.floor(100000 + Math.random() * 900000));
-        const expiresAt = Date.now() + RESET_CODE_TTL_MS;
-
         const tokensMap = getResetTokensMap();
         tokensMap[cleanEmail] = {
             code: securityCode,
-            expiresAt,
+            expiresAt: Date.now() + RESET_CODE_TTL_MS,
             verified: false,
             requestedAt: new Date().toISOString()
         };
@@ -343,117 +267,50 @@
             code: "RESET_CODE_SENT",
             email: cleanEmail,
             role: user.role || "student",
-            // Solo expuesto en Fase 1 Local para simular el correo recibido:
             simulatedEmailCode: securityCode,
             message: `Hemos enviado un código de seguridad de 6 dígitos a ${cleanEmail}.`
         };
     }
 
-    /**
-     * Paso 2: Verifica que el código ingresado coincida y no haya expirado.
-     */
     function verifyPasswordResetCode(email, inputCode) {
-        const cleanEmail = String(email || "").trim().toLowerCase();
+        const cleanEmail = normEmail(email);
         const cleanCode = String(inputCode || "").trim();
         const tokensMap = getResetTokensMap();
         const record = tokensMap[cleanEmail];
-
-        if (!record) {
-            return {
-                ok: false,
-                code: "NO_ACTIVE_REQUEST",
-                message: "No hay una solicitud activa para este correo. Solicita un código nuevo."
-            };
-        }
-
+        if (!record) return { ok: false, message: "No hay solicitud activa para este correo." };
         if (Date.now() > record.expiresAt) {
             delete tokensMap[cleanEmail];
             saveResetTokensMap(tokensMap);
-            return {
-                ok: false,
-                code: "CODE_EXPIRED",
-                message: "El código de seguridad ha expirado (10 min). Solicita uno nuevo."
-            };
+            return { ok: false, message: "El código ha expirado. Solicita uno nuevo." };
         }
-
-        if (record.code !== cleanCode) {
-            return {
-                ok: false,
-                code: "INVALID_SECURITY_CODE",
-                message: "El código de seguridad es incorrecto. Verifica los 6 dígitos."
-            };
-        }
-
+        if (record.code !== cleanCode) return { ok: false, message: "Código de seguridad incorrecto." };
         record.verified = true;
         tokensMap[cleanEmail] = record;
         saveResetTokensMap(tokensMap);
-
-        return {
-            ok: true,
-            code: "CODE_VERIFIED",
-            message: "Código verificado correctamente. Ahora escribe tu nueva contraseña."
-        };
+        return { ok: true, message: "Código verificado. Escribe tu nueva contraseña." };
     }
 
-    /**
-     * Paso 3: Revalida el código, actualiza la contraseña en la base de datos
-     * y consume/elimina el código de seguridad para que no pueda reutilizarse.
-     */
     function completePasswordReset(email, inputCode, newPassword) {
-        const cleanEmail = String(email || "").trim().toLowerCase();
+        const cleanEmail = normEmail(email);
         const cleanCode = String(inputCode || "").trim();
         const tokensMap = getResetTokensMap();
         const record = tokensMap[cleanEmail];
-
         if (!record || !record.verified || record.code !== cleanCode) {
-            return {
-                ok: false,
-                code: "UNAUTHORIZED_RESET",
-                message: "Sesión de verificación no válida. Vuelve a validar tu código de seguridad."
-            };
+            return { ok: false, message: "Sesión de verificación no válida." };
         }
-
-        if (Date.now() > record.expiresAt) {
-            delete tokensMap[cleanEmail];
-            saveResetTokensMap(tokensMap);
-            return {
-                ok: false,
-                code: "CODE_EXPIRED",
-                message: "El tiempo de seguridad expiró. Inicia el proceso nuevamente."
-            };
-        }
-
         const users = getUsers();
-        const userIndex = users.findIndex(
-            (u) => String(u.email || "").trim().toLowerCase() === cleanEmail
-        );
+        const idx = users.findIndex((u) => normEmail(u.email) === cleanEmail);
+        if (idx === -1) return { ok: false, message: "Usuario no encontrado." };
 
-        if (userIndex === -1) {
-            return {
-                ok: false,
-                code: "USER_NOT_FOUND",
-                message: "No se encontró el usuario para actualizar su contraseña."
-            };
-        }
-
-        // Sobreescribe la contraseña en la base de datos local (en Fase 2 se guarda hash en SQL)
-        users[userIndex] = {
-            ...users[userIndex],
+        users[idx] = {
+            ...users[idx],
             password: String(newPassword),
             passwordUpdatedAt: new Date().toISOString()
         };
         saveUsers(users);
-
-        // Invalida el código OTP de un solo uso
         delete tokensMap[cleanEmail];
         saveResetTokensMap(tokensMap);
-
-        return {
-            ok: true,
-            code: "PASSWORD_UPDATED",
-            role: users[userIndex].role || "student",
-            message: "¡Contraseña actualizada con éxito! Ya puedes iniciar sesión con tu nueva clave."
-        };
+        return { ok: true, role: users[idx].role || "student", message: "¡Contraseña actualizada con éxito!" };
     }
 
     function setActiveSession(user) {
@@ -461,13 +318,204 @@
             id: user.id,
             email: user.email,
             names: user.names,
-            courseCode: user.courseCode,
+            courseCode: user.courseCode || "",
             role: user.role || "student",
             specialty: user.specialty || "",
             provider: user.provider || "local",
+            avatarDataUrl: user.avatarDataUrl || "",
             loggedInAt: new Date().toISOString()
         };
         localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(safeSession));
+        window.dispatchEvent(new CustomEvent("mcme:profile-updated"));
+    }
+
+    /* ==========================================================================
+       GESTIÓN DE PERFIL, SEGURIDAD ESTILO GOOGLE, MÉTODOS DE PAGO Y SUSCRIPCIONES
+       ========================================================================== */
+    function updateUserProfileInfo(email, patch) {
+        const clean = normEmail(email);
+        const users = getUsers();
+        const idx = users.findIndex((u) => normEmail(u.email) === clean);
+        if (idx === -1) return { ok: false, message: "Usuario no encontrado." };
+
+        if (patch.names !== undefined && String(patch.names).trim().length >= 2) {
+            users[idx].names = String(patch.names).trim();
+        }
+        if (patch.specialty !== undefined) {
+            users[idx].specialty = String(patch.specialty).trim();
+        }
+        if (patch.avatarDataUrl !== undefined) {
+            users[idx].avatarDataUrl = patch.avatarDataUrl;
+        }
+
+        saveUsers(users);
+        setActiveSession(users[idx]);
+        return { ok: true, user: users[idx], message: "Perfil actualizado correctamente." };
+    }
+
+    function changePasswordDirect(email, currentPassword, newPassword) {
+        const clean = normEmail(email);
+        const users = getUsers();
+        const idx = users.findIndex((u) => normEmail(u.email) === clean);
+        if (idx === -1) return { ok: false, message: "Usuario no encontrado." };
+
+        if (users[idx].password && String(users[idx].password) !== String(currentPassword)) {
+            return { ok: false, message: "Tu contraseña actual no coincide." };
+        }
+        if (String(newPassword || "").length < 6) {
+            return { ok: false, message: "La nueva contraseña debe tener mínimo 6 caracteres." };
+        }
+
+        users[idx].password = String(newPassword);
+        users[idx].passwordUpdatedAt = new Date().toISOString();
+        saveUsers(users);
+        return { ok: true, message: "Contraseña actualizada. Ya puedes usarla en tu próximo inicio de sesión." };
+    }
+
+    function getBillingMap() {
+        try {
+            const raw = localStorage.getItem(BILLING_STORAGE_KEY);
+            return raw ? JSON.parse(raw) : {};
+        } catch (err) {
+            return {};
+        }
+    }
+
+    function saveBillingMap(map) {
+        localStorage.setItem(BILLING_STORAGE_KEY, JSON.stringify(map));
+    }
+
+    function getUserBillingState(email) {
+        const clean = normEmail(email);
+        const map = getBillingMap();
+        return (
+            map[clean] || {
+                paymentMethods: [], // [{ id, brand, last4, holder, expiry, isDefault }]
+                subscriptions: {
+                    libraryAllAccess: { active: false, planName: "MCME Librería Total", priceMXN: 249, renewsAt: null },
+                    coursesProPass: { active: false, planName: "Pase Académico Cursos", priceMXN: 590, renewsAt: null }
+                },
+                transactions: [] // [{ id, concept, amountMXN, methodLabel, status, folio, dateLabel }]
+            }
+        );
+    }
+
+    function addPaymentMethod(email, cardPayload) {
+        const clean = normEmail(email);
+        const digits = String(cardPayload.cardNumber || "").replace(/\D/g, "");
+        const holder = String(cardPayload.holder || "").trim();
+        const expiry = String(cardPayload.expiry || "").trim();
+
+        if (digits.length < 13 || digits.length > 19 || !holder || !expiry) {
+            return { ok: false, message: "Completa titular, número de tarjeta válido y vencimiento (MM/AA)." };
+        }
+
+        const brand = digits.startsWith("4")
+            ? "Visa"
+            : digits.startsWith("5")
+            ? "Mastercard"
+            : digits.startsWith("3")
+            ? "Amex"
+            : "Tarjeta";
+
+        const map = getBillingMap();
+        const state = getUserBillingState(clean);
+
+        const newCard = {
+            id: "pm-" + Date.now(),
+            brand,
+            last4: digits.slice(-4),
+            holder,
+            expiry,
+            isDefault: state.paymentMethods.length === 0
+        };
+
+        state.paymentMethods.push(newCard);
+        map[clean] = state;
+        saveBillingMap(map);
+
+        return { ok: true, method: newCard, message: `${brand} terminación •••• ${newCard.last4} guardada de forma segura.` };
+    }
+
+    function removePaymentMethod(email, methodId) {
+        const clean = normEmail(email);
+        const map = getBillingMap();
+        const state = getUserBillingState(clean);
+        state.paymentMethods = state.paymentMethods.filter((m) => m.id !== methodId);
+        if (state.paymentMethods.length > 0 && !state.paymentMethods.some((m) => m.isDefault)) {
+            state.paymentMethods[0].isDefault = true;
+        }
+        map[clean] = state;
+        saveBillingMap(map);
+    }
+
+    function recordPaymentTransaction(email, txData) {
+        const clean = normEmail(email);
+        const map = getBillingMap();
+        const state = getUserBillingState(clean);
+        const defaultCard = state.paymentMethods.find((m) => m.isDefault) || state.paymentMethods[0];
+
+        const tx = {
+            id: "tx-" + Date.now(),
+            folio: "MCME-" + Math.floor(100000 + Math.random() * 900000),
+            concept: txData.concept || "Cargo académico MCME",
+            amountMXN: Number(txData.amountMXN) || 0,
+            methodLabel:
+                txData.methodLabel ||
+                (defaultCard ? `${defaultCard.brand} •••• ${defaultCard.last4}` : "Saldo / Pago directo"),
+            status: "Pagado",
+            dateLabel: new Date().toLocaleDateString("es-MX", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            }),
+            createdAt: new Date().toISOString()
+        };
+
+        state.transactions.unshift(tx);
+        map[clean] = state;
+        saveBillingMap(map);
+        return tx;
+    }
+
+    function toggleSubscriptionPlan(email, subKey) {
+        const clean = normEmail(email);
+        const map = getBillingMap();
+        const state = getUserBillingState(clean);
+        const sub = state.subscriptions[subKey];
+        if (!sub) return { ok: false, message: "Plan no reconocido." };
+
+        if (!sub.active && state.paymentMethods.length === 0) {
+            return {
+                ok: false,
+                code: "NO_PAYMENT_METHOD",
+                message: "Agrega primero un método de pago en tu perfil para activar esta suscripción."
+            };
+        }
+
+        sub.active = !sub.active;
+        if (sub.active) {
+            const nextMonth = new Date();
+            nextMonth.setDate(nextMonth.getDate() + 30);
+            sub.renewsAt = nextMonth.toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" });
+            map[clean] = state;
+            saveBillingMap(map);
+            recordPaymentTransaction(clean, {
+                concept: `Suscripción mensual · ${sub.planName}`,
+                amountMXN: sub.priceMXN
+            });
+            return { ok: true, active: true, message: `¡Suscripción "${sub.planName}" activada!` };
+        } else {
+            sub.renewsAt = null;
+            map[clean] = state;
+            saveBillingMap(map);
+            return { ok: true, active: false, message: `Suscripción "${sub.planName}" cancelada sin penalización.` };
+        }
+    }
+
+    function hasActiveLibrarySubscription(email) {
+        const st = getUserBillingState(email);
+        return Boolean(st.subscriptions && st.subscriptions.libraryAllAccess && st.subscriptions.libraryAllAccess.active);
     }
 
     window.MCME_DB = {
@@ -481,6 +529,14 @@
         requestPasswordReset,
         verifyPasswordResetCode,
         completePasswordReset,
-        setActiveSession
+        setActiveSession,
+        updateUserProfileInfo,
+        changePasswordDirect,
+        getUserBillingState,
+        addPaymentMethod,
+        removePaymentMethod,
+        recordPaymentTransaction,
+        toggleSubscriptionPlan,
+        hasActiveLibrarySubscription
     };
 })();
