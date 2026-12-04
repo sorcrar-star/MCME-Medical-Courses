@@ -1,110 +1,144 @@
 /* ==========================================================================
-   MCME Medical Courses - Componente: Botones
+   MCME Medical Courses - Botones Táctiles Amigables (Apple + Duolingo Feel)
    Archivo: css/buttons.css
-   Propósito: Estilos dedicados y reutilizables para todos los botones de la
-              plataforma (primarios, secundarios, Google, íconos y estados).
+   Versión: v1.1.0
+   Propósito: Botones con jerarquía clara, relieve inferior sutil (tactile lip)
+              y respuesta elástica inmediata al pasar el cursor o tocar.
    ========================================================================== */
 
-/* Botón base */
 .btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
     padding: 12px 20px;
-    border-radius: var(--radius-md);
-    font-size: 0.95rem;
-    font-weight: 600;
+    border-radius: 15px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
     line-height: 1.2;
-    text-decoration: none;
     cursor: pointer;
-    border: 1px solid transparent;
+    user-select: none;
+    text-decoration: none;
     transition:
-        transform var(--transition-fast),
+        transform var(--transition-bounce),
         box-shadow var(--transition-fast),
         background var(--transition-fast),
-        border-color var(--transition-fast),
-        color var(--transition-fast),
-        opacity var(--transition-fast);
-}
-
-.btn:active:not(:disabled) {
-    transform: translateY(0) scale(0.99);
+        border-color var(--transition-fast);
 }
 
 .btn:disabled {
-    opacity: 0.55;
+    opacity: 0.52;
     cursor: not-allowed;
-    box-shadow: none;
+    transform: none !important;
+}
+
+/* Botón Principal con relieve táctil sutil e iluminación superior */
+.btn--primary {
+    color: #ffffff;
+    background: var(--brand-gradient);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow:
+        0 3px 0 #0369a1,
+        0 10px 22px -6px rgba(14, 165, 233, 0.48);
+}
+
+.btn--primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow:
+        0 5px 0 #0369a1,
+        0 16px 28px -6px rgba(14, 165, 233, 0.58);
+}
+
+.btn--primary:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow:
+        0 1px 0 #0369a1,
+        0 6px 12px -4px rgba(14, 165, 233, 0.4);
+}
+
+/* Botón Secundario limpio tipo cristal elevado */
+.btn--secondary {
+    color: var(--text-primary);
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    box-shadow:
+        0 2px 0 rgba(15, 23, 42, 0.06),
+        0 6px 14px -6px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="dark"] .btn--secondary {
+    box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.35),
+        0 6px 16px -6px rgba(0, 0, 0, 0.4);
+}
+
+.btn--secondary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    color: var(--text-accent);
+    background: var(--bg-surface-elevated);
+}
+
+.btn--secondary:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+/* Botón Zoom / En Vivo */
+.btn--zoom {
+    color: #ffffff;
+    background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+    box-shadow:
+        0 3px 0 #1d4ed8,
+        0 10px 22px -6px rgba(37, 99, 235, 0.45);
+}
+
+.btn--zoom:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+/* Botón Google OAuth */
+.btn--google {
+    width: 100%;
+    color: var(--text-primary);
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 2px 0 rgba(15, 23, 42, 0.05);
+}
+
+.btn--google:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+}
+
+/* Variantes de tamaño */
+.btn--sm {
+    padding: 8px 15px;
+    border-radius: 13px;
+    font-size: 0.82rem;
 }
 
 .btn--full {
     width: 100%;
 }
 
-.btn--sm {
-    padding: 8px 14px;
-    font-size: 0.85rem;
-    border-radius: var(--radius-sm);
-}
-
-/* Botón principal celeste estilo Apple / Google */
-.btn--primary {
-    color: #ffffff;
-    background: var(--brand-gradient);
-    box-shadow: var(--shadow-button);
-}
-
-.btn--primary:hover:not(:disabled) {
-    transform: translateY(-1px);
-    filter: brightness(1.04);
-}
-
-/* Botón secundario / contorno suave */
-.btn--secondary {
-    color: var(--text-primary);
-    background: var(--bg-surface-elevated);
-    border-color: var(--border-subtle);
-}
-
-.btn--secondary:hover:not(:disabled) {
-    border-color: var(--border-strong);
-    background: var(--bg-hover);
-}
-
-/* Botón de enlace / texto interactivo */
+/* Botón enlace limpio */
 .btn--link {
-    display: inline;
-    padding: 0;
+    background: none;
     border: none;
-    background: transparent;
+    padding: 2px 4px;
+    font-weight: 700;
     color: var(--text-accent);
-    font-weight: 600;
-    font-size: inherit;
-    box-shadow: none;
+    cursor: pointer;
+    transition: color var(--transition-fast), transform var(--transition-fast);
 }
 
-.btn--link:hover:not(:disabled) {
+.btn--link:hover {
     text-decoration: underline;
-    color: var(--sky-500);
 }
 
-/* Botón dedicado para inicio/vinculación con Google */
-.btn--google {
-    width: 100%;
-    color: var(--text-primary);
-    background: var(--bg-surface-elevated);
-    border-color: var(--border-subtle);
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-}
-
-.btn--google:hover:not(:disabled) {
-    border-color: var(--border-strong);
-    background: var(--bg-hover);
-    transform: translateY(-1px);
-}
-
-/* Botón de tema claro / oscuro */
+/* Selector de Tema (Claro / Oscuro) */
 .btn--theme {
     display: inline-flex;
     align-items: center;
@@ -113,17 +147,14 @@
     border-radius: var(--radius-pill);
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.08);
-    backdrop-filter: var(--blur-surface);
-    -webkit-backdrop-filter: var(--blur-surface);
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.07);
+    transition: transform var(--transition-bounce), border-color var(--transition-fast);
 }
 
-.btn--theme:hover:not(:disabled) {
+.btn--theme:hover {
     transform: translateY(-1px);
     border-color: var(--border-strong);
-    background: var(--bg-hover);
-    color: var(--text-primary);
 }

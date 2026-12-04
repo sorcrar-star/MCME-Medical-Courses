@@ -13,40 +13,33 @@ ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS)
 - Repositorio remoto: https://github.com/sorcrar-star/MCME-Medical-Courses.git
 - Enlace público cliente: https://sorcrar-star.github.io/MCME-Medical-Courses/
 
-[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v1.0.0)]
+[ESTRUCTURA DE DIRECTORIOS Y MAPA DE CONEXIONES (v1.1.0)]
 /MCME-Medical-Courses
   ├── index.html                --> Entrada raíz hacia /login/login.html.
   ├── historial.txt             --> Bitácora técnica y mapa maestro de rutas.
   ├── /assets                   --> Recursos multimedia (mcme-logo.svg y MCME.png).
-  ├── /css                      --> Estilos globales modulares:
+  ├── /css                      --> Sistema de diseño Apple + Google + Duolingo:
   │     ├── variables.css, base.css, buttons.css, sidebar.css, accordion.css,
   │     │   notifications.css, carousel.css, book-overlay.css, responsive.css
-  ├── /js                       --> Lógica global desacoplada:
+  ├── /js                       --> Motores globales desacoplados:
   │     ├── responsive-device.js, theme.js, users-mock.js, academic-store.js,
+  │     │   pdf-engine.js (Extractor automático real de páginas PDF y Word .docx),
   │     │   library-store.js, app-bridge.js, book-overlay.js,
   │     │   notifications.js, sidebar.js
-  ├── /login                    --> Acceso Estudiante, Registro, Maestro y Recuperación OTP.
-  ├── /inicio                   --> Centro de Mando Alumno (Cursos, Racha, Promedio, Agenda).
-  ├── /maestro                  --> Centro de Mando Maestro (Zoom, Solicitudes, Menciones Foro).
-  ├── /cursos                   --> Hub de Cursos/Labs, Tareas, Quizzes y Vinculación de Libros.
-  ├── /libreria                 --> Librería Cloud (PDF/Word, Subrayado, Notas en vivo, Compartidos).
-  ├── /foro                     --> Foro Clínico con citas hipervinculadas y pase 24h (+-1 pág).
-  ├── /apps                     --> Ecosistema modular de Apps Clínicas (Toxicología 3D, etc.).
-  ├── /nube                     --> Plataforma de Videoclases estilo Streaming (Netflix).
-  └── /calendario               --> Calendario Académico Mensual y Agenda.
-
-[MÓDULOS PENDIENTES EN SIDEBAR]
-- Alumno: /tareas/tareas.html ("Tareas entregadas" permanentes con feedback docente)
-- Comunes: /chat/chat.html (Chat Rápido con Profesores), /soporte/soporte.html
+  ├── /login, /inicio, /maestro, /cursos, /libreria, /foro, /nube, /calendario
+  └── /apps                     --> Próxima independización en sub-aplicaciones HTML:
+        ├── apps.html           --> Catálogo Lanzador + Biblioteca Comunitaria de Casos
+        ├── /biotox-3d/         --> Toxinología Clínica 3D (100+ especies + escenarios cronometrados)
+        ├── /vademecum-antidotos/-> Enciclopedia y Simulador de Antídotos (100+ agentes)
+        ├── /casos-clinicos/    --> Simulador de Decisiones Médicas Reales (300+ casos)
+        ├── /atlas-anatomico/   --> Atlas Anatómico y Fisiológico Interactivo
+        └── /farmacodinamia/    --> Enciclopedia de Fármacos, Interacciones y Evolución Longitudinal
 
 [HISTORIAL DE VERSIONES]
-- v0.1.0 - v0.9.3: Cimientos, Login/OTP, Responsive iOS/Android, Bento UI, Cursos,
-  Nube, Calendario y publicación en GitHub Pages.
-- v1.0.0 (Ecosistema Integrado Librería Cloud + Foro con Citas + Apps Modulares):
-  Lanzamiento completo de /libreria/ (subida PDF/Word sin descarga para alumnos,
-  licencias temporales/permanentes por curso sin perder notas, compra individual,
-  subrayado, notas en tiempo real y notas compartidas por correo), puente universal
-  js/app-bridge.js + /apps/ (Toxicología 3D y simuladores con guardado/restauración
-  exacta del caso en la nota) y /foro/ (citas con hipervínculo que subrayan autor o
-  habilitan vista 24h de página anterior, actual y siguiente).
+- v0.1.0 - v1.0.0: Ecosistema LMS completo desplegado en GitHub Pages.
+- v1.1.0 (Motor Automático PDF/Word + Evolución UI/UX Táctil): Creación de
+  js/pdf-engine.js para importar libros .pdf y .docx reales arrastrando el archivo
+  sin escribir texto manual, conservando subrayado, notas en vivo, Apps y Foro;
+  refinamiento visual global estilo Apple/Google/Duolingo en variables.css,
+  buttons.css y libreria/.
 ================================================================================

@@ -1,14 +1,11 @@
 /* ==========================================================================
    MCME Medical Courses - Motor Cloud de Librería, Lectura y Notas Colaborativas
    Archivo: js/library-store.js
-   Versión: v1.0.0
-   Propósito: Gestionar libros PDF/Word (con imágenes e hipervínculos), ramas
-              médicas, precios individuales, licencias por curso (temporales o
-              permanentes sin perder notas), progreso de lectura ("Continuar"),
-              favoritos/guardados, subrayados, notas en tiempo real editables,
-              compartición de notas por correo, vínculo desacoplado con Apps y
-              acceso contextual de 24h (pág. anterior, actual y siguiente) desde Foro.
-              Preparado para concurrencia multiusuario en SQL / API REST (Fase 2).
+   Versión: v1.1.0
+   Propósito: Soportar ingesta directa de páginas reales extraídas por
+              js/pdf-engine.js (PDF y Word .docx), control de licencias por
+              curso (temporales/permanentes sin perder notas), estantería,
+              subrayados, notas en vivo, compartición por correo y Foro 24h.
    ========================================================================== */
 
 (function initLibraryStore() {
@@ -16,7 +13,7 @@
         BOOKS: "mcme_lib_books_v2",
         BOOK_GRANTS: "mcme_lib_user_grants_v2",
         BOOK_PURCHASES: "mcme_lib_user_purchases_v1",
-        USER_SHELF: "mcme_lib_user_shelf_v1", // Favoritos, Guardados y Última página leída
+        USER_SHELF: "mcme_lib_user_shelf_v1",
         HIGHLIGHTS: "mcme_lib_highlights_v1",
         NOTES: "mcme_lib_notes_v1",
         FORUM_PASSES: "mcme_lib_forum_24h_passes_v1",
@@ -44,13 +41,13 @@
             branch: "Toxicología",
             tags: ["Arácnidos", "Alacranismo", "Faboterápicos", "Urgencias"],
             format: "PDF",
-            accessType: "course_or_paid", // "free" | "course_or_paid"
-            priceMXN: 490, // Precio solo para quienes NO estén en el curso vinculado
+            accessType: "course_or_paid",
+            priceMXN: 490,
             fileDataUrl: "",
             fileName: "Toxicologia_Clinica_MCME.pdf",
             uploadedByEmail: "maestro@gmail.com",
             uploadedByName: "Dr. Roberto Méndez (Maestro)",
-            linkedCourses: [], // [{ courseId, courseTitle, grantDuration: "temporary" | "permanent" }]
+            linkedCourses: [],
             pages: [
                 {
                     pageNumber: 1,
@@ -199,7 +196,6 @@
             const raw = localStorage.getItem(key);
             return raw ? JSON.parse(raw) : fallback;
         } catch (err) {
-            console.error("MCME Library Store read error:", err);
             return fallback;
         }
     }
@@ -229,9 +225,6 @@
         return [...MEDICAL_BRANCHES];
     }
 
-    /* ==========================================================================
-       1. CATÁLOGO DE LIBROS Y SUBIDA DOCENTE (PDF / WORD CON HIPERVÍNCULOS E IMÁGENES)
-       ========================================================================== */
     function getBooks() {
         const stored = readJSON(KEYS.BOOKS, null);
         if (!stored || !Array.isArray(stored) || stored.length === 0) {
@@ -245,96 +238,24 @@
         return getBooks().find((b) => b.id === bookId) || null;
     }
 
-    /**
-     * Convierte contenido enriquecido o texto estructurado en páginas interactivas
-     * conservando párrafos, imágenes embebidas y enlaces/hipervínculos clicables.
-     */
-    function buildInteractivePages(rawContent, bookTitle, embeddedImages, embeddedLinks) {
-        const text = String(rawContent || "").trim();
-        const imgs = Array.isArray(embeddedImages) ? embeddedImages : [];
-        const links = Array.isArray(embeddedLinks) ? embeddedLinks : [];
-
-        if (!text) {
-            const defaultBlocks = [
-                {
-                    type: "p",
-                    text: `Documento "${bookTitle}" cargado en el visor seguro de Librería MCME. Selecciona cualquier texto o haz clic derecho para subrayar, crear notas, vincular Apps o preguntar en el Foro.`
-                }
-            ];
-            imgs.forEach((im) =>
-                defaultBlocks.push({ type: "image", src: im.src, caption: im.caption || "Ilustración clínica" })
-            );
-            links.forEach((lk) =>
-                defaultBlocks.push({ type: "link", label: lk.label || lk.href, href: lk.href })
-            );
-            return [{ pageNumber: 1, heading: `${bookTitle} — Página 1`, blocks: defaultBlocks }];
-        }
-
-        // Soporta separación explícita de páginas con "---" o paginación automática cada 3 párrafos
-        const rawPages = text.includes("\n---")
-            ? text.split(/\n\s*---\s*\n?/g).map((s) => s.trim()).filter(Boolean)
-            : null;
-
-        let chunks = [];
-        if (rawPages && rawPages.length > 0) {
-            chunks = rawPages.map((pageStr) =>
-                pageStr.split(/\n+/).map((l) => l.trim()).filter(Boolean)
-            );
-        } else {
-            const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
-            for (let i = 0; i < lines.length; i += 3) {
-                chunks.push(lines.slice(i, i + 3));
-            }
-        }
-
-        return chunks.map((linesGroup, idx) => {
-            const blocks = linesGroup.map((line) => {
-                // Detecta hipervínculos tipo [Texto](https://...) automáticamente
-                const mdLink = line.match(/^\[(.+?)\]\((https?:\/\/[^\s)]+|\.\.\/[^\s)]+)\)$/);
-                if (mdLink) {
-                    return { type: "link", label: mdLink[1], href: mdLink[2] };
-                }
-                return { type: "p", text: line };
-            });
-
-            if (idx === 0) {
-                imgs.forEach((im) =>
-                    blocks.push({ type: "image", src: im.src, caption: im.caption || "Figura del documento" })
-                );
-                links.forEach((lk) =>
-                    blocks.push({ type: "link", label: lk.label || lk.href, href: lk.href })
-                );
-            }
-
-            return {
-                pageNumber: idx + 1,
-                heading: `Página ${idx + 1}`,
-                blocks
-            };
-        });
-    }
-
-    /**
-     * Subida de libro por Profesor (soporta PDF o Word, curso opcional y precio individual).
-     */
     function uploadBookByTeacher(payload, teacherSession) {
         const title = String(payload.title || "").trim();
         const branch = String(payload.branch || "").trim() || "Medicina Interna";
 
         if (!title) {
-            return { ok: false, message: "Ingresa el título del libro antes de publicarlo." };
+            return { ok: false, message: "El título del libro es obligatorio." };
+        }
+
+        if (!Array.isArray(payload.extractedPages) || payload.extractedPages.length === 0) {
+            return {
+                ok: false,
+                message: "Selecciona un archivo PDF o Word (.docx) válido para importar sus páginas automáticamente."
+            };
         }
 
         const isFree = payload.accessType === "free";
         const priceMXN = isFree ? 0 : Math.max(0, Number(payload.priceMXN) || 0);
         const format = String(payload.format || "PDF").toUpperCase();
-
-        const pages = buildInteractivePages(
-            payload.rawTextContent,
-            title,
-            payload.embeddedImages,
-            payload.embeddedLinks
-        );
 
         const newBook = {
             id: "bk-" + Date.now(),
@@ -342,7 +263,7 @@
             author: String(payload.author || teacherSession.names || "Cátedra MCME").trim(),
             branch,
             tags: Array.isArray(payload.tags) ? payload.tags : [],
-            format, // "PDF" | "DOCX"
+            format,
             accessType: isFree ? "free" : "course_or_paid",
             priceMXN,
             fileDataUrl: payload.fileDataUrl || "",
@@ -350,11 +271,10 @@
             uploadedByEmail: norm(teacherSession.email),
             uploadedByName: teacherSession.names || "Profesor MCME",
             linkedCourses: [],
-            pages,
+            pages: payload.extractedPages,
             createdAt: new Date().toISOString()
         };
 
-        // Vinculación opcional por nombre o ID de curso desde "Cursos y módulos"
         const courseQuery = String(payload.linkedCourseIdOrName || "").trim();
         if (!isFree && courseQuery) {
             const academic = window.MCME_ACADEMIC_STORE;
@@ -378,28 +298,29 @@
 
         const books = getBooks();
         books.unshift(newBook);
-        const saved = writeJSON(KEYS.BOOKS, books);
+
+        // Si el binario original hace que exceda localStorage, guarda las páginas extraídas limpias sin el binario pesado
+        let saved = writeJSON(KEYS.BOOKS, books);
+        if (!saved && newBook.fileDataUrl) {
+            newBook.fileDataUrl = "";
+            saved = writeJSON(KEYS.BOOKS, books);
+        }
         if (!saved) {
             return {
                 ok: false,
-                message: "El archivo adjunto supera la memoria local del navegador (~2.4 MB en demo sin servidor). Usa un archivo más ligero."
+                message: "Memoria local llena en el navegador. Elimina archivos pesados de prueba o usa un PDF más compacto."
             };
         }
 
         return {
             ok: true,
-            message: `Libro "${newBook.title}" publicado en la Librería Cloud.`,
+            message: `¡Libro "${newBook.title}" importado con ${newBook.pages.length} página(s) interactivas listas para subrayar!`,
             book: newBook
         };
     }
 
-    /**
-     * Vincula uno o varios libros a un curso especificando acceso "temporary" o "permanent"
-     * por cada libro (usado también desde el creador de cursos en /cursos/).
-     */
     function syncCourseBookLink(courseId, bookId, bookTitle, grantDuration) {
         const duration = grantDuration === "permanent" ? "permanent" : "temporary";
-
         try {
             const rawCourses = localStorage.getItem("mcme_real_courses_v2");
             if (rawCourses) {
@@ -425,9 +346,7 @@
         if (bIdx >= 0) {
             const academic = window.MCME_ACADEMIC_STORE;
             const courseObj = academic && academic.getCourseById ? academic.getCourseById(courseId) : null;
-            books[bIdx].linkedCourses = Array.isArray(books[bIdx].linkedCourses)
-                ? books[bIdx].linkedCourses
-                : [];
+            books[bIdx].linkedCourses = Array.isArray(books[bIdx].linkedCourses) ? books[bIdx].linkedCourses : [];
             const lIdx = books[bIdx].linkedCourses.findIndex((lc) => lc.courseId === courseId);
             const rel = {
                 courseId,
@@ -441,26 +360,19 @@
     }
 
     function linkMultipleBooksToCourse(courseId, bookSelections) {
-        // bookSelections: [{ bookId, grantDuration: "temporary" | "permanent" }]
         if (!Array.isArray(bookSelections)) return;
         bookSelections.forEach((sel) => {
             const bk = getBookById(sel.bookId);
-            if (bk) {
-                syncCourseBookLink(courseId, bk.id, bk.title, sel.grantDuration);
-            }
+            if (bk) syncCourseBookLink(courseId, bk.id, bk.title, sel.grantDuration);
         });
     }
 
-    /* ==========================================================================
-       2. DESBLOQUEO POR CURSO, COMPRA INDIVIDUAL Y PASE DE 24H DESDE EL FORO
-       ========================================================================== */
     function unlockCourseBooksForStudent(studentEmail, courseId) {
         const email = norm(studentEmail);
         const academic = window.MCME_ACADEMIC_STORE;
         const course = academic && academic.getCourseById ? academic.getCourseById(courseId) : null;
         if (!course) return { ok: false, message: "Curso no encontrado." };
 
-        // Combina libros guardados en el curso + libros que apunten al curso
         const fromCourse = Array.isArray(course.linkedLibraryBooks) ? course.linkedLibraryBooks : [];
         const fromBooks = getBooks()
             .filter((b) => (b.linkedCourses || []).some((lc) => lc.courseId === courseId))
@@ -490,9 +402,7 @@
                 ? new Date(course.endDate + "T23:59:59").toISOString()
                 : null;
 
-            const idx = userGrants.findIndex(
-                (g) => g.bookId === item.bookId && g.courseId === course.id
-            );
+            const idx = userGrants.findIndex((g) => g.bookId === item.bookId && g.courseId === course.id);
             const grantRecord = {
                 bookId: item.bookId,
                 bookTitle: item.bookTitle,
@@ -532,7 +442,7 @@
         const list = Array.isArray(purchasesMap[email]) ? purchasesMap[email] : [];
 
         if (list.some((p) => p.bookId === bookId)) {
-            return { ok: true, message: "Este libro ya forma parte de tus libros comprados." };
+            return { ok: true, message: "Este libro ya está en tu colección comprada." };
         }
 
         list.unshift({
@@ -546,13 +456,10 @@
 
         notifyUser(email, {
             title: "✓ Libro adquirido permanentemente",
-            message: `Ya tienes acceso completo e ilimitado a "${book.title}" en tu Librería.`
+            message: `Ya tienes acceso completo a "${book.title}" en tu Librería.`
         });
 
-        return {
-            ok: true,
-            message: `¡Compra registrada! Ya tienes acceso permanente a "${book.title}".`
-        };
+        return { ok: true, message: `¡Compra exitosa! Acceso permanente activado para "${book.title}".` };
     }
 
     function getUserPurchasedBookIds(userEmail) {
@@ -561,10 +468,6 @@
         return list.map((p) => p.bookId);
     }
 
-    /**
-     * Otorga automáticamente el pase de 24 horas para ver página N-1, N y N+1
-     * cuando un usuario sin el libro abre una cita desde el Foro.
-     */
     function grantForumPreviewPass24h(userEmail, bookId, centerPage) {
         const email = norm(userEmail);
         const book = getBookById(bookId);
@@ -575,9 +478,7 @@
         const nowMs = Date.now();
         const keyId = `${bookId}_p${centerPage}`;
 
-        let active = userPasses.find(
-            (p) => p.keyId === keyId && new Date(p.expiresAt).getTime() > nowMs
-        );
+        let active = userPasses.find((p) => p.keyId === keyId && new Date(p.expiresAt).getTime() > nowMs);
 
         if (!active) {
             const totalPages = (book.pages || []).length || 1;
@@ -601,16 +502,6 @@
         return active;
     }
 
-    /**
-     * Verifica el acceso exacto de un usuario a un libro:
-     * - Profesores: Acceso completo + PUEDEN DESCARGAR el archivo original.
-     * - Alumnos:
-     *   a) Libro gratuito -> completo (sin descarga).
-     *   b) Libro comprado -> completo permanente (sin descarga).
-     *   c) Libro desbloqueado por curso vigente (o permanente) -> completo (sin descarga).
-     *   d) Si expiró el curso temporal -> pierde acceso al texto del libro, PERO CONSERVA SUS NOTAS.
-     *   e) Si viene desde un enlace de cita del Foro -> modo "forum_preview_24h" (solo páginas N-1, N, N+1 por 24h).
-     */
     function evaluateBookAccess(session, bookId, options) {
         const opts = options || {};
         const book = getBookById(bookId);
@@ -618,40 +509,36 @@
 
         const email = norm(session.email);
 
-        // 1. Profesor: acceso total a toda la librería + descarga habilitada
         if (session.role === "teacher") {
             return {
                 allowed: true,
                 mode: "full",
                 canDownload: true,
-                badge: "Acceso Total Docente (Descarga habilitada)",
+                badge: "Acceso Docente Total",
                 book
             };
         }
 
-        // 2. Libro gratuito
         if (book.accessType === "free") {
             return {
                 allowed: true,
                 mode: "full",
                 canDownload: false,
-                badge: "Libro Gratuito",
+                badge: "Gratis",
                 book
             };
         }
 
-        // 3. Libro comprado individualmente
         if (getUserPurchasedBookIds(email).includes(bookId)) {
             return {
                 allowed: true,
                 mode: "full",
                 canDownload: false,
-                badge: "Comprado · Acceso Permanente",
+                badge: "Comprado",
                 book
             };
         }
 
-        // 4. Licencia por Curso (verifica si es permanente o si la fecha fin del curso sigue vigente)
         const grants = readJSON(KEYS.BOOK_GRANTS, {})[email] || [];
         const nowMs = Date.now();
         let expiredCourseGrant = false;
@@ -663,7 +550,7 @@
                     allowed: true,
                     mode: "full",
                     canDownload: false,
-                    badge: `Permanente por curso (${g.courseTitle})`,
+                    badge: `Permanente (${g.courseTitle})`,
                     book
                 };
             }
@@ -672,7 +559,7 @@
                     allowed: true,
                     mode: "full",
                     canDownload: false,
-                    badge: `Activo durante el curso (${g.courseTitle})`,
+                    badge: `Incluido en curso`,
                     book
                 };
             } else {
@@ -680,7 +567,6 @@
             }
         }
 
-        // Cursos vinculados actuales donde el alumno puede inscribirse
         const academic = window.MCME_ACADEMIC_STORE;
         const allCourses = academic && academic.getCourses ? academic.getCourses() : [];
         const availableCourses = allCourses.filter(
@@ -689,7 +575,6 @@
                 (c.linkedLibraryBooks || []).some((lb) => lb.bookId === book.id)
         );
 
-        // 5. Si abrió desde el Foro (o ya tiene un pase de 24h vigente), permite ver N-1, N y N+1
         if (opts.fromForumPage) {
             const pass = grantForumPreviewPass24h(email, bookId, opts.fromForumPage);
             if (pass) {
@@ -709,9 +594,7 @@
         }
 
         const existingPasses = readJSON(KEYS.FORUM_PASSES, {})[email] || [];
-        const validPass = existingPasses.find(
-            (p) => p.bookId === bookId && new Date(p.expiresAt).getTime() > nowMs
-        );
+        const validPass = existingPasses.find((p) => p.bookId === bookId && new Date(p.expiresAt).getTime() > nowMs);
         if (validPass) {
             return {
                 allowed: true,
@@ -730,26 +613,17 @@
         return {
             allowed: false,
             canDownload: false,
-            expiredCourseGrant, // Recuerda que sus notas siguen intactas aunque expiró el acceso temporal
+            expiredCourseGrant,
             availableCourses,
             priceMXN: book.priceMXN || 0,
             book
         };
     }
 
-    /* ==========================================================================
-       3. ESTANTERÍA PERSONAL: FAVORITOS, GUARDADOS Y PROGRESO ("CONTINUAR LEYENDO")
-       ========================================================================== */
     function getUserShelf(userEmail) {
         const email = norm(userEmail);
         const all = readJSON(KEYS.USER_SHELF, {});
-        return (
-            all[email] || {
-                favorites: [], // [bookId]
-                saved: [],     // [bookId]
-                progress: {}   // { [bookId]: { currentPage, totalPages, updatedAt } }
-            }
-        );
+        return all[email] || { favorites: [], saved: [], progress: {} };
     }
 
     function saveUserShelf(userEmail, shelfData) {
@@ -761,22 +635,16 @@
 
     function toggleBookFavorite(userEmail, bookId) {
         const shelf = getUserShelf(userEmail);
-        if (shelf.favorites.includes(bookId)) {
-            shelf.favorites = shelf.favorites.filter((id) => id !== bookId);
-        } else {
-            shelf.favorites.push(bookId);
-        }
+        if (shelf.favorites.includes(bookId)) shelf.favorites = shelf.favorites.filter((id) => id !== bookId);
+        else shelf.favorites.push(bookId);
         saveUserShelf(userEmail, shelf);
         return shelf.favorites.includes(bookId);
     }
 
     function toggleBookSaved(userEmail, bookId) {
         const shelf = getUserShelf(userEmail);
-        if (shelf.saved.includes(bookId)) {
-            shelf.saved = shelf.saved.filter((id) => id !== bookId);
-        } else {
-            shelf.saved.push(bookId);
-        }
+        if (shelf.saved.includes(bookId)) shelf.saved = shelf.saved.filter((id) => id !== bookId);
+        else shelf.saved.push(bookId);
         saveUserShelf(userEmail, shelf);
         return shelf.saved.includes(bookId);
     }
@@ -793,9 +661,6 @@
         saveUserShelf(userEmail, shelf);
     }
 
-    /* ==========================================================================
-       4. SUBRAYADOS Y BORRADO DE SUBRAYADOS
-       ========================================================================== */
     function getHighlights(userEmail, bookId, pageNumberOptional) {
         const email = norm(userEmail);
         const all = readJSON(KEYS.HIGHLIGHTS, {});
@@ -857,9 +722,6 @@
         return { ok: true, removedCount: before - all[email].length };
     }
 
-    /* ==========================================================================
-       5. NOTAS EN TIEMPO REAL (EDITABLES, RANGO DE PÁGINAS, APPS Y COMPARTIDOS)
-       ========================================================================== */
     function getAllNotesRaw() {
         return readJSON(KEYS.NOTES, []);
     }
@@ -872,19 +734,11 @@
         return getAllNotesRaw().find((n) => n.id === noteId) || null;
     }
 
-    /**
-     * Crea o actualiza en tiempo real una nota sin límite de extensión.
-     * Las notas NUNCA se pierden aunque expire el acceso temporal a un libro.
-     */
     function upsertNoteRealtime(ownerSession, payload) {
         const allNotes = getAllNotesRaw();
         const ownerEmail = norm(ownerSession.email);
         const book = getBookById(payload.bookId);
-
-        const existingIdx = payload.id
-            ? allNotes.findIndex((n) => n.id === payload.id)
-            : -1;
-
+        const existingIdx = payload.id ? allNotes.findIndex((n) => n.id === payload.id) : -1;
         const baseRecord = existingIdx >= 0 ? allNotes[existingIdx] : null;
 
         const updatedNote = {
@@ -892,75 +746,32 @@
             ownerEmail,
             ownerName: ownerSession.names || ownerEmail,
             bookId: payload.bookId || (baseRecord && baseRecord.bookId) || "",
-            bookTitle:
-                (book && book.title) ||
-                payload.bookTitle ||
-                (baseRecord && baseRecord.bookTitle) ||
-                "Nota General",
-            bookBranch:
-                (book && book.branch) ||
-                payload.bookBranch ||
-                (baseRecord && baseRecord.bookBranch) ||
-                "Medicina",
-            anchorQuote:
-                payload.anchorQuote !== undefined
-                    ? payload.anchorQuote
-                    : baseRecord
-                    ? baseRecord.anchorQuote
-                    : "",
+            bookTitle: (book && book.title) || payload.bookTitle || (baseRecord && baseRecord.bookTitle) || "Nota General",
+            bookBranch: (book && book.branch) || payload.bookBranch || (baseRecord && baseRecord.bookBranch) || "Medicina",
+            anchorQuote: payload.anchorQuote !== undefined ? payload.anchorQuote : baseRecord ? baseRecord.anchorQuote : "",
             pageStart: Number(payload.pageStart || (baseRecord && baseRecord.pageStart) || 1),
             pageEnd: Number(payload.pageEnd || payload.pageStart || (baseRecord && baseRecord.pageEnd) || 1),
-            title:
-                payload.title !== undefined
-                    ? String(payload.title)
-                    : baseRecord
-                    ? baseRecord.title
-                    : "Nota de estudio",
-            content:
-                payload.content !== undefined
-                    ? String(payload.content)
-                    : baseRecord
-                    ? baseRecord.content
-                    : "",
-            linkedCourseId:
-                payload.linkedCourseId !== undefined
-                    ? payload.linkedCourseId
-                    : baseRecord
-                    ? baseRecord.linkedCourseId
-                    : "",
-            linkedModuleId:
-                payload.linkedModuleId !== undefined
-                    ? payload.linkedModuleId
-                    : baseRecord
-                    ? baseRecord.linkedModuleId
-                    : "",
-            favorite:
-                payload.favorite !== undefined
-                    ? Boolean(payload.favorite)
-                    : baseRecord
-                    ? Boolean(baseRecord.favorite)
-                    : false,
-            linkedApps:
-                Array.isArray(payload.linkedApps)
-                    ? payload.linkedApps
-                    : baseRecord && Array.isArray(baseRecord.linkedApps)
-                    ? baseRecord.linkedApps
-                    : [],
-            sharedWithEmails:
-                Array.isArray(payload.sharedWithEmails)
-                    ? payload.sharedWithEmails.map(norm)
-                    : baseRecord && Array.isArray(baseRecord.sharedWithEmails)
-                    ? baseRecord.sharedWithEmails
-                    : [],
+            title: payload.title !== undefined ? String(payload.title) : baseRecord ? baseRecord.title : "Nota de estudio",
+            content: payload.content !== undefined ? String(payload.content) : baseRecord ? baseRecord.content : "",
+            linkedCourseId: payload.linkedCourseId !== undefined ? payload.linkedCourseId : baseRecord ? baseRecord.linkedCourseId : "",
+            linkedModuleId: payload.linkedModuleId !== undefined ? payload.linkedModuleId : baseRecord ? baseRecord.linkedModuleId : "",
+            favorite: payload.favorite !== undefined ? Boolean(payload.favorite) : baseRecord ? Boolean(baseRecord.favorite) : false,
+            linkedApps: Array.isArray(payload.linkedApps)
+                ? payload.linkedApps
+                : baseRecord && Array.isArray(baseRecord.linkedApps)
+                ? baseRecord.linkedApps
+                : [],
+            sharedWithEmails: Array.isArray(payload.sharedWithEmails)
+                ? payload.sharedWithEmails.map(norm)
+                : baseRecord && Array.isArray(baseRecord.sharedWithEmails)
+                ? baseRecord.sharedWithEmails
+                : [],
             createdAt: baseRecord ? baseRecord.createdAt : new Date().toISOString(),
             updatedAt: new Date().toISOString()
         };
 
-        if (existingIdx >= 0) {
-            allNotes[existingIdx] = updatedNote;
-        } else {
-            allNotes.unshift(updatedNote);
-        }
+        if (existingIdx >= 0) allNotes[existingIdx] = updatedNote;
+        else allNotes.unshift(updatedNote);
 
         saveAllNotesRaw(allNotes);
         return updatedNote;
@@ -978,25 +789,19 @@
 
     function deleteNote(noteId, requesterEmail) {
         const email = norm(requesterEmail);
-        const filtered = getAllNotesRaw().filter(
-            (n) => !(n.id === noteId && norm(n.ownerEmail) === email)
-        );
+        const filtered = getAllNotesRaw().filter((n) => !(n.id === noteId && norm(n.ownerEmail) === email));
         saveAllNotesRaw(filtered);
     }
 
-    /**
-     * Comparte una nota con otro usuario por su correo electrónico.
-     * Aparecerá automáticamente en la pestaña "Notas -> Compartidos" del destinatario.
-     */
     function shareNoteWithEmail(noteId, senderSession, recipientEmail) {
         const target = norm(recipientEmail);
         if (!target || !target.includes("@")) {
-            return { ok: false, message: "Ingresa un correo electrónico válido para compartir la nota." };
+            return { ok: false, message: "Ingresa un correo electrónico válido para compartir." };
         }
 
         const all = getAllNotesRaw();
         const idx = all.findIndex((n) => n.id === noteId);
-        if (idx === -1) return { ok: false, message: "Guarda primero algún contenido en la nota." };
+        if (idx === -1) return { ok: false, message: "Escribe algo en tu nota antes de compartirla." };
 
         const note = all[idx];
         note.sharedWithEmails = Array.isArray(note.sharedWithEmails) ? note.sharedWithEmails : [];
@@ -1009,15 +814,11 @@
 
             notifyUser(target, {
                 title: "📝 Te compartieron una nota de Librería",
-                message: `${senderSession.names || senderSession.email} compartió contigo la nota "${note.title || "Apunte clínico"}" del libro "${note.bookTitle}". Ábrela en Librería > Notas > Compartidos.`
+                message: `${senderSession.names || senderSession.email} compartió contigo la nota "${note.title}" (${note.bookTitle}).`
             });
         }
 
-        return {
-            ok: true,
-            message: `Nota compartida exitosamente con ${target}.`,
-            note
-        };
+        return { ok: true, message: `Nota compartida con ${target}.`, note };
     }
 
     function attachAppCaseToNote(noteId, appCasePayload) {
@@ -1038,7 +839,6 @@
             savedAt: new Date().toISOString()
         };
 
-        // Si reeditó el mismo linkId lo actualiza; si es nuevo lo agrega a la lista desplegable
         if (appCasePayload.linkId) {
             const lIdx = note.linkedApps.findIndex((a) => a.linkId === appCasePayload.linkId);
             if (lIdx >= 0) note.linkedApps[lIdx] = { ...caseRecord, linkId: appCasePayload.linkId };
@@ -1074,9 +874,6 @@
         );
     }
 
-    /* ==========================================================================
-       6. ESTADO DEL MINI-LECTOR FLOTANTE (OVERLAY)
-       ========================================================================== */
     function getOverlayState(userEmail) {
         const email = norm(userEmail);
         return readJSON(KEYS.OVERLAY_STATE, {})[email] || null;
