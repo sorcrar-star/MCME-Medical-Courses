@@ -1,0 +1,405 @@
+    <!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FarmaSim — Calculadora, Interacciones y Evolución Longitudinal | MCME Medical Courses</title>
+
+  <link rel="stylesheet" href="../../css/variables.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/base.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/buttons.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/sidebar.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/accordion.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/notifications.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/book-overlay.css?v=1.3.0" />
+  <link rel="stylesheet" href="../apps.css?v=1.3.0" />
+  <link rel="stylesheet" href="farma.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/responsive.css?v=1.3.0" />
+</head>
+<body data-page="apps" data-root-prefix="../../">
+  <div id="globalSidebarMount"></div>
+
+  <div class="app-shell">
+    <div class="apps-main">
+      <header class="apps-topbar">
+        <div class="apps-topbar__inner">
+          <div class="apps-topbar__left">
+            <a href="../../inicio/inicio.html" data-home-logo class="topbar-logo-home" title="Ir al Inicio">
+              <svg style="width: 92px; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
+                <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
+                <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
+                <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
+              </svg>
+            </a>
+
+            <div id="globalNotificationsMount"></div>
+
+            <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Abrir menú">
+              <span class="sidebar-trigger-btn__bars" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+              <span>Menú</span>
+              <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
+            </button>
+
+            <a href="../apps.html" class="btn btn--secondary btn--sm" style="text-decoration:none;">
+              ← Catálogo Apps
+            </a>
+          </div>
+
+          <div class="apps-topbar__right">
+            <button type="button" id="saveFarmaToNoteBtn" class="btn btn--primary btn--sm">
+              📝 Guardar receta / caso en Nota
+            </button>
+            <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
+              <span id="themeIcon" aria-hidden="true">🌙</span>
+              <span id="themeLabel">Modo oscuro</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="apps-content">
+        <div id="farmaToast" class="alert-banner" role="status" aria-live="polite"></div>
+
+        <!-- BANNER SI VIENE VINCULANDO UNA NOTA DE LIBRERÍA -->
+        <div id="activeNoteLinkBanner" class="note-bridge-banner">
+          <div>
+            <strong style="font-size: 0.9rem; color: var(--text-accent);">🔗 Vinculación activa con Nota de Librería</strong>
+            <p id="activeNoteLinkDesc" style="font-size: 0.8rem; color: var(--text-secondary);"></p>
+          </div>
+          <button type="button" id="cancelNoteLinkBridgeBtn" class="btn btn--secondary btn--sm">
+            Cancelar y volver al libro
+          </button>
+        </div>
+
+        <!-- CABECERA Y PESTAÑAS INTERNAS -->
+        <section class="app-stage-card">
+          <div class="apps-hero-header">
+            <div>
+              <span class="apps-eyebrow">💊 FarmaSim · Farmacología Clínica, Interacciones y Seguimiento Crónico</span>
+              <h1 class="apps-main-title">Vademécum Clínico, Calculadora Renal/Hepática y Evolución Longitudinal</h1>
+              <p class="apps-subtitle">
+                Consulta <strong id="totalDrugsBadge">80</strong> fármacos esenciales, calcula ajuste exacto por tasa de filtración glomerular (Cockcroft-Gault) y Child-Pugh, audita interacciones CYP450/QTc y simula cómo evoluciona un paciente recetado a los 7, 30 y 90 días.
+              </p>
+            </div>
+
+            <div class="apps-mode-tabs" role="tablist">
+              <button type="button" class="apps-tab-pill is-active" data-farma-tab="vademecum">
+                📖 Vademécum y Ajuste Renal
+              </button>
+              <button type="button" class="apps-tab-pill" data-farma-tab="interactions">
+                ⚡ Auditor de Interacciones y Receta
+              </button>
+              <button type="button" class="apps-tab-pill" data-farma-tab="longitudinal">
+                📈 Evolución a 7, 30 y 90 Días
+              </button>
+              <button type="button" class="apps-tab-pill" data-farma-tab="casesim">
+                ⏱ Casos Farmacológicos en Vivo
+              </button>
+              <button type="button" id="teacherAddDrugTabBtn" class="apps-tab-pill" data-farma-tab="teacher" style="display:none;">
+                👨‍⚕️ Alta Docente de Fármaco
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 1: VADEMÉCUM CLÍNICO + CALCULADORA POSOLÓGICA / COCKCROFT-GAULT -->
+        <section id="farmaTabVademecum" class="farma-panel is-active">
+          <div class="subapp-split-layout">
+            <!-- CATÁLOGO DE 80+ MEDICAMENTOS -->
+            <aside class="app-stage-card farma-catalog-panel" aria-label="Catálogo farmacológico">
+              <div class="a-field">
+                <label for="drugSearchInput">Buscar principio activo, grupo o indicación</label>
+                <input
+                  type="search"
+                  id="drugSearchInput"
+                  class="a-input"
+                  placeholder="Ej. Warfarina, Vancomicina, Enalapril, Metformina, Amiodarona..."
+                />
+              </div>
+
+              <div class="a-field">
+                <label for="drugGroupSelect">Grupo farmacoterapéutico</label>
+                <select id="drugGroupSelect" class="a-select">
+                  <option value="all">Todos los grupos (80+ fármacos)</option>
+                  <option value="Cardiovascular y Antitrombóticos">🫀 Cardiovascular y Antitrombóticos</option>
+                  <option value="Antimicrobianos e Infectología">🦠 Antimicrobianos e Infectología</option>
+                  <option value="Endocrinología y Metabolismo">🧬 Endocrinología y Metabolismo</option>
+                  <option value="Neurología, Psiquiatría y Analgesia">🧠 Neurología, Psiquiatría y Analgesia</option>
+                  <option value="Neumología, Gastroenterología y Renal">🫁 Neumología, Digestivo e Inmunología</option>
+                </select>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; color:var(--text-muted);">
+                <span id="filteredDrugsCountLabel">Mostrando fármacos</span>
+                <span>Clic para calcular</span>
+              </div>
+
+              <div id="drugsCatalogList" class="farma-list"></div>
+            </aside>
+
+            <!-- FICHA FARMACOLÓGICA + CALCULADORA RENAL/HEPÁTICA/INFUSIÓN -->
+            <div class="farma-detail-stack">
+              <div class="app-stage-card">
+                <div class="farma-header-row">
+                  <div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                      <span id="drGroupBadge" class="case-chip">Grupo</span>
+                      <span id="drCypBadge" class="farma-pill">Metabolismo</span>
+                    </div>
+                    <h2 id="drGenericName" style="font-size:1.36rem; font-weight:800; margin-top:8px;">Cargando fármaco...</h2>
+                    <p id="drClassSubtitle" style="font-size:0.86rem; color:var(--text-accent); font-weight:700; margin-top:2px;"></p>
+                  </div>
+
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" id="addSelectedToPrescriptionBtn" class="btn btn--secondary btn--sm">
+                      + Añadir a Receta / Interacciones
+                    </button>
+                    <button type="button" id="simulateLongitudinalDrugBtn" class="btn btn--primary btn--sm">
+                      📈 Simular a 90 Días →
+                    </button>
+                  </div>
+                </div>
+
+                <div class="farma-cards-grid">
+                  <div class="farma-info-box">
+                    <span class="farma-info-box__label">🔬 Mecanismo de Acción y Farmacocinética</span>
+                    <p id="drMechanismText"></p>
+                  </div>
+
+                  <div class="farma-info-box">
+                    <span class="farma-info-box__label">💊 Posología Estándar Adulto / Pediátrica</span>
+                    <p id="drStandardDoseText"></p>
+                  </div>
+
+                  <div class="farma-info-box farma-info-box--ok">
+                    <span class="farma-info-box__label">💧 Regla de Ajuste Renal (TFG) y Hepático</span>
+                    <p id="drRenalHepaticRuleText"></p>
+                  </div>
+
+                  <div class="farma-info-box farma-info-box--danger">
+                    <span class="farma-info-box__label">⚠ Reacciones Adversas Clave, Contraindicaciones y Alimentos</span>
+                    <p id="drAdverseAndFoodText"></p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CALCULADORA INDIVIDUALIZADA COCKCROFT-GAULT + CHILD-PUGH -->
+              <div class="app-stage-card">
+                <div>
+                  <span class="apps-eyebrow">Calculadora Farmacocinética Individualizada</span>
+                  <h3 style="font-size:1.12rem; font-weight:800;">Ajuste Posológico por Depuración de Creatinina (Cockcroft-Gault) y Función Hepática</h3>
+                </div>
+
+                <div class="builder-vitals-inputs">
+                  <div class="a-field">
+                    <label for="fCalcAge">Edad (años)</label>
+                    <input type="number" id="fCalcAge" class="a-input" min="1" max="110" value="64" />
+                  </div>
+                  <div class="a-field">
+                    <label for="fCalcWeight">Peso (kg)</label>
+                    <input type="number" id="fCalcWeight" class="a-input" min="3" max="220" step="0.5" value="72" />
+                  </div>
+                  <div class="a-field">
+                    <label for="fCalcSex">Sexo biológico</label>
+                    <select id="fCalcSex" class="a-select">
+                      <option value="M">Masculino</option>
+                      <option value="F">Femenino (×0.85)</option>
+                    </select>
+                  </div>
+                  <div class="a-field">
+                    <label for="fCalcCr">Creatinina sérica (mg/dL)</label>
+                    <input type="number" id="fCalcCr" class="a-input" min="0.2" max="15" step="0.1" value="1.4" />
+                  </div>
+                  <div class="a-field">
+                    <label for="fCalcHepatic">Clase Child-Pugh</label>
+                    <select id="fCalcHepatic" class="a-select">
+                      <option value="normal" selected>Sin hepatopatía</option>
+                      <option value="A">Child-Pugh A (Leve)</option>
+                      <option value="B">Child-Pugh B (Moderada)</option>
+                      <option value="C">Child-Pugh C (Severa)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="farmaCalcResultBox" class="clinical-result-box"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 2: AUDITOR DE RECETA MÚLTIPLE Y MATRIZ DE INTERACCIONES -->
+        <section id="farmaTabInteractions" class="farma-panel">
+          <div class="app-stage-card">
+            <div>
+              <span class="apps-eyebrow">⚡ Seguridad de la Prescripción Polifarmacia</span>
+              <h2 style="font-size:1.22rem; font-weight:800;">Constructor de Receta Médica y Detector de Interacciones Clínicas</h2>
+              <p style="font-size:0.84rem; color:var(--text-secondary);">
+                Agrega de 2 a 6 medicamentos activos en la receta del paciente para auditar inhibición/inducción enzimática CYP450, suma de prolongación del QTc, riesgo hemorrágico, síndrome serotoninérgico, hiperkalemia o 'triple whammy' renal.
+              </p>
+            </div>
+
+            <div class="case-lib-toolbar">
+              <div class="a-field" style="flex:1; min-width:240px;">
+                <label for="rxAddDrugSelect">Seleccionar medicamento para agregar al esquema del paciente</label>
+                <select id="rxAddDrugSelect" class="a-select"></select>
+              </div>
+              <button type="button" id="rxAppendBtn" class="btn btn--primary btn--sm">+ Agregar a la Receta</button>
+              <button type="button" id="rxClearBtn" class="btn btn--secondary btn--sm">Limpiar Receta</button>
+            </div>
+
+            <div id="rxActiveChipsContainer" class="farma-rx-chips"></div>
+            <div id="rxInteractionsReport" class="farma-interactions-stack"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 3: SIMULADOR LONGITUDINAL A LARGO PLAZO (DÍAS 0, 7, 30 Y 90) -->
+        <section id="farmaTabLongitudinal" class="farma-panel">
+          <div class="app-stage-card">
+            <div>
+              <span class="apps-eyebrow">📈 Farmacodinamia Crónica y Seguimiento Ambulatorio</span>
+              <h2 style="font-size:1.22rem; font-weight:800;">Simulador de Progresión Longitudinal del Paciente (Día 0 → Día 7 → Día 30 → Día 90)</h2>
+              <p style="font-size:0.84rem; color:var(--text-secondary);">
+                A diferencia de los antídotos de urgencia, los fármacos crónicos muestran su eficacia real, estado estacionario, remodelado y toxicidad acumulativa a lo largo de semanas y meses. Configura la prescripción y adherencia del paciente para simular su curva clínica.
+              </p>
+            </div>
+
+            <div class="builder-four-col">
+              <div class="a-field">
+                <label for="longDrugSelect">Fármaco principal recetado</label>
+                <select id="longDrugSelect" class="a-select"></select>
+              </div>
+              <div class="a-field">
+                <label for="longRegimenSelect">Régimen posológico prescrito</label>
+                <select id="longRegimenSelect" class="a-select">
+                  <option value="optimal" selected>Dosis ajustada a TFG y guías clínicas</option>
+                  <option value="subtherapeutic">Subdosificación / Sin titulación a meta</option>
+                  <option value="supratherapeutic">Dosis excesiva sin ajuste renal/hepático</option>
+                </select>
+              </div>
+              <div class="a-field">
+                <label for="longAdherenceSelect">Adherencia terapéutica real del paciente</label>
+                <select id="longAdherenceSelect" class="a-select">
+                  <option value="high" selected>Alta adherencia (&gt;90% tomas + estilo de vida)</option>
+                  <option value="irregular">Irregular (olvida 3–4 tomas por semana)</option>
+                  <option value="abrupt_stop">Suspensión brusca unilateral al Día 30</option>
+                </select>
+              </div>
+              <div class="a-field">
+                <label for="longCoDrugSelect">Co-medicación crónica agregada</label>
+                <select id="longCoDrugSelect" class="a-select">
+                  <option value="none" selected>Sin fármaco interactuante riesgoso</option>
+                  <option value="nsaid">Automedicación frecuente con AINE (Naproxeno/Ketorolaco)</option>
+                  <option value="cyp_inhibitor">Inhibidor potente CYP (Claritromicina / Fluconazol)</option>
+                  <option value="potassium_sparing">Ahorrador de potasio / Suplemento K+</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="button" id="runLongitudinalSimBtn" class="btn btn--primary">
+                ▶ Proyectar Evolución Clínica a 90 Días
+              </button>
+            </div>
+
+            <div id="longitudinalTimelineMount" class="farma-timeline-grid"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 4: SIMULADOR CRONOMETRADO DE CASOS FARMACOLÓGICOS Y COMUNIDAD -->
+        <section id="farmaTabCaseSim" class="farma-panel">
+          <div class="app-stage-card">
+            <div class="case-lib-toolbar">
+              <div class="a-field" style="flex:1; min-width:240px;">
+                <label for="farmaPresetCaseSelect">Seleccionar Caso Clínico de Prescripción / Polifarmacia</label>
+                <select id="farmaPresetCaseSelect" class="a-select"></select>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input type="file" id="farmaImportJsonInput" accept=".json,application/json" style="display:none;" />
+                <button type="button" id="farmaImportJsonBtn" class="btn btn--secondary btn--sm">📥 Importar .JSON</button>
+                <button type="button" id="farmaRunCaseBtn" class="btn btn--primary btn--sm">▶ Iniciar Simulación</button>
+              </div>
+            </div>
+
+            <div id="farmaClinicalSimMount"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 5: ALTA DOCENTE DE NUEVO FÁRMACO (SOLO MAESTROS) -->
+        <section id="farmaTabTeacher" class="farma-panel">
+          <form id="teacherDrugForm" class="app-stage-card" novalidate>
+            <div>
+              <span class="apps-eyebrow">👨‍⚕️ Panel Exclusivo de Catedrático</span>
+              <h2 style="font-size:1.22rem; font-weight:800;">Incorporar Nuevo Medicamento al Vademécum FarmaSim</h2>
+            </div>
+
+            <div class="builder-two-col">
+              <div class="a-field">
+                <label for="tdName">Principio activo y presentación *</label>
+                <input type="text" id="tdName" class="a-input" placeholder="Ej. Sacubitrilo / Valsartán" required />
+              </div>
+              <div class="a-field">
+                <label for="tdClass">Subclase farmacológica *</label>
+                <input type="text" id="tdClass" class="a-input" placeholder="Ej. Inhibidor dual neprilisina y receptor AT1 (ARNI)" required />
+              </div>
+              <div class="a-field">
+                <label for="tdGroup">Grupo terapéutico *</label>
+                <select id="tdGroup" class="a-select">
+                  <option value="Cardiovascular y Antitrombóticos">Cardiovascular y Antitrombóticos</option>
+                  <option value="Antimicrobianos e Infectología">Antimicrobianos e Infectología</option>
+                  <option value="Endocrinología y Metabolismo">Endocrinología y Metabolismo</option>
+                  <option value="Neurología, Psiquiatría y Analgesia">Neurología, Psiquiatría y Analgesia</option>
+                  <option value="Neumología, Gastroenterología y Renal">Neumología, Gastroenterología y Renal</option>
+                </select>
+              </div>
+              <div class="a-field">
+                <label for="tdRiskTags">Etiquetas de riesgo de interacción (separadas por coma)</label>
+                <input type="text" id="tdRiskTags" class="a-input" placeholder="Ej. hyperkalemia, hypotension, nephro_raas" />
+              </div>
+            </div>
+
+            <div class="builder-two-col">
+              <div class="a-field">
+                <label for="tdMech">Mecanismo de acción y vía metabólica *</label>
+                <textarea id="tdMech" class="a-textarea" rows="2" required></textarea>
+              </div>
+              <div class="a-field">
+                <label for="tdDose">Posología habitual y titulación *</label>
+                <textarea id="tdDose" class="a-textarea" rows="2" required></textarea>
+              </div>
+              <div class="a-field">
+                <label for="tdRenal">Ajuste renal (TFG) y hepático *</label>
+                <textarea id="tdRenal" class="a-textarea" rows="2" required></textarea>
+              </div>
+              <div class="a-field">
+                <label for="tdAdverse">Efectos adversos, contraindicaciones y relación con alimentos *</label>
+                <textarea id="tdAdverse" class="a-textarea" rows="2" required></textarea>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="submit" class="btn btn--primary">+ Guardar Fármaco en FarmaSim</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../../js/responsive-device.js?v=1.3.0"></script>
+  <script src="../../js/theme.js?v=1.3.0"></script>
+  <script src="../../js/users-mock.js?v=1.3.0"></script>
+  <script src="../../js/academic-store.js?v=1.3.0"></script>
+  <script src="../../js/library-store.js?v=1.3.0"></script>
+  <script src="../../js/app-bridge.js?v=1.3.0"></script>
+  <script src="../../js/case-library-store.js?v=1.3.0"></script>
+  <script src="../../js/clinical-sim-engine.js?v=1.3.0"></script>
+  <script src="../../js/book-overlay.js?v=1.3.0"></script>
+  <script src="../../js/notifications.js?v=1.3.0"></script>
+  <script src="../../js/sidebar.js?v=1.3.0"></script>
+  <script src="farma-data.js?v=1.3.0"></script>
+  <script src="farma.js?v=1.3.0"></script>
+</body>
+</html>

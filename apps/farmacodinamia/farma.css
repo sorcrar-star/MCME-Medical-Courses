@@ -1,0 +1,243 @@
+/* ==========================================================================
+   MCME Medical Courses - Estilos de FarmaSim (Farmacología y Largo Plazo)
+   Archivo: apps/farmacodinamia/farma.css
+   Versión: v1.3.0
+   ========================================================================== */
+
+.farma-panel {
+  display: none;
+}
+
+.farma-panel.is-active {
+  display: block;
+  animation: fadeAppsPanel 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.subapp-split-layout {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.farma-catalog-panel {
+  position: sticky;
+  top: 82px;
+  max-height: calc(100vh - 106px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.farma-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-right: 4px;
+  flex: 1;
+  max-height: 540px;
+}
+
+.farma-item-btn {
+  width: 100%;
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.farma-item-btn:hover {
+  transform: translateX(3px);
+  border-color: var(--border-strong);
+}
+
+.farma-item-btn.is-selected {
+  background: var(--brand-gradient-soft);
+  border-color: var(--text-accent);
+  box-shadow: 0 8px 20px -8px rgba(14, 165, 233, 0.35);
+}
+
+.farma-detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.farma-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.farma-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.farma-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.farma-info-box {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.farma-info-box--ok {
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.farma-info-box--danger {
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.farma-info-box__label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-accent);
+}
+
+.farma-info-box--ok .farma-info-box__label {
+  color: #10b981;
+}
+
+.farma-info-box--danger .farma-info-box__label {
+  color: #ef4444;
+}
+
+/* ==========================================================================
+   RECETA ACTIVA Y ALERTAS DE INTERACCIÓN
+   ========================================================================== */
+.farma-rx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.farma-rx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: var(--brand-gradient-soft);
+  border: 1px solid var(--border-strong);
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.farma-rx-chip button {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.farma-rx-chip button:hover {
+  color: #ef4444;
+}
+
+.farma-interactions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.farma-alert-card {
+  padding: 15px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-elevated);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.farma-alert-card--severe {
+  background: rgba(239, 68, 68, 0.11);
+  border-color: rgba(239, 68, 68, 0.48);
+}
+
+.farma-alert-card--moderate {
+  background: rgba(245, 158, 11, 0.11);
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.farma-alert-card--safe {
+  background: rgba(16, 185, 129, 0.11);
+  border-color: rgba(16, 185, 129, 0.42);
+}
+
+/* ==========================================================================
+   LÍNEA DE TIEMPO LONGITUDINAL (DÍA 0, 7, 30 Y 90)
+   ========================================================================== */
+.farma-timeline-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.farma-milestone-card {
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.83rem;
+  line-height: 1.48;
+}
+
+.farma-milestone-card__day {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-accent);
+}
+
+@media (max-width: 1080px) {
+  .subapp-split-layout,
+  .farma-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .farma-timeline-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .farma-catalog-panel {
+    position: static;
+    max-height: none;
+  }
+  .farma-list {
+    max-height: 260px;
+  }
+}
+
+@media (max-width: 640px) {
+  .farma-timeline-grid {
+    grid-template-columns: 1fr;
+  }
+}
