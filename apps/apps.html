@@ -1,100 +1,349 @@
 <!DOCTYPE html>
 <html lang="es" data-theme="light">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Apps Clínicas Interactivas | MCME Medical Courses</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hub de Apps Clínicas y Biblioteca de Casos | MCME Medical Courses</title>
 
-    <link rel="stylesheet" href="../css/variables.css?v=1.0.0" />
-    <link rel="stylesheet" href="../css/base.css?v=1.0.0" />
-    <link rel="stylesheet" href="../css/buttons.css?v=1.0.0" />
-    <link rel="stylesheet" href="../css/sidebar.css?v=1.0.0" />
-    <link rel="stylesheet" href="../css/accordion.css?v=1.0.0" />
-    <link rel="stylesheet" href="../css/notifications.css?v=1.0.0" />
-    <link rel="stylesheet" href="../css/book-overlay.css?v=1.0.0" />
-    <link rel="stylesheet" href="apps.css?v=1.0.0" />
-    <link rel="stylesheet" href="../css/responsive.css?v=1.0.0" />
+  <link rel="stylesheet" href="../css/variables.css?v=1.3.0" />
+  <link rel="stylesheet" href="../css/base.css?v=1.3.0" />
+  <link rel="stylesheet" href="../css/buttons.css?v=1.3.0" />
+  <link rel="stylesheet" href="../css/sidebar.css?v=1.3.0" />
+  <link rel="stylesheet" href="../css/accordion.css?v=1.3.0" />
+  <link rel="stylesheet" href="../css/notifications.css?v=1.3.0" />
+  <link rel="stylesheet" href="../css/book-overlay.css?v=1.3.0" />
+  <link rel="stylesheet" href="apps.css?v=1.3.0" />
+  <link rel="stylesheet" href="../css/responsive.css?v=1.3.0" />
 </head>
-<body data-page="apps">
-    <div id="globalSidebarMount"></div>
+<body data-page="apps" data-root-prefix="../">
+  <div id="globalSidebarMount"></div>
 
-    <div class="app-shell">
-        <div class="apps-main">
-            <header class="apps-topbar">
-                <div class="apps-topbar__inner">
-                    <div class="apps-topbar__left">
-                        <a href="../inicio/inicio.html" data-home-logo class="topbar-logo-home" title="Ir al Inicio">
-                            <svg style="width: 92px; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
-                                <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
-                                <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
-                                <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
-                                <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
-                            </svg>
-                        </a>
+  <div class="app-shell">
+    <div class="apps-main">
+      <header class="apps-topbar">
+        <div class="apps-topbar__inner">
+          <div class="apps-topbar__left">
+            <a href="../inicio/inicio.html" data-home-logo class="topbar-logo-home" title="Ir al Inicio">
+              <svg style="width: 92px; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
+                <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
+                <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
+                <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
+              </svg>
+            </a>
 
-                        <div id="globalNotificationsMount"></div>
+            <div id="globalNotificationsMount"></div>
 
-                        <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Abrir menú">
-                            <span class="sidebar-trigger-btn__bars" aria-hidden="true">
-                                <span></span><span></span><span></span>
-                            </span>
-                            <span>Menú</span>
-                            <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
-                        </button>
-                    </div>
+            <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Abrir menú">
+              <span class="sidebar-trigger-btn__bars" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+              <span>Menú</span>
+              <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
+            </button>
+          </div>
 
-                    <div class="apps-topbar__right">
-                        <a href="../libreria/libreria.html?tab=notes" class="btn btn--secondary btn--sm" style="text-decoration:none;">
-                            📝 Mis notas con Apps
-                        </a>
-                        <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
-                            <span id="themeIcon" aria-hidden="true">🌙</span>
-                            <span id="themeLabel">Modo oscuro</span>
-                        </button>
-                    </div>
-                </div>
-            </header>
-
-            <main class="apps-content">
-                <div id="appsToast" class="alert-banner" role="status" aria-live="polite"></div>
-
-                <!-- BANNER DE VINCULACIÓN ACTIVA CON UNA NOTA DE LIBRERÍA -->
-                <div id="activeNoteLinkBanner" class="note-bridge-banner">
-                    <div>
-                        <strong style="font-size: 0.9rem; color: var(--text-accent);">🔗 Modo vinculación con tu Nota activo</strong>
-                        <p id="activeNoteLinkDesc" style="font-size: 0.8rem; color: var(--text-secondary);"></p>
-                    </div>
-                    <button type="button" id="cancelNoteLinkBridgeBtn" class="btn btn--secondary btn--sm">
-                        Cancelar vínculo y volver
-                    </button>
-                </div>
-
-                <!-- LANZADOR MODULAR DE APPS CLÍNICAS -->
-                <section aria-label="Catálogo de aplicaciones médicas">
-                    <div style="margin-bottom: 12px;">
-                        <span style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--text-accent);">
-                            Ecosistema Modular sin Dependencias
-                        </span>
-                        <h1 style="font-size: 1.45rem; font-weight: 800;">Selecciona una herramienta clínica</h1>
-                    </div>
-                    <div id="appsLauncherGrid" class="apps-launcher-grid"></div>
-                </section>
-
-                <!-- ESCENARIO DE LA APP SELECCIONADA + GUARDADO UNIVERSAL EN NOTA -->
-                <section id="activeAppStage" class="app-stage-card" aria-label="Área interactiva de la aplicación"></section>
-            </main>
+          <div class="apps-topbar__right">
+            <a href="../libreria/libreria.html?tab=notes" class="btn btn--secondary btn--sm" style="text-decoration:none;">
+              📝 Mis notas con Apps
+            </a>
+            <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
+              <span id="themeIcon" aria-hidden="true">🌙</span>
+              <span id="themeLabel">Modo oscuro</span>
+            </button>
+          </div>
         </div>
-    </div>
+      </header>
 
-    <script src="../js/responsive-device.js?v=1.0.0"></script>
-    <script src="../js/theme.js?v=1.0.0"></script>
-    <script src="../js/users-mock.js?v=1.0.0"></script>
-    <script src="../js/academic-store.js?v=1.0.0"></script>
-    <script src="../js/library-store.js?v=1.0.0"></script>
-    <script src="../js/app-bridge.js?v=1.0.0"></script>
-    <script src="../js/book-overlay.js?v=1.0.0"></script>
-    <script src="../js/notifications.js?v=1.0.0"></script>
-    <script src="../js/sidebar.js?v=1.0.0"></script>
-    <script src="apps.js?v=1.0.0"></script>
+      <main class="apps-content">
+        <div id="appsToast" class="alert-banner" role="status" aria-live="polite"></div>
+
+        <!-- BANNER ACTIVO SI EL USUARIO VIENE DESDE UNA NOTA EN LIBRERÍA -->
+        <div id="activeNoteLinkBanner" class="note-bridge-banner">
+          <div>
+            <strong style="font-size: 0.9rem; color: var(--text-accent);">🔗 Modo vinculación con tu Nota activo</strong>
+            <p id="activeNoteLinkDesc" style="font-size: 0.8rem; color: var(--text-secondary);"></p>
+          </div>
+          <button type="button" id="cancelNoteLinkBridgeBtn" class="btn btn--secondary btn--sm">
+            Cancelar vínculo y volver
+          </button>
+        </div>
+
+        <!-- NAVEGACIÓN ENTRE CATÁLOGO LANZADOR Y BIBLIOTECA COMUNITARIA DE CASOS -->
+        <section class="app-stage-card" aria-label="Cabecera del ecosistema clínico">
+          <div class="apps-hero-header">
+            <div>
+              <span class="apps-eyebrow">Arquitectura Modular Autónoma · Simulación Médica Real</span>
+              <h1 class="apps-main-title">Centro de Apps Clínicas y Biblioteca Comunitaria de Casos</h1>
+              <p class="apps-subtitle">
+                Cada aplicación opera en su propio entorno independiente conectado a tus Notas de Librería. Explora los simuladores especializados o crea, descarga y comparte pre-casos clínicos cronometrados.
+              </p>
+            </div>
+
+            <div class="apps-mode-tabs" role="tablist" aria-label="Secciones del Hub">
+              <button type="button" class="apps-tab-pill is-active" data-hub-tab="launcher" role="tab" aria-selected="true">
+                🎛️ Catálogo de Apps (5)
+              </button>
+              <button type="button" class="apps-tab-pill" data-hub-tab="library" role="tab" aria-selected="false">
+                🗂️ Biblioteca de Casos (<span id="communityCasesCountBadge">0</span>)
+              </button>
+              <button type="button" class="apps-tab-pill" data-hub-tab="builder" role="tab" aria-selected="false">
+                ✨ Crear Pre-Caso Clínico
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 1: CATÁLOGO LANZADOR DE LAS 5 APPS AUTÓNOMAS -->
+        <section id="hubViewLauncher" class="hub-view-panel is-active" aria-label="Catálogo Lanzador de Apps">
+          <div id="appsLauncherGrid" class="apps-launcher-grid"></div>
+        </section>
+
+        <!-- PANEL 2: BIBLIOTECA COMUNITARIA DE CASOS (ALUMNOS Y PROFESORES) -->
+        <section id="hubViewLibrary" class="hub-view-panel" aria-label="Biblioteca Comunitaria de Casos">
+          <div class="app-stage-card">
+            <div class="case-lib-toolbar">
+              <div class="a-field" style="flex: 1; min-width: 220px;">
+                <label for="caseSearchInput">Buscar pre-caso por patología, especie, fármaco o autor</label>
+                <input
+                  type="search"
+                  id="caseSearchInput"
+                  class="a-input"
+                  placeholder="Ej. Loxosceles, Paracetamol, IAMCEST, Warfarina, Neumotórax..."
+                />
+              </div>
+
+              <div class="a-field" style="min-width: 190px;">
+                <label for="caseAppFilterSelect">Filtrar por App destino</label>
+                <select id="caseAppFilterSelect" class="a-select">
+                  <option value="all">Todas las Apps (5)</option>
+                  <option value="biotox-3d">🕷️ BioTox 3D (Toxinología)</option>
+                  <option value="codex-antidotos">🧪 Codex Antídotos</option>
+                  <option value="casos-clinicos">🩺 Clinical Sim (Casos)</option>
+                  <option value="atlas-anatomico">🫀 Atlas Anatómico</option>
+                  <option value="farmacodinamia">💊 FarmaSim Longitudinal</option>
+                </select>
+              </div>
+
+              <div class="a-field" style="min-width: 165px;">
+                <label for="caseRoleFilterSelect">Creado por</label>
+                <select id="caseRoleFilterSelect" class="a-select">
+                  <option value="all">Comunidad completa</option>
+                  <option value="teacher">Catedráticos</option>
+                  <option value="student">Estudiantes</option>
+                </select>
+              </div>
+
+              <div class="case-lib-import-actions">
+                <input type="file" id="importCaseJsonInput" accept=".json,application/json" style="display:none;" />
+                <button type="button" id="triggerImportJsonBtn" class="btn btn--secondary btn--sm">
+                  📥 Importar .JSON
+                </button>
+                <button type="button" id="goCreateCaseBtn" class="btn btn--primary btn--sm">
+                  + Nuevo Pre-Caso
+                </button>
+              </div>
+            </div>
+
+            <div id="communityCasesGrid" class="case-lib-grid"></div>
+          </div>
+        </section>
+
+        <!-- PANEL 3: CONSTRUCTOR DE PRE-CASOS CRONOMETRADOS (ESTUDIANTE / PROFESOR) -->
+        <section id="hubViewBuilder" class="hub-view-panel" aria-label="Constructor de Pre-Casos">
+          <form id="precaseBuilderForm" class="app-stage-card" novalidate>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+              <div>
+                <span class="apps-eyebrow">Herramienta de Autoría Docente y Estudiantil</span>
+                <h2 style="font-size: 1.25rem; font-weight: 800;">Configurar Nuevo Pre-Caso Clínico Ramificado</h2>
+                <p style="font-size: 0.84rem; color: var(--text-secondary);">
+                  Define ficha del paciente, hora y sitio de llegada, signos vitales iniciales y pausas con tiempo límite para que cualquier App lo ejecute en tiempo real.
+                </p>
+              </div>
+              <button type="button" id="resetBuilderFormBtn" class="btn btn--secondary btn--sm">
+                Limpiar formulario
+              </button>
+            </div>
+
+            <div class="builder-two-col">
+              <div class="a-field">
+                <label for="bTargetApp">App médica donde se ejecutará *</label>
+                <select id="bTargetApp" class="a-select" required>
+                  <option value="biotox-3d">🕷️ BioTox 3D — Toxinología y Especies Venenosas</option>
+                  <option value="codex-antidotos">🧪 Codex Antídotos — Toxicología Farmacológica</option>
+                  <option value="casos-clinicos">🩺 MCME Clinical Sim — Casos Clínicos y Diagnósticos</option>
+                  <option value="atlas-anatomico">🫀 Atlas Anatómico Interactivo</option>
+                  <option value="farmacodinamia">💊 FarmaSim — Medicamentos y Evolución Longitudinal</option>
+                </select>
+              </div>
+
+              <div class="a-field">
+                <label for="bTitle">Título clínico del caso *</label>
+                <input
+                  type="text"
+                  id="bTitle"
+                  class="a-input"
+                  placeholder="Ej. Picadura de Centruroides en preescolar con sialorrea y nistagmo"
+                  required
+                />
+              </div>
+
+              <div class="a-field">
+                <label for="bSpecialty">Rama / Especialidad médica *</label>
+                <input type="text" id="bSpecialty" class="a-input" value="Urgencias y Toxicología" required />
+              </div>
+
+              <div class="a-field">
+                <label for="bDifficulty">Complejidad clínica</label>
+                <select id="bDifficulty" class="a-select">
+                  <option value="Básico">Básico (Pregrado inicial)</option>
+                  <option value="Intermedio" selected>Intermedio (Internado / Guardia)</option>
+                  <option value="Avanzado">Avanzado (Residencia / Alta complejidad)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="builder-section-box">
+              <h3 class="builder-section-title">1. Ficha realista del paciente y contexto de llegada</h3>
+              <div class="builder-four-col">
+                <div class="a-field">
+                  <label for="bPatientName">Iniciales / Nombre</label>
+                  <input type="text" id="bPatientName" class="a-input" placeholder="Ej. Paciente R. M. L." value="Paciente R. M. L." />
+                </div>
+                <div class="a-field">
+                  <label for="bPatientAge">Edad (años)</label>
+                  <input type="number" id="bPatientAge" class="a-input" min="0" max="115" value="28" />
+                </div>
+                <div class="a-field">
+                  <label for="bPatientSex">Sexo biológico</label>
+                  <select id="bPatientSex" class="a-select">
+                    <option value="Femenino">Femenino</option>
+                    <option value="Masculino">Masculino</option>
+                  </select>
+                </div>
+                <div class="a-field">
+                  <label for="bPatientWeight">Peso (kg)</label>
+                  <input type="number" id="bPatientWeight" class="a-input" min="2" max="250" step="0.5" value="68" />
+                </div>
+              </div>
+
+              <div class="builder-two-col" style="margin-top: 12px;">
+                <div class="a-field">
+                  <label for="bExposureSite">Sitio anatómico / Vía de exposición o motivo *</label>
+                  <input
+                    type="text"
+                    id="bExposureSite"
+                    class="a-input"
+                    placeholder="Ej. Tobillo derecho en zona rural pedregosa"
+                    required
+                  />
+                </div>
+                <div class="a-field">
+                  <label for="bArrivalTime">Hora exacta de llegada y tiempo de evolución *</label>
+                  <input
+                    type="text"
+                    id="bArrivalTime"
+                    class="a-input"
+                    placeholder="Ej. 21:30 h (45 minutos post-exposición)"
+                    required
+                  />
+                </div>
+                <div class="a-field">
+                  <label for="bComorbidities">Antecedentes patológicos</label>
+                  <input type="text" id="bComorbidities" class="a-input" value="Sin crónico-degenerativos conocidos" />
+                </div>
+                <div class="a-field">
+                  <label for="bAllergies">Alergias medicamentosas / alimentarias</label>
+                  <input type="text" id="bAllergies" class="a-input" value="Negadas" />
+                </div>
+              </div>
+
+              <div class="a-field" style="margin-top: 12px;">
+                <label for="bClinicalSummary">Cuadro clínico de ingreso e inspección física *</label>
+                <textarea
+                  id="bClinicalSummary"
+                  class="a-textarea"
+                  rows="3"
+                  placeholder="Describe cómo luce el paciente al cruzar urgencias, signos locales/sistémicos y hallazgos iniciales..."
+                  required
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="builder-section-box">
+              <h3 class="builder-section-title">2. Monitor fisiológico inicial al ingreso</h3>
+              <div class="builder-vitals-inputs">
+                <div class="a-field">
+                  <label for="bVitalHr">FC (lpm)</label>
+                  <input type="number" id="bVitalHr" class="a-input" value="112" />
+                </div>
+                <div class="a-field">
+                  <label for="bVitalSbp">PAS (mmHg)</label>
+                  <input type="number" id="bVitalSbp" class="a-input" value="128" />
+                </div>
+                <div class="a-field">
+                  <label for="bVitalDbp">PAD (mmHg)</label>
+                  <input type="number" id="bVitalDbp" class="a-input" value="80" />
+                </div>
+                <div class="a-field">
+                  <label for="bVitalRr">FR (rpm)</label>
+                  <input type="number" id="bVitalRr" class="a-input" value="22" />
+                </div>
+                <div class="a-field">
+                  <label for="bVitalSpo2">SpO₂ (%)</label>
+                  <input type="number" id="bVitalSpo2" class="a-input" value="96" />
+                </div>
+                <div class="a-field">
+                  <label for="bVitalTemp">Temp (°C)</label>
+                  <input type="number" id="bVitalTemp" class="a-input" step="0.1" value="37.2" />
+                </div>
+              </div>
+            </div>
+
+            <div class="builder-section-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <h3 class="builder-section-title">3. Pausas cronometradas y ramas de decisión</h3>
+                <button type="button" id="addDecisionStepBtn" class="btn btn--secondary btn--sm">
+                  + Agregar etapa evolutiva
+                </button>
+              </div>
+              <div id="builderStepsContainer" class="builder-steps-list"></div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:12px; flex-wrap:wrap;">
+              <button type="submit" name="saveOnly" class="btn btn--secondary">
+                💾 Guardar en Biblioteca Comunitaria
+              </button>
+              <button type="submit" name="saveAndLaunch" value="1" class="btn btn--primary">
+                🚀 Guardar y Ejecutar Ahora en la App
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- MODAL DE SIMULACIÓN RÁPIDA DE PRE-CASO EN EL PROPIO HUB (OPCIONAL) -->
+        <section id="inlinePreviewSimSection" class="app-stage-card" style="display:none;" aria-label="Vista previa del simulador">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <strong>Vista Previa Interactiva del Pre-Caso</strong>
+            <button type="button" id="closeInlinePreviewSimBtn" class="btn btn--secondary btn--sm">Cerrar vista previa ✕</button>
+          </div>
+          <div id="inlinePreviewSimMount"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/responsive-device.js?v=1.3.0"></script>
+  <script src="../js/theme.js?v=1.3.0"></script>
+  <script src="../js/users-mock.js?v=1.3.0"></script>
+  <script src="../js/academic-store.js?v=1.3.0"></script>
+  <script src="../js/library-store.js?v=1.3.0"></script>
+  <script src="../js/app-bridge.js?v=1.3.0"></script>
+  <script src="../js/case-library-store.js?v=1.3.0"></script>
+  <script src="../js/clinical-sim-engine.js?v=1.3.0"></script>
+  <script src="../js/book-overlay.js?v=1.3.0"></script>
+  <script src="../js/notifications.js?v=1.3.0"></script>
+  <script src="../js/sidebar.js?v=1.3.0"></script>
+  <script src="apps.js?v=1.3.0"></script>
 </body>
 </html>

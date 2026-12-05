@@ -1,213 +1,432 @@
 /* ==========================================================================
-   MCME Medical Courses - Vista: Hub Modular de Apps Clínicas e Interactivas
+   MCME Medical Courses - Hub Lanzador de Apps y Biblioteca Comunitaria de Casos
    Archivo: apps/apps.css
-   Versión: v1.0.0
-   Propósito: Contenedor de plugins médicos independientes con visor 3D CSS/SVG
-              interactivo de especies venenosas y guardado universal en Notas.
+   Versión: v1.3.0
+   Propósito: Estética clínica traslúcida (Frosted Glass) para el catálogo de
+              las 5 Apps autónomas, la Biblioteca Comunitaria de Casos y el
+              Constructor de escenarios cronometrados.
    ========================================================================== */
 
 .apps-main {
-    min-height: 100vh;
-    padding-bottom: 88px;
-    min-width: 0;
+  min-height: 100vh;
+  padding-bottom: 88px;
+  min-width: 0;
 }
 
 .apps-topbar {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    background: rgba(255, 255, 255, 0.62);
-    border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(255, 255, 255, 0.62);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 [data-theme="dark"] .apps-topbar {
-    background: rgba(7, 17, 29, 0.72);
+  background: rgba(7, 17, 29, 0.72);
 }
 
 .apps-topbar__inner {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 13px 28px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 14px;
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 13px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
 }
 
 .apps-topbar__left,
 .apps-topbar__right {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .apps-content {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 26px 28px 0;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    min-width: 0;
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 26px 28px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
 }
 
-/* Banner activo cuando el usuario entró desde "Vincular una App" en una Nota */
 .note-bridge-banner {
-    display: none;
-    padding: 15px 18px;
-    border-radius: 18px;
-    background: var(--brand-gradient-soft);
-    border: 1px solid var(--border-strong);
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
+  display: none;
+  padding: 15px 18px;
+  border-radius: 18px;
+  background: var(--brand-gradient-soft);
+  border: 1px solid var(--border-strong);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .note-bridge-banner.is-visible {
-    display: flex;
+  display: flex;
 }
 
-/* Catálogo Bento de Apps */
+.app-stage-card {
+  padding: 24px 26px;
+  border-radius: 26px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.apps-hero-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.apps-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-accent);
+  margin-bottom: 4px;
+}
+
+.apps-main-title {
+  font-size: 1.48rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+}
+
+.apps-subtitle {
+  margin-top: 6px;
+  max-width: 720px;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.apps-mode-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+}
+
+.apps-tab-pill {
+  padding: 9px 15px;
+  border-radius: 13px;
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.apps-tab-pill:hover {
+  color: var(--text-primary);
+}
+
+.apps-tab-pill.is-active {
+  background: var(--brand-gradient);
+  color: #ffffff;
+  box-shadow: var(--shadow-button);
+}
+
+.hub-view-panel {
+  display: none;
+}
+
+.hub-view-panel.is-active {
+  display: block;
+  animation: fadeAppsPanel 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fadeAppsPanel {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   CATÁLOGO BENTO DE LAS 5 APPS AUTÓNOMAS
+   ========================================================================== */
 .apps-launcher-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-    gap: 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 20px;
 }
 
 .app-tile-btn {
-    text-align: left;
-    padding: 20px;
-    border-radius: 22px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    box-shadow: var(--shadow-card);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1), border-color 250ms ease;
+  text-align: left;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  text-decoration: none;
+  color: var(--text-primary);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease,
+    box-shadow 260ms ease;
 }
 
-.app-tile-btn:hover,
-.app-tile-btn.is-active {
-    transform: translateY(-3px);
-    border-color: var(--text-accent);
+.app-tile-btn:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card-hover);
 }
 
-.app-tile-btn.is-active {
-    background: var(--brand-gradient-soft);
+.app-tile__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .app-tile__icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-    background: var(--bg-input);
-    border: 1px solid var(--border-subtle);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--brand-gradient-soft);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  flex-shrink: 0;
 }
 
-/* Escenario de la App Activa */
-.app-stage-card {
-    padding: 28px;
-    border-radius: 26px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    box-shadow: var(--shadow-card);
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+.app-tile__badge {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--text-accent);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
 }
 
-.app-workspace-grid {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 22px;
-    align-items: start;
+.app-tile__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
 }
 
-/* Escenario 3D Interactivo (Perspectiva real sin librerías pesadas externas) */
-.viewport-3d-stage {
-    height: 310px;
-    border-radius: 22px;
-    background: radial-gradient(circle at 50% 35%, rgba(14, 165, 233, 0.22), rgba(7, 17, 29, 0.88));
-    border: 1px solid var(--border-strong);
-    perspective: 900px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    overflow: hidden;
-    user-select: none;
+/* ==========================================================================
+   BIBLIOTECA COMUNITARIA DE CASOS
+   ========================================================================== */
+.case-lib-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
 }
 
-.model-3d-rig {
-    transform-style: preserve-3d;
-    transition: transform 120ms ease-out;
-    filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.55));
+.case-lib-import-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.viewport-3d-hud {
-    position: absolute;
-    bottom: 12px;
-    left: 14px;
-    right: 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    color: #e2e8f0;
-    font-size: 0.75rem;
+.case-lib-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 18px;
 }
 
+.case-lib-card {
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease;
+}
+
+.case-lib-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
+}
+
+.case-lib-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.case-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: var(--brand-gradient-soft);
+  color: var(--text-accent);
+  border: 1px solid var(--border-subtle);
+}
+
+.case-chip--teacher {
+  background: rgba(16, 185, 129, 0.13);
+  color: #10b981;
+  border-color: rgba(16, 185, 129, 0.32);
+}
+
+.case-lib-card__patient {
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: var(--bg-input);
+  font-size: 0.79rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.case-lib-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* ==========================================================================
+   CONSTRUCTOR DE PRE-CASOS Y FORMULARIOS CLÍNICOS
+   ========================================================================== */
 .a-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .a-field label {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--text-secondary);
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: var(--text-secondary);
 }
 
 .a-input,
 .a-select,
 .a-textarea {
-    width: 100%;
-    padding: 10px 13px;
-    border-radius: 12px;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-input);
-    color: var(--text-primary);
-    font-family: inherit;
-    font-size: 0.88rem;
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.88rem;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.a-input:focus,
+.a-select:focus,
+.a-textarea:focus {
+  outline: none;
+  border-color: var(--text-accent);
+}
+
+.builder-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.builder-four-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.builder-vitals-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.builder-section-box {
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.builder-section-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.builder-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.builder-step-card {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .clinical-result-box {
-    padding: 15px 17px;
-    border-radius: 16px;
-    background: var(--brand-gradient-soft);
-    border: 1px solid var(--border-strong);
-    font-size: 0.86rem;
-    line-height: 1.52;
+  padding: 15px 17px;
+  border-radius: 16px;
+  background: var(--brand-gradient-soft);
+  border: 1px solid var(--border-strong);
+  font-size: 0.86rem;
+  line-height: 1.52;
 }
 
-@media (max-width: 940px) {
-    .app-workspace-grid {
-        grid-template-columns: 1fr;
-    }
-    .apps-topbar__inner,
-    .apps-content {
-        padding-left: 16px;
-        padding-right: 16px;
-    }
+@media (max-width: 900px) {
+  .apps-launcher-grid,
+  .case-lib-grid,
+  .builder-two-col {
+    grid-template-columns: 1fr;
+  }
+  .apps-topbar__inner,
+  .apps-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }

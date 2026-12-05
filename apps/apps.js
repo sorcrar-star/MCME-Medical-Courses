@@ -1,578 +1,608 @@
 /* ==========================================================================
-   MCME Medical Courses - Motor de Plugins de Apps Clínicas (Desacoplado)
+   MCME Medical Courses - Controlador del Hub Lanzador + Biblioteca de Casos
    Archivo: apps/apps.js
-   Versión: v1.0.0
-   Propósito: Cada App se define como un plugin aislado con `render(container, savedState)`
-              y `extractCaseData()`. Así podemos tener 5 o 50 Apps distintas sin
-              generar dependencias cruzadas y todas guardan/restauran su caso exacto
-              en las Notas de Librería mediante `js/app-bridge.js`.
+   Versión: v1.3.0
+   Propósito:
+   1) Servir como Catálogo Lanzador desacoplado hacia las 5 Apps autónomas
+      (/apps/biotox-3d/, /apps/codex-antidotos/, /apps/casos-clinicos/,
+       /apps/atlas-anatomico/, /apps/farmacodinamia/).
+   2) Redirigir transparentemente enlaces legados (?app=toxicologia-3d, etc.)
+      conservando noteId, linkId y state intactos.
+   3) Operar la Biblioteca Comunitaria de Casos (explorar, filtrar, importar,
+      descargar .JSON, previsualizar y crear pre-casos cronometrados).
    ========================================================================== */
 
-(function initAppsEcosystem() {
-    const SESSION_KEY = "mcme_active_session_v1";
-    const bridge = window.MCME_APP_BRIDGE;
+(function initAppsHubAndCaseLibrary() {
+  const SESSION_KEY = "mcme_active_session_v1";
+  const bridge = window.MCME_APP_BRIDGE;
+  const caseStore = window.MCME_CASE_LIBRARY;
+  const simEngine = window.MCME_CLINICAL_SIM;
 
-    function getSession() {
-        try {
-            const raw = localStorage.getItem(SESSION_KEY);
-            return raw ? JSON.parse(raw) : null;
-        } catch (err) {
-            return null;
-        }
+  function getSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (err) {
+      return null;
     }
+  }
 
-    const session = getSession();
-    if (!session) {
-        window.location.replace("../login/login.html");
-        return;
-    }
+  const session = getSession();
+  if (!session) {
+    window.location.replace("../login/login.html");
+    return;
+  }
 
-    const appsToast = document.getElementById("appsToast");
-    const activeNoteLinkBanner = document.getElementById("activeNoteLinkBanner");
-    const activeNoteLinkDesc = document.getElementById("activeNoteLinkDesc");
-    const cancelNoteLinkBridgeBtn = document.getElementById("cancelNoteLinkBridgeBtn");
-    const appsLauncherGrid = document.getElementById("appsLauncherGrid");
-    const activeAppStage = document.getElementById("activeAppStage");
+  // Redirección automática si otro módulo (ej. libro o nota guardada) solicitó una App directa via ?app=...
+  const urlParams = new URLSearchParams(window.location.search);
+  const requestedAppParam = urlParams.get("app");
+  if (requestedAppParam && bridge && typeof bridge.buildAppUrl === "function") {
+    const forwardParams = {};
+    urlParams.forEach((val, key) => {
+      if (key !== "app") forwardParams[key] = val;
+    });
+    window.location.replace(bridge.buildAppUrl(requestedAppParam, forwardParams));
+    return;
+  }
 
-    let currentAppId = "toxicologia-3d";
-    let restoredStateForCurrentApp = null;
-    let editingLinkId = null;
-    let toastTimer = null;
+  const appsToast = document.getElementById("appsToast");
+  const activeNoteLinkBanner = document.getElementById("activeNoteLinkBanner");
+  const activeNoteLinkDesc = document.getElementById("activeNoteLinkDesc");
+  const cancelNoteLinkBridgeBtn = document.getElementById("cancelNoteLinkBridgeBtn");
 
-    function escapeHTML(str) {
-        return String(str || "")
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;");
-    }
+  const tabButtons = document.querySelectorAll("[data-hub-tab]");
+  const viewPanels = {
+    launcher: document.getElementById("hubViewLauncher"),
+    library: document.getElementById("hubViewLibrary"),
+    builder: document.getElementById("hubViewBuilder")
+  };
 
-    function showToast(type, msg) {
-        if (!appsToast) return;
-        appsToast.className = `alert-banner is-visible alert-banner--${type}`;
-        appsToast.textContent = msg;
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-            appsToast.className = "alert-banner";
-        }, 4200);
-    }
+  const appsLauncherGrid = document.getElementById("appsLauncherGrid");
+  const communityCasesCountBadge = document.getElementById("communityCasesCountBadge");
+  const communityCasesGrid = document.getElementById("communityCasesGrid");
+  const caseSearchInput = document.getElementById("caseSearchInput");
+  const caseAppFilterSelect = document.getElementById("caseAppFilterSelect");
+  const caseRoleFilterSelect = document.getElementById("caseRoleFilterSelect");
+  const triggerImportJsonBtn = document.getElementById("triggerImportJsonBtn");
+  const importCaseJsonInput = document.getElementById("importCaseJsonInput");
+  const goCreateCaseBtn = document.getElementById("goCreateCaseBtn");
 
-    /* ==========================================================================
-       REGISTRO DE PLUGINS CLÍNICOS INDEPENDIENTES
-       ========================================================================== */
-    const APP_PLUGINS = {
-        /* 1. VISOR 3D DE TOXICOLOGÍA Y ESPECIES VENENOSAS (Ejemplo Araña Loxosceles / Latrodectus / Centruroides) */
-        "toxicologia-3d": {
-            id: "toxicologia-3d",
-            name: "Visor 3D de Toxicología y Especies Venenosas",
-            category: "Toxicología",
-            mount(mountEl, initialState) {
-                const st = initialState || {
-                    species: "loxosceles",
-                    severity: "grado2",
-                    hoursSinceBite: 8,
-                    rotX: 18,
-                    rotY: -22,
-                    caseNotes: ""
-                };
+  const precaseBuilderForm = document.getElementById("precaseBuilderForm");
+  const builderStepsContainer = document.getElementById("builderStepsContainer");
+  const addDecisionStepBtn = document.getElementById("addDecisionStepBtn");
+  const resetBuilderFormBtn = document.getElementById("resetBuilderFormBtn");
 
-                const SPECIES_DB = {
-                    loxosceles: {
-                        label: "Araña Violinista (Loxosceles reclusa)",
-                        toxin: "Esfingomielinasa D (Dermonecrótica / Hemolítica)",
-                        fab: "Reclusmyn (Faboterápico polivalente anti-Loxosceles)",
-                        vials: { grado1: "1 vial IV", grado2: "2 viales IV + vigilar hemólisis", grado3: "4 viales IV en UCI (Viscerocutáneo)" },
-                        svg: `<svg width="200" height="165" viewBox="0 0 200 165" fill="none">
-                            <ellipse cx="100" cy="96" rx="22" ry="30" fill="#92400e" stroke="#f59e0b" stroke-width="2.5"/>
-                            <circle cx="100" cy="56" r="16" fill="#b45309" stroke="#fbbf24" stroke-width="2"/>
-                            <path d="M100 44 L95 58 L105 58 Z" fill="#451a03"/>
-                            <path d="M84 52 Q50 20 26 30 M84 58 Q40 52 18 72 M86 64 Q45 92 26 118 M90 70 Q58 124 44 150" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
-                            <path d="M116 52 Q150 20 174 30 M116 58 Q160 52 182 72 M114 64 Q155 92 174 118 M110 70 Q142 124 156 150" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
-                        </svg>`
-                    },
-                    latrodectus: {
-                        label: "Viuda Negra (Latrodectus mactans)",
-                        toxin: "Alfa-Latrotoxina (Descarga presináptica masiva)",
-                        fab: "Aracmyn Plus (Faboterápico anti-Latrodectus)",
-                        vials: { grado1: "1 vial IV lento", grado2: "2 viales IV + control autonómico", grado3: "3 viales IV + monitoreo continuo" },
-                        svg: `<svg width="200" height="165" viewBox="0 0 200 165" fill="none">
-                            <circle cx="100" cy="98" r="28" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
-                            <polygon points="92,88 108,88 100,98 108,108 92,108 100,98" fill="#ef4444"/>
-                            <circle cx="100" cy="58" r="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-                            <path d="M86 54 Q46 18 22 34 M86 60 Q38 60 18 82 M88 66 Q46 100 28 128 M92 72 Q60 130 48 152" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
-                            <path d="M114 54 Q154 18 178 34 M114 60 Q162 60 182 82 M112 66 Q154 100 172 128 M108 72 Q140 130 152 152" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
-                        </svg>`
-                    },
-                    centruroides: {
-                        label: "Alacrán (Centruroides noxius / limpidus)",
-                        toxin: "Beta-Neurotoxinas sobre canales de Sodio Nav",
-                        fab: "Alacramyn (Faboterápico polivalente anti-alacrán)",
-                        vials: { grado1: "1 a 2 viales IV", grado2: "2 a 3 viales IV", grado3: "4 a 6 viales IV urgente" },
-                        svg: `<svg width="200" height="165" viewBox="0 0 200 165" fill="none">
-                            <ellipse cx="100" cy="90" rx="18" ry="32" fill="#d97706" stroke="#fde68a" stroke-width="2"/>
-                            <path d="M100 122 Q100 152 128 142 Q146 132 134 114" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
-                            <circle cx="132" cy="110" r="6" fill="#ef4444"/>
-                            <path d="M84 62 Q52 38 56 22 M116 62 Q148 38 144 22" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
-                        </svg>`
-                    }
-                };
+  const inlinePreviewSimSection = document.getElementById("inlinePreviewSimSection");
+  const inlinePreviewSimMount = document.getElementById("inlinePreviewSimMount");
+  const closeInlinePreviewSimBtn = document.getElementById("closeInlinePreviewSimBtn");
 
-                mountEl.innerHTML = `
-                    <div class="app-workspace-grid">
-                        <div>
-                            <div class="viewport-3d-stage" id="tox3dViewport">
-                                <div id="tox3dRig" class="model-3d-rig"></div>
-                                <div class="viewport-3d-hud">
-                                    <span>🖱️ Arrastra o usa controles para rotar modelo 3D</span>
-                                    <div style="display:flex; gap:6px; align-items:center;">
-                                        <label style="font-size:0.7rem;">Giro Y</label>
-                                        <input type="range" id="toxRotY" min="-65" max="65" value="${Number(st.rotY) || -22}" />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+  let toastTimer = null;
+  let activePreviewInstance = null;
+  let builderStepCounter = 0;
 
-                        <div style="display:flex; flex-direction:column; gap:12px;">
-                            <div class="a-field">
-                                <label>Especie venenosa en estudio</label>
-                                <select id="toxSpeciesSelect" class="a-select">
-                                    <option value="loxosceles" ${st.species === "loxosceles" ? "selected" : ""}>🕷️ Araña Violinista (Loxosceles)</option>
-                                    <option value="latrodectus" ${st.species === "latrodectus" ? "selected" : ""}>🕷️ Viuda Negra (Latrodectus)</option>
-                                    <option value="centruroides" ${st.species === "centruroides" ? "selected" : ""}>🦂 Alacrán (Centruroides)</option>
-                                </select>
-                            </div>
+  function escapeHTML(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                                <div class="a-field">
-                                    <label>Estadio / Severidad clínica</label>
-                                    <select id="toxSeveritySelect" class="a-select">
-                                        <option value="grado1" ${st.severity === "grado1" ? "selected" : ""}>Grado I (Leve / Local)</option>
-                                        <option value="grado2" ${st.severity === "grado2" ? "selected" : ""}>Grado II (Moderado)</option>
-                                        <option value="grado3" ${st.severity === "grado3" ? "selected" : ""}>Grado III (Severo / Sistémico)</option>
-                                    </select>
-                                </div>
-                                <div class="a-field">
-                                    <label>Horas de evolución</label>
-                                    <input type="number" id="toxHoursInput" class="a-input" min="1" max="120" value="${Number(st.hoursSinceBite) || 8}" />
-                                </div>
-                            </div>
+  function showToast(type, message) {
+    if (!appsToast) return;
+    appsToast.className = `alert-banner is-visible alert-banner--${type}`;
+    appsToast.textContent = message;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      appsToast.className = "alert-banner";
+    }, 4400);
+  }
 
-                            <div class="a-field">
-                                <label>Observaciones clínicas del caso</label>
-                                <input type="text" id="toxCaseNotes" class="a-input" placeholder="Ej. Placa livedoide en antebrazo derecho..." value="${escapeHTML(st.caseNotes || "")}" />
-                            </div>
-
-                            <div id="toxClinicalOutput" class="clinical-result-box"></div>
-                        </div>
-                    </div>
-                `;
-
-                const rig = mountEl.querySelector("#tox3dRig");
-                const rotSlider = mountEl.querySelector("#toxRotY");
-                const spSel = mountEl.querySelector("#toxSpeciesSelect");
-                const sevSel = mountEl.querySelector("#toxSeveritySelect");
-                const hrsIn = mountEl.querySelector("#toxHoursInput");
-                const notesIn = mountEl.querySelector("#toxCaseNotes");
-                const outBox = mountEl.querySelector("#toxClinicalOutput");
-                const viewport = mountEl.querySelector("#tox3dViewport");
-
-                let rotX = Number(st.rotX) || 18;
-                let rotY = Number(st.rotY) || -22;
-
-                function syncView() {
-                    const sp = SPECIES_DB[spSel.value] || SPECIES_DB.loxosceles;
-                    rig.innerHTML = sp.svg;
-                    rig.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
-
-                    const dose = sp.vials[sevSel.value] || sp.vials.grado2;
-                    outBox.innerHTML = `
-                        <strong>${escapeHTML(sp.label)}</strong><br>
-                        <span><strong>Toxina principal:</strong> ${escapeHTML(sp.toxin)}</span><br>
-                        <span><strong>Faboterápico:</strong> ${escapeHTML(sp.fab)}</span><br>
-                        <span><strong>Esquema sugerido (${hrsIn.value}h evolución):</strong> ${escapeHTML(dose)}</span>
-                    `;
-                }
-
-                rotSlider.addEventListener("input", () => {
-                    rotY = Number(rotSlider.value);
-                    syncView();
-                });
-
-                let dragging = false;
-                let startX = 0;
-                viewport.addEventListener("pointerdown", (e) => {
-                    dragging = true;
-                    startX = e.clientX;
-                });
-                window.addEventListener("pointerup", () => {
-                    dragging = false;
-                });
-                viewport.addEventListener("pointermove", (e) => {
-                    if (!dragging) return;
-                    const dx = e.clientX - startX;
-                    startX = e.clientX;
-                    rotY = Math.max(-65, Math.min(65, rotY + dx * 0.45));
-                    rotSlider.value = Math.round(rotY);
-                    syncView();
-                });
-
-                [spSel, sevSel, hrsIn, notesIn].forEach((el) => el.addEventListener("input", syncView));
-                syncView();
-
-                return {
-                    extractCase() {
-                        const sp = SPECIES_DB[spSel.value] || SPECIES_DB.loxosceles;
-                        return {
-                            caseTitle: `${sp.label} (${sevSel.value.toUpperCase()})`,
-                            summary: `${sp.vials[sevSel.value]} · ${hrsIn.value}h evolución`,
-                            noteComment: notesIn.value,
-                            savedState: {
-                                species: spSel.value,
-                                severity: sevSel.value,
-                                hoursSinceBite: Number(hrsIn.value) || 8,
-                                rotX,
-                                rotY,
-                                caseNotes: notesIn.value
-                            }
-                        };
-                    }
-                };
-            }
-        },
-
-        /* 2. SIMULADOR DE ANTÍDOTOS EN URGENCIAS */
-        "guia-antidotos": {
-            id: "guia-antidotos",
-            name: "Simulador Clínico de Antídotos en Urgencias",
-            category: "Urgencias",
-            mount(mountEl, initialState) {
-                const st = initialState || { toxAgent: "paracetamol", weightKg: 70, note: "" };
-                const ANTIDOTES = {
-                    paracetamol: { name: "N-Acetilcisteína (NAC)", calc: (kg) => `Carga IV: ${Math.round(kg * 150)} mg en 60 min (150 mg/kg)` },
-                    opioides: { name: "Naloxona IV", calc: () => "0.4 a 2 mg IV cada 2-3 min hasta revertir depresión respiratoria" },
-                    organofosforados: { name: "Atropina + Pralidoxima", calc: (kg) => `Atropina 1-3 mg IV inicial + Pralidoxima ${Math.round(kg * 30)} mg IV` },
-                    benzodiacepinas: { name: "Flumazenil (uso selectivo)", calc: () => "0.2 mg IV en 30 seg (evitar si hay riesgo convulsivo)" }
-                };
-
-                mountEl.innerHTML = `
-                    <div class="app-workspace-grid">
-                        <div style="display:flex; flex-direction:column; gap:12px;">
-                            <div class="a-field">
-                                <label>Agente xenobiótico / Intoxicación</label>
-                                <select id="antAgent" class="a-select">
-                                    <option value="paracetamol" ${st.toxAgent === "paracetamol" ? "selected" : ""}>Sobredosis de Paracetamol</option>
-                                    <option value="opioides" ${st.toxAgent === "opioides" ? "selected" : ""}>Intoxicación por Opioides</option>
-                                    <option value="organofosforados" ${st.toxAgent === "organofosforados" ? "selected" : ""}>Síndrome Colinérgico / Organofosforados</option>
-                                    <option value="benzodiacepinas" ${st.toxAgent === "benzodiacepinas" ? "selected" : ""}>Benzodiacepinas</option>
-                                </select>
-                            </div>
-                            <div class="a-field">
-                                <label>Peso del paciente (kg)</label>
-                                <input type="number" id="antWeight" class="a-input" min="3" max="220" value="${Number(st.weightKg) || 70}" />
-                            </div>
-                            <div class="a-field">
-                                <label>Nota clínica adicional</label>
-                                <input type="text" id="antNote" class="a-input" value="${escapeHTML(st.note || "")}" placeholder="Tiempo desde ingesta, niveles séricos..." />
-                            </div>
-                        </div>
-                        <div id="antOutput" class="clinical-result-box"></div>
-                    </div>
-                `;
-
-                const agEl = mountEl.querySelector("#antAgent");
-                const kgEl = mountEl.querySelector("#antWeight");
-                const ntEl = mountEl.querySelector("#antNote");
-                const outEl = mountEl.querySelector("#antOutput");
-
-                function update() {
-                    const info = ANTIDOTES[agEl.value] || ANTIDOTES.paracetamol;
-                    const kg = Number(kgEl.value) || 70;
-                    outEl.innerHTML = `<strong>Antídoto de elección: ${info.name}</strong><br><br><span>${info.calc(kg)}</span>`;
-                }
-                [agEl, kgEl].forEach((x) => x.addEventListener("input", update));
-                update();
-
-                return {
-                    extractCase() {
-                        const info = ANTIDOTES[agEl.value] || ANTIDOTES.paracetamol;
-                        const kg = Number(kgEl.value) || 70;
-                        return {
-                            caseTitle: `${info.name} (${kg} kg)`,
-                            summary: info.calc(kg),
-                            noteComment: ntEl.value,
-                            savedState: { toxAgent: agEl.value, weightKg: kg, note: ntEl.value }
-                        };
-                    }
-                };
-            }
-        },
-
-        /* 3. CONSTRUCTOR DE CASOS CLÍNICOS */
-        "casos-clinicos": {
-            id: "casos-clinicos",
-            name: "Constructor de Casos Clínicos y Diagnóstico",
-            category: "Medicina Interna",
-            mount(mountEl, initialState) {
-                const st = initialState || { chief: "Dolor torácico opresivo", hr: 108, sysBp: 88, dx: "Choque cardiogénico / IAMCEST" };
-                mountEl.innerHTML = `
-                    <div class="app-workspace-grid">
-                        <div style="display:flex; flex-direction:column; gap:12px;">
-                            <div class="a-field"><label>Motivo de consulta</label><input id="ccChief" class="a-input" value="${escapeHTML(st.chief)}" /></div>
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                                <div class="a-field"><label>FC (lpm)</label><input type="number" id="ccHr" class="a-input" value="${Number(st.hr)}" /></div>
-                                <div class="a-field"><label>PAS (mmHg)</label><input type="number" id="ccBp" class="a-input" value="${Number(st.sysBp)}" /></div>
-                            </div>
-                            <div class="a-field"><label>Sospecha sindromática / Diagnóstica</label><input id="ccDx" class="a-input" value="${escapeHTML(st.dx)}" /></div>
-                        </div>
-                        <div id="ccOut" class="clinical-result-box"></div>
-                    </div>
-                `;
-                const ch = mountEl.querySelector("#ccChief");
-                const hr = mountEl.querySelector("#ccHr");
-                const bp = mountEl.querySelector("#ccBp");
-                const dx = mountEl.querySelector("#ccDx");
-                const out = mountEl.querySelector("#ccOut");
-
-                function calc() {
-                    const si = ((Number(hr.value) || 80) / Math.max(40, Number(bp.value) || 120)).toFixed(2);
-                    out.innerHTML = `<strong>Índice de Choque (FC/PAS): ${si}</strong><br>${Number(si) > 0.9 ? "⚠️ Alerta hemodinámica: índice > 0.9 sugiere hipoperfusión oculta o choque." : "✓ Índice de choque en rango estable."}<br><br><strong>Impresión:</strong> ${escapeHTML(dx.value)}`;
-                }
-                [ch, hr, bp, dx].forEach((x) => x.addEventListener("input", calc));
-                calc();
-
-                return {
-                    extractCase() {
-                        const si = ((Number(hr.value) || 80) / Math.max(40, Number(bp.value) || 120)).toFixed(2);
-                        return {
-                            caseTitle: dx.value || ch.value,
-                            summary: `Índice de choque ${si} (FC ${hr.value} / PAS ${bp.value})`,
-                            noteComment: ch.value,
-                            savedState: { chief: ch.value, hr: Number(hr.value), sysBp: Number(bp.value), dx: dx.value }
-                        };
-                    }
-                };
-            }
-        },
-
-        /* 4. ATLAS DE MODELOS HUMANOS */
-        "modelos-humanos": {
-            id: "modelos-humanos",
-            name: "Atlas Interactivo de Sistemas y Modelos Humanos",
-            category: "Anatomía",
-            mount(mountEl, initialState) {
-                const st = initialState || { system: "cardiovascular", focus: "Coronaria descendente anterior" };
-                mountEl.innerHTML = `
-                    <div class="app-workspace-grid">
-                        <div class="a-field">
-                            <label>Sistema anatómico</label>
-                            <select id="anatSys" class="a-select">
-                                <option value="cardiovascular" ${st.system === "cardiovascular" ? "selected" : ""}>🫀 Sistema Cardiovascular</option>
-                                <option value="neurologico" ${st.system === "neurologico" ? "selected" : ""}>🧠 Sistema Nervioso Central</option>
-                                <option value="respiratorio" ${st.system === "respiratorio" ? "selected" : ""}>🫁 Árbol Traqueobronquial</option>
-                            </select>
-                            <label style="margin-top:8px;">Estructura anatómica focalizada</label>
-                            <input id="anatFocus" class="a-input" value="${escapeHTML(st.focus)}" />
-                        </div>
-                        <div class="clinical-result-box">
-                            <strong>Marcador anatómico listo para vincular a nota</strong>
-                            <p style="margin-top:6px;">Guarda esta región anatómica exacta para reabrirla desde tu cuaderno de estudio.</p>
-                        </div>
-                    </div>
-                `;
-                const sEl = mountEl.querySelector("#anatSys");
-                const fEl = mountEl.querySelector("#anatFocus");
-                return {
-                    extractCase() {
-                        return {
-                            caseTitle: `Modelo: ${fEl.value || sEl.value}`,
-                            summary: `Sistema ${sEl.value}`,
-                            savedState: { system: sEl.value, focus: fEl.value }
-                        };
-                    }
-                };
-            }
-        },
-
-        /* 5. CALCULADORA FARMACOLÓGICA */
-        "vademecum-farma": {
-            id: "vademecum-farma",
-            name: "Calculadora de Medicamentos e Interacciones",
-            category: "Farmacología",
-            mount(mountEl, initialState) {
-                const st = initialState || { drug: "Norepinefrina", mcgKgMin: 0.1, weight: 75 };
-                mountEl.innerHTML = `
-                    <div class="app-workspace-grid">
-                        <div style="display:flex; flex-direction:column; gap:10px;">
-                            <div class="a-field"><label>Fármaco vasoactivo / Infusión</label><input id="fmDrug" class="a-input" value="${escapeHTML(st.drug)}" /></div>
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                                <div class="a-field"><label>Dosis (mcg/kg/min)</label><input type="number" step="0.05" id="fmDose" class="a-input" value="${Number(st.mcgKgMin)}" /></div>
-                                <div class="a-field"><label>Peso (kg)</label><input type="number" id="fmKg" class="a-input" value="${Number(st.weight)}" /></div>
-                            </div>
-                        </div>
-                        <div id="fmOut" class="clinical-result-box"></div>
-                    </div>
-                `;
-                const dr = mountEl.querySelector("#fmDrug");
-                const ds = mountEl.querySelector("#fmDose");
-                const kg = mountEl.querySelector("#fmKg");
-                const out = mountEl.querySelector("#fmOut");
-
-                function calc() {
-                    const mcgMin = ((Number(ds.value) || 0.1) * (Number(kg.value) || 70)).toFixed(1);
-                    out.innerHTML = `<strong>${escapeHTML(dr.value)}</strong><br>Velocidad requerida: <strong>${mcgMin} mcg/min</strong> (${(mcgMin * 60 / 1000).toFixed(2)} mg/hora).`;
-                }
-                [dr, ds, kg].forEach((x) => x.addEventListener("input", calc));
-                calc();
-
-                return {
-                    extractCase() {
-                        const mcgMin = ((Number(ds.value) || 0.1) * (Number(kg.value) || 70)).toFixed(1);
-                        return {
-                            caseTitle: `${dr.value} (${ds.value} mcg/kg/min)`,
-                            summary: `${mcgMin} mcg/min para ${kg.value} kg`,
-                            savedState: { drug: dr.value, mcgKgMin: Number(ds.value), weight: Number(kg.value) }
-                        };
-                    }
-                };
-            }
-        }
-    };
-
-    /* ==========================================================================
-       LANZADOR Y MONTAJE DESACOPLADO
-       ========================================================================== */
-    let activePluginInstance = null;
-
-    function syncNoteBridgeBanner() {
-        const ctx = bridge.getActiveNoteBridgeContext();
-        if (ctx && ctx.noteId) {
-            activeNoteLinkBanner.classList.add("is-visible");
-            activeNoteLinkDesc.textContent = `Configura tu caso abajo y pulsa "Guardar caso en mi nota" para adjuntarlo directo en "${ctx.noteTitle}".`;
-        } else {
-            activeNoteLinkBanner.classList.remove("is-visible");
-        }
-    }
-
-    cancelNoteLinkBridgeBtn.addEventListener("click", () => {
-        const ctx = bridge.getActiveNoteBridgeContext();
-        const ret = ctx && ctx.returnUrl ? ctx.returnUrl : "../libreria/libreria.html";
-        bridge.clearActiveNoteBridgeContext();
-        window.location.href = ret;
+  function switchTab(targetTab) {
+    tabButtons.forEach((btn) => {
+      const isMatch = btn.getAttribute("data-hub-tab") === targetTab;
+      btn.classList.toggle("is-active", isMatch);
+      btn.setAttribute("aria-selected", isMatch ? "true" : "false");
     });
 
-    function renderLauncher() {
-        const list = bridge.getRegisteredApps();
-        appsLauncherGrid.innerHTML = list
-            .map(
-                (app) => `
-                <button type="button" class="app-tile-btn ${app.id === currentAppId ? "is-active" : ""}" data-select-app="${app.id}">
-                    <div class="app-tile__icon">${app.icon}</div>
-                    <div>
-                        <span style="font-size:0.7rem; font-weight:800; color:var(--text-accent);">${escapeHTML(app.category)}</span>
-                        <h2 style="font-size:0.98rem; font-weight:800; margin-top:2px;">${escapeHTML(app.name)}</h2>
-                        <p style="font-size:0.78rem; color:var(--text-secondary); margin-top:4px;">${escapeHTML(app.description)}</p>
-                    </div>
-                </button>
-            `
-            )
-            .join("");
+    Object.entries(viewPanels).forEach(([key, panel]) => {
+      if (panel) panel.classList.toggle("is-active", key === targetTab);
+    });
+  }
 
-        appsLauncherGrid.querySelectorAll("[data-select-app]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                currentAppId = btn.getAttribute("data-select-app");
-                restoredStateForCurrentApp = null;
-                editingLinkId = null;
-                renderLauncher();
-                mountActiveApp();
-            });
-        });
+  tabButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      switchTab(btn.getAttribute("data-hub-tab"));
+    });
+  });
+
+  if (urlParams.get("tab") === "library") {
+    switchTab("library");
+  } else if (urlParams.get("tab") === "builder") {
+    switchTab("builder");
+  }
+
+  // Contexto activo si el usuario entró desde "Vincular una App" en Librería
+  function syncNoteBridgeBanner() {
+    if (!bridge || !activeNoteLinkBanner) return;
+    const ctx = bridge.getActiveNoteBridgeContext();
+    if (ctx && ctx.noteId) {
+      activeNoteLinkBanner.classList.add("is-visible");
+      activeNoteLinkDesc.textContent = `Estás vinculando un caso clínico interactivo a "${ctx.noteTitle || "Nota activa"}". Abre cualquiera de las 5 Apps autónomas y pulsa "Guardar caso en Nota".`;
+    } else {
+      activeNoteLinkBanner.classList.remove("is-visible");
+    }
+  }
+
+  if (cancelNoteLinkBridgeBtn && bridge) {
+    cancelNoteLinkBridgeBtn.addEventListener("click", () => {
+      const ctx = bridge.getActiveNoteBridgeContext();
+      const backUrl = (ctx && ctx.resolvedReturnUrl) || "../libreria/libreria.html";
+      bridge.clearActiveNoteBridgeContext();
+      window.location.href = backUrl;
+    });
+  }
+
+  /* ==========================================================================
+     1. RENDERIZADO DEL CATÁLOGO LANZADOR (5 APPS AUTÓNOMAS)
+     ========================================================================== */
+  function renderAppsLauncher() {
+    if (!appsLauncherGrid || !bridge) return;
+    const apps = bridge.getRegisteredApps();
+    const allCases = caseStore ? caseStore.getAllCases() : [];
+
+    appsLauncherGrid.innerHTML = apps
+      .map((app) => {
+        const linkedCasesCount = allCases.filter((c) => c.targetAppId === app.id).length;
+        return `
+          <article class="app-tile-btn">
+            <div>
+              <div class="app-tile__top">
+                <div class="app-tile__icon" aria-hidden="true">${app.icon}</div>
+                <span class="app-tile__badge">${escapeHTML(app.badge || app.category)}</span>
+              </div>
+              <span style="display:block; margin-top:12px; font-size:0.72rem; font-weight:800; text-transform:uppercase; color:var(--text-accent);">
+                ${escapeHTML(app.category)}
+              </span>
+              <h2 style="font-size:1.12rem; font-weight:800; margin-top:3px; line-height:1.3;">
+                ${escapeHTML(app.name)}
+              </h2>
+              <p style="font-size:0.84rem; color:var(--text-secondary); margin-top:8px; line-height:1.5;">
+                ${escapeHTML(app.description)}
+              </p>
+            </div>
+
+            <div class="app-tile__actions">
+              <button
+                type="button"
+                class="btn--link"
+                data-filter-cases-for-app="${escapeHTML(app.id)}"
+                style="font-size:0.79rem;"
+              >
+                🗂️ ${linkedCasesCount} pre-caso(s) listos
+              </button>
+              <a href="${escapeHTML(app.url)}" class="btn btn--primary btn--sm">
+                Abrir App autónoma →
+              </a>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    appsLauncherGrid.querySelectorAll("[data-filter-cases-for-app]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-filter-cases-for-app");
+        if (caseAppFilterSelect) caseAppFilterSelect.value = targetId;
+        renderCommunityCases();
+        switchTab("library");
+      });
+    });
+  }
+
+  /* ==========================================================================
+     2. RENDERIZADO DE LA BIBLIOTECA COMUNITARIA DE CASOS
+     ========================================================================== */
+  function renderCommunityCases() {
+    if (!communityCasesGrid || !caseStore || !bridge) return;
+
+    const totalAll = caseStore.getAllCases().length;
+    if (communityCasesCountBadge) {
+      communityCasesCountBadge.textContent = String(totalAll);
     }
 
-    function mountActiveApp() {
-        const plugin = APP_PLUGINS[currentAppId] || APP_PLUGINS["toxicologia-3d"];
-        const bridgeCtx = bridge.getActiveNoteBridgeContext();
+    const filtered = caseStore.getAllCases({
+      query: caseSearchInput ? caseSearchInput.value : "",
+      targetAppId: caseAppFilterSelect ? caseAppFilterSelect.value : "all",
+      authorRole: caseRoleFilterSelect ? caseRoleFilterSelect.value : "all"
+    });
 
-        activeAppStage.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--border-subtle);">
-                <div>
-                    <span style="font-size:0.72rem; font-weight:800; color:var(--text-accent); text-transform:uppercase;">${escapeHTML(plugin.category)}</span>
-                    <h2 style="font-size:1.28rem; font-weight:800;">${escapeHTML(plugin.name)}</h2>
-                </div>
-                <button type="button" id="commitCaseToNoteBtn" class="btn btn--primary btn--sm">
-                    💾 ${bridgeCtx ? "Guardar caso y volver a mi nota" : "Guardar caso con nota en Librería"}
-                </button>
+    if (!filtered.length) {
+      communityCasesGrid.innerHTML = `
+        <div class="soft-pending-box" style="grid-column: 1 / -1;">
+          <span class="soft-pending-box__title">Sin pre-casos coincidentes</span>
+          <p class="soft-pending-box__note">Ajusta los filtros de búsqueda o crea un nuevo escenario clínico en la pestaña "Crear Pre-Caso Clínico".</p>
+        </div>
+      `;
+      return;
+    }
+
+    communityCasesGrid.innerHTML = filtered
+      .map((item) => {
+        const appMeta = bridge.getAppById(item.targetAppId);
+        const p = item.patient || {};
+        const stepsCount =
+          item.scenarioConfig && Array.isArray(item.scenarioConfig.steps)
+            ? item.scenarioConfig.steps.length
+            : 0;
+        const canDelete =
+          session.role === "teacher" ||
+          String(item.authorEmail || "").toLowerCase() === String(session.email || "").toLowerCase();
+
+        return `
+          <article class="case-lib-card">
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div class="case-lib-card__meta">
+                <span class="case-chip">${appMeta.icon} ${escapeHTML(appMeta.shortName || appMeta.name)}</span>
+                <span class="case-chip ${item.authorRole === "teacher" ? "case-chip--teacher" : ""}">
+                  ${item.authorRole === "teacher" ? "👨‍⚕️ Docente" : "🎓 Alumno"} · ${escapeHTML(item.difficulty || "Intermedio")}
+                </span>
+              </div>
+
+              <h3 style="font-size:1.02rem; font-weight:800; line-height:1.34;">
+                ${escapeHTML(item.title)}
+              </h3>
+
+              <p style="font-size:0.83rem; color:var(--text-secondary); line-height:1.48;">
+                ${escapeHTML(item.clinicalSummary)}
+              </p>
+
+              <div class="case-lib-card__patient">
+                <strong>Paciente:</strong> ${escapeHTML(p.name || "Simulado")} (${escapeHTML(p.age || 35)}a, ${escapeHTML(p.sex || "")}, ${escapeHTML(p.weightKg || 70)} kg)<br />
+                <strong>Exposición / Sitio:</strong> ${escapeHTML(p.exposureSite || "Urgencias")}<br />
+                <strong>Llegada:</strong> ${escapeHTML(p.arrivalTime || "08:00 h")} · <strong>Etapas:</strong> ${stepsCount} pausa(s)
+              </div>
             </div>
-            <div id="pluginMountBody"></div>
+
+            <div class="case-lib-card__footer">
+              <span style="font-size:0.73rem; color:var(--text-muted);">
+                Por ${escapeHTML(item.authorName)} · ⬇ ${Number(item.downloads || 0)}
+              </span>
+
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn--secondary btn--sm" data-preview-case="${escapeHTML(item.id)}" title="Simular vista rápida aquí">
+                  ▶ Probar
+                </button>
+                <button type="button" class="btn btn--secondary btn--sm" data-export-case="${escapeHTML(item.id)}" title="Descargar archivo .JSON del pre-caso">
+                  ⬇ .JSON
+                </button>
+                ${
+                  canDelete
+                    ? `<button type="button" class="btn btn--secondary btn--sm" data-delete-case="${escapeHTML(item.id)}" title="Eliminar pre-caso">🗑</button>`
+                    : ""
+                }
+                <button type="button" class="btn btn--primary btn--sm" data-launch-case="${escapeHTML(item.id)}">
+                  Cargar en App →
+                </button>
+              </div>
+            </div>
+          </article>
         `;
+      })
+      .join("");
 
-        activePluginInstance = plugin.mount(
-            document.getElementById("pluginMountBody"),
-            restoredStateForCurrentApp
-        );
+    communityCasesGrid.querySelectorAll("[data-launch-case]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const caseId = btn.getAttribute("data-launch-case");
+        const staged = caseStore.stageCaseForLaunch(caseId);
+        if (!staged) return;
+        window.location.href = bridge.buildAppUrl(staged.targetAppId, { precaseId: staged.id });
+      });
+    });
 
-        document.getElementById("commitCaseToNoteBtn").addEventListener("click", () => {
-            if (!activePluginInstance) return;
-            const extracted = activePluginInstance.extractCase();
+    communityCasesGrid.querySelectorAll("[data-export-case]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const caseId = btn.getAttribute("data-export-case");
+        caseStore.exportCaseAsJsonFile(caseId);
+        renderCommunityCases();
+        showToast("success", "Archivo JSON del pre-caso descargado correctamente.");
+      });
+    });
+
+    communityCasesGrid.querySelectorAll("[data-preview-case]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = caseStore.getCaseById(btn.getAttribute("data-preview-case"));
+        if (!item || !simEngine || !inlinePreviewSimSection || !inlinePreviewSimMount) return;
+        if (activePreviewInstance) activePreviewInstance.destroy();
+        inlinePreviewSimSection.style.display = "flex";
+        activePreviewInstance = simEngine.mount(inlinePreviewSimMount, item, {
+          onSaveToNote(summary) {
             const res = bridge.commitAppCaseToNote(session, {
-                linkId: editingLinkId,
-                appId: plugin.id,
-                appName: plugin.name,
-                category: plugin.category,
-                ...extracted
+              appId: item.targetAppId,
+              caseTitle: item.title,
+              summary: `Calificación clínica ${summary.score10}/10 · PA final ${summary.finalVitals.sbp}/${summary.finalVitals.dbp} mmHg.`,
+              savedState: { precaseId: item.id, simResult: summary }
             });
-
-            if (!res.ok) {
-                showToast("error", res.message);
-                return;
-            }
-
             showToast("success", res.message);
             if (res.redirectUrl) {
-                setTimeout(() => {
-                    window.location.href = res.redirectUrl;
-                }, 450);
+              setTimeout(() => {
+                window.location.href = res.redirectUrl;
+              }, 700);
             }
+          }
         });
-    }
+        inlinePreviewSimSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
 
-    // Si viene reabriendo un caso exacto desde el desplegable "Apps vinculadas" de una nota
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("app") && APP_PLUGINS[params.get("app")]) {
-        currentAppId = params.get("app");
-    }
-    if (params.get("linkId")) {
-        editingLinkId = params.get("linkId");
-    }
-    if (params.get("state")) {
-        try {
-            restoredStateForCurrentApp = JSON.parse(params.get("state"));
-        } catch (err) {
-            restoredStateForCurrentApp = null;
+    communityCasesGrid.querySelectorAll("[data-delete-case]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const res = caseStore.deleteCommunityCase(btn.getAttribute("data-delete-case"), session);
+        if (!res.ok) {
+          showToast("error", res.message);
+          return;
         }
-    }
+        renderCommunityCases();
+        showToast("info", "Pre-caso eliminado de la Biblioteca Comunitaria.");
+      });
+    });
+  }
 
-    // Si venía reabriendo desde una nota guardada, prepara el puente de retorno
-    if (params.get("noteId") && !bridge.getActiveNoteBridgeContext()) {
-        const libStore = window.MCME_LIBRARY_STORE;
-        const noteObj = libStore ? libStore.getNoteById(params.get("noteId")) : null;
-        if (noteObj) {
-            sessionStorage.setItem(
-                "mcme_app_bridge_active_context_v1",
-                JSON.stringify({
-                    mode: "linking_to_note",
-                    noteId: noteObj.id,
-                    noteTitle: noteObj.title,
-                    bookId: noteObj.bookId || "",
-                    pageNumber: noteObj.pageStart || 1,
-                    returnUrl: noteObj.bookId
-                        ? `../libreria/libreria.html?book=${encodeURIComponent(noteObj.bookId)}&page=${encodeURIComponent(noteObj.pageStart || 1)}&openNote=${encodeURIComponent(noteObj.id)}`
-                        : `../libreria/libreria.html?tab=notes`
-                })
-            );
+  if (closeInlinePreviewSimBtn) {
+    closeInlinePreviewSimBtn.addEventListener("click", () => {
+      if (activePreviewInstance) activePreviewInstance.destroy();
+      if (inlinePreviewSimSection) inlinePreviewSimSection.style.display = "none";
+    });
+  }
+
+  [caseSearchInput, caseAppFilterSelect, caseRoleFilterSelect].forEach((ctrl) => {
+    if (!ctrl) return;
+    ctrl.addEventListener("input", renderCommunityCases);
+    ctrl.addEventListener("change", renderCommunityCases);
+  });
+
+  if (goCreateCaseBtn) {
+    goCreateCaseBtn.addEventListener("click", () => switchTab("builder"));
+  }
+
+  if (triggerImportJsonBtn && importCaseJsonInput) {
+    triggerImportJsonBtn.addEventListener("click", () => importCaseJsonInput.click());
+    importCaseJsonInput.addEventListener("change", () => {
+      const file = importCaseJsonInput.files && importCaseJsonInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const res = caseStore.importCaseFromJsonText(String(e.target.result || ""), session);
+        importCaseJsonInput.value = "";
+        if (!res.ok) {
+          showToast("error", res.message);
+          return;
         }
+        renderCommunityCases();
+        renderAppsLauncher();
+        showToast("success", `Pre-caso "${res.caseItem.title}" importado a tu Biblioteca.`);
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  /* ==========================================================================
+     3. CONSTRUCTOR DINÁMICO DE ETAPAS CRONOMETRADAS Y RAMAS
+     ========================================================================== */
+  function appendBuilderStepCard(preset) {
+    if (!builderStepsContainer) return;
+    builderStepCounter += 1;
+    const idx = builderStepCounter;
+    const p = preset || {};
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "builder-step-card";
+    wrapper.setAttribute("data-builder-step", String(idx));
+
+    wrapper.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <strong style="font-size:0.88rem; color:var(--text-accent);">Etapa Clínica #${idx}</strong>
+        ${
+          idx > 1
+            ? `<button type="button" class="btn btn--secondary btn--sm" data-remove-step>Quitar etapa</button>`
+            : ""
+        }
+      </div>
+
+      <div class="builder-two-col">
+        <div class="a-field">
+          <label>Marca de tiempo evolutivo *</label>
+          <input type="text" class="a-input" data-step-clock value="${escapeHTML(p.clockLabel || `T+00:${idx === 1 ? "00" : "30"} (Sala de Urgencias)`)}" required />
+        </div>
+        <div class="a-field">
+          <label>Tiempo límite para decidir (segundos)</label>
+          <input type="number" class="a-input" data-step-limit min="15" max="180" value="${Number(p.timeLimitSec || 45)}" />
+        </div>
+      </div>
+
+      <div class="a-field">
+        <label> Situación clínica y pregunta médica en esta pausa *</label>
+        <textarea class="a-textarea" rows="2" data-step-narrative placeholder="Describe la evolución de los signos, hallazgos de laboratorio y qué debe decidir el médico..." required>${escapeHTML(p.narrative || "")}</textarea>
+      </div>
+
+      <div class="builder-two-col">
+        <div class="a-field">
+          <label>Opción Óptima (conducta correcta basada en evidencia) *</label>
+          <input type="text" class="a-input" data-opt-optimal-label placeholder="Ej. Administrar faboterápico IV específico + cristaloides..." value="${escapeHTML(p.optOptimal || "")}" required />
+        </div>
+        <div class="a-field">
+          <label>Explicación médica de la opción óptima *</label>
+          <input type="text" class="a-input" data-opt-optimal-fb placeholder="Por qué estabiliza al paciente..." value="${escapeHTML(p.optOptimalFb || "")}" required />
+        </div>
+
+        <div class="a-field">
+          <label>Opción Subóptima (parcial o tardía) *</label>
+          <input type="text" class="a-input" data-opt-sub-label placeholder="Ej. Observación sin antídoto por 6 horas..." value="${escapeHTML(p.optSub || "")}" required />
+        </div>
+        <div class="a-field">
+          <label>Consecuencia clínica de la opción subóptima *</label>
+          <input type="text" class="a-input" data-opt-sub-fb placeholder="Qué complicación progresa..." value="${escapeHTML(p.optSubFb || "")}" required />
+        </div>
+
+        <div class="a-field">
+          <label>Opción Crítica / Contraindicada *</label>
+          <input type="text" class="a-input" data-opt-crit-label placeholder="Ej. Aplicar torniquete e incisión local..." value="${escapeHTML(p.optCrit || "")}" required />
+        </div>
+        <div class="a-field">
+          <label>Riesgo fisiopatológico de la opción crítica *</label>
+          <input type="text" class="a-input" data-opt-crit-fb placeholder="Por qué agrava necrosis o choque..." value="${escapeHTML(p.optCritFb || "")}" required />
+        </div>
+      </div>
+    `;
+
+    const rmBtn = wrapper.querySelector("[data-remove-step]");
+    if (rmBtn) {
+      rmBtn.addEventListener("click", () => wrapper.remove());
     }
 
-    syncNoteBridgeBanner();
-    renderLauncher();
-    mountActiveApp();
+    builderStepsContainer.appendChild(wrapper);
+  }
+
+  function resetBuilderSteps() {
+    if (!builderStepsContainer) return;
+    builderStepsContainer.innerHTML = "";
+    builderStepCounter = 0;
+    appendBuilderStepCard({
+      clockLabel: "T+00:00 (Ingreso a Urgencias)",
+      timeLimitSec: 45
+    });
+  }
+
+  if (addDecisionStepBtn) {
+    addDecisionStepBtn.addEventListener("click", () => appendBuilderStepCard());
+  }
+
+  if (resetBuilderFormBtn && precaseBuilderForm) {
+    resetBuilderFormBtn.addEventListener("click", () => {
+      precaseBuilderForm.reset();
+      resetBuilderSteps();
+    });
+  }
+
+  if (precaseBuilderForm) {
+    precaseBuilderForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const submitter = event.submitter;
+      const shouldLaunch = Boolean(submitter && submitter.getAttribute("name") === "saveAndLaunch");
+
+      const title = document.getElementById("bTitle").value.trim();
+      const exposureSite = document.getElementById("bExposureSite").value.trim();
+      const arrivalTime = document.getElementById("bArrivalTime").value.trim();
+      const clinicalSummary = document.getElementById("bClinicalSummary").value.trim();
+
+      if (!title || !exposureSite || !arrivalTime || !clinicalSummary) {
+        showToast("error", "Completa el título, sitio de exposición, hora de llegada y cuadro clínico inicial.");
+        return;
+      }
+
+      const stepCards = Array.from(builderStepsContainer.querySelectorAll("[data-builder-step]"));
+      const steps = [];
+
+      for (let i = 0; i < stepCards.length; i++) {
+        const card = stepCards[i];
+        const narrative = card.querySelector("[data-step-narrative]").value.trim();
+        const optOpt = card.querySelector("[data-opt-optimal-label]").value.trim();
+        const optOptFb = card.querySelector("[data-opt-optimal-fb]").value.trim();
+        const optSub = card.querySelector("[data-opt-sub-label]").value.trim();
+        const optSubFb = card.querySelector("[data-opt-sub-fb]").value.trim();
+        const optCrit = card.querySelector("[data-opt-crit-label]").value.trim();
+        const optCritFb = card.querySelector("[data-opt-crit-fb]").value.trim();
+
+        if (!narrative || !optOpt || !optSub || !optCrit) {
+          showToast("error", `Completa la narrativa y las 3 opciones clínicas en la Etapa #${i + 1}.`);
+          return;
+        }
+
+        const nextId = i + 1 < stepCards.length ? `custom-step-${i + 2}` : null;
+
+        steps.push({
+          id: `custom-step-${i + 1}`,
+          clockLabel: card.querySelector("[data-step-clock]").value.trim() || `Etapa ${i + 1}`,
+          timeLimitSec: Number(card.querySelector("[data-step-limit]").value || 45),
+          narrative,
+          options: [
+            {
+              id: `copt-${i + 1}-a`,
+              label: optOpt,
+              quality: "optimal",
+              feedback: optOptFb || "Conducta médica óptima basada en guías.",
+              vitalsDelta: { hr: -10, sbp: 6, dbp: 4, rr: -2, spo2: 2, temp: -0.2 },
+              nextStepId: nextId
+            },
+            {
+              id: `copt-${i + 1}-b`,
+              label: optSub,
+              quality: "suboptimal",
+              feedback: optSubFb || "Conducta parcial; persiste progresión fisiopatológica.",
+              vitalsDelta: { hr: 8, sbp: -6, dbp: -4, rr: 2, spo2: -1, temp: 0.2 },
+              nextStepId: nextId
+            },
+            {
+              id: `copt-${i + 1}-c`,
+              label: optCrit,
+              quality: "critical",
+              feedback: optCritFb || "Conducta contraindicada con deterioro hemodinámico.",
+              vitalsDelta: { hr: 20, sbp: -20, dbp: -12, rr: 5, spo2: -4, temp: 0.4 },
+              nextStepId: nextId
+            }
+          ]
+        });
+      }
+
+      const savedCase = caseStore.saveCommunityCase(session, {
+        targetAppId: document.getElementById("bTargetApp").value,
+        title,
+        specialty: document.getElementById("bSpecialty").value.trim() || "Clínica",
+        difficulty: document.getElementById("bDifficulty").value,
+        patient: {
+          name: document.getElementById("bPatientName").value.trim() || "Paciente Simulado",
+          age: Number(document.getElementById("bPatientAge").value || 30),
+          sex: document.getElementById("bPatientSex").value,
+          weightKg: Number(document.getElementById("bPatientWeight").value || 70),
+          exposureSite,
+          arrivalTime,
+          comorbidities: document.getElementById("bComorbidities").value.trim(),
+          allergies: document.getElementById("bAllergies").value.trim()
+        },
+        clinicalSummary,
+        scenarioConfig: {
+          timeLimitSec: steps[0].timeLimitSec,
+          initialVitals: {
+            hr: Number(document.getElementById("bVitalHr").value || 100),
+            sbp: Number(document.getElementById("bVitalSbp").value || 120),
+            dbp: Number(document.getElementById("bVitalDbp").value || 78),
+            rr: Number(document.getElementById("bVitalRr").value || 18),
+            spo2: Number(document.getElementById("bVitalSpo2").value || 97),
+            temp: Number(document.getElementById("bVitalTemp").value || 37.0),
+            gcs: 15
+          },
+          steps
+        }
+      });
+
+      precaseBuilderForm.reset();
+      resetBuilderSteps();
+      renderCommunityCases();
+      renderAppsLauncher();
+
+      if (shouldLaunch) {
+        caseStore.stageCaseForLaunch(savedCase.id);
+        window.location.href = bridge.buildAppUrl(savedCase.targetAppId, { precaseId: savedCase.id });
+        return;
+      }
+
+      switchTab("library");
+      showToast("success", `Pre-caso "${savedCase.title}" guardado en la Biblioteca Comunitaria.`);
+    });
+  }
+
+  resetBuilderSteps();
+  syncNoteBridgeBanner();
+  renderAppsLauncher();
+  renderCommunityCases();
 })();
