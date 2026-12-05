@@ -1,10 +1,10 @@
 /* ==========================================================================
    MCME Medical Courses - Motor Universal de Luz Dinámica (Spotlight 60fps)
    Archivo: js/spotlight.js
-   Versión: v1.3.0
+   Versión: v1.4.0
    Propósito: Seguir continuamente el movimiento del ratón dentro de cada
-              recuadro traslúcido en toda la plataforma (incluyendo Hub de Apps,
-              Biblioteca de Casos y Apps Médicas Autónomas).
+              recuadro traslúcido en toda la plataforma (incluyendo Tareas,
+              Chat Académico y Soporte).
    ========================================================================== */
 
 (function initGlobalSpotlight() {
@@ -12,7 +12,7 @@
   window.__MCME_SPOTLIGHT_ACTIVE__ = true;
 
   const CARD_SELECTOR =
-    ".dash-card, .t-card, .book-card, .note-card, .hub-course-card, .module-card, .course-hero-panel, .app-tile-btn, .app-stage-card, .case-lib-card, .sim-panel-card, .med-entry-card, .cal-board-card, .cal-side-card, .forum-threads-panel, .forum-detail-panel, .lib-hero-strip, .reader-note-drawer, .profile-card";
+    ".dash-card, .t-card, .book-card, .note-card, .hub-course-card, .module-card, .course-hero-panel, .app-tile-btn, .app-stage-card, .case-lib-card, .sim-panel-card, .med-entry-card, .task-card, .chat-shell-card, .support-card, .cal-board-card, .cal-side-card, .forum-threads-panel, .forum-detail-panel, .lib-hero-strip, .reader-note-drawer, .profile-card";
 
   let rafPending = false;
   let lastEvent = null;

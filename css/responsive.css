@@ -1,10 +1,9 @@
 /* ==========================================================================
    MCME Medical Courses - Adaptación Multiplataforma Completa
    Archivo: css/responsive.css
-   Versión: v1.3.0
-   Propósito: Garantizar experiencia impecable en iPhone (iOS), iPad (iPadOS),
-              iMac / monitores 4K-5K (macOS/Windows) y teléfonos/tabletas Android
-              en TODAS las secciones y sub-apps clínicas autónomas.
+   Versión: v1.4.0
+   Propósito: Experiencia impecable en iPhone (iOS), iPad (iPadOS), iMac 4K-5K
+              y teléfonos/tabletas Android incluyendo Tareas, Chat y Soporte.
    ========================================================================== */
 
 :root {
@@ -24,7 +23,6 @@ html[data-touch="true"] body {
   overscroll-behavior-y: none;
 }
 
-/* Previene auto-zoom de Safari en iOS / iPadOS al tocar cualquier campo */
 html[data-os="ios"] input,
 html[data-os="ios"] select,
 html[data-os="ios"] textarea,
@@ -37,7 +35,6 @@ html[data-viewport="mobile"] textarea {
   font-size: 16px !important;
 }
 
-/* Estándar táctil Apple HIG / Google Material (44px) */
 html[data-touch="true"] .btn,
 html[data-touch="true"] .btn--sm,
 html[data-touch="true"] .sidebar-trigger-btn,
@@ -54,7 +51,6 @@ html[data-touch="true"] .mcme-carousel__controls {
   display: none;
 }
 
-/* Pantallas grandes iMac 27" / Monitores Ultrawide Windows (>= 1600px) */
 @media (min-width: 1600px) {
   .dashboard-topbar__inner,
   .dashboard-content,
@@ -68,6 +64,12 @@ html[data-touch="true"] .mcme-carousel__controls {
   .forum-content,
   .apps-topbar__inner,
   .apps-content,
+  .tasks-topbar__inner,
+  .tasks-content,
+  .chat-topbar__inner,
+  .chat-content,
+  .support-topbar__inner,
+  .support-content,
   .cal-topbar__inner,
   .cal-content,
   .profile-topbar__inner,
@@ -131,7 +133,6 @@ html[data-viewport="mobile"] .mobile-bottom-dock {
   background: var(--brand-gradient-soft);
 }
 
-/* Margen inferior seguro en TODAS las páginas para que el Dock nunca tape contenido */
 html[data-viewport="mobile"] .dashboard-main,
 html[data-viewport="mobile"] .teacher-main,
 html[data-viewport="mobile"] .cloud-main,
@@ -139,13 +140,16 @@ html[data-viewport="mobile"] .courses-main,
 html[data-viewport="mobile"] .lib-main,
 html[data-viewport="mobile"] .forum-main,
 html[data-viewport="mobile"] .apps-main,
+html[data-viewport="mobile"] .tasks-main,
+html[data-viewport="mobile"] .chat-main,
+html[data-viewport="mobile"] .support-main,
 html[data-viewport="mobile"] .cal-main,
 html[data-viewport="mobile"] .profile-main {
   padding-bottom: calc(var(--mobile-dock-height) + var(--safe-bottom) + 42px) !important;
 }
 
 /* ==========================================================================
-   VISTA TABLETA / iPad (768px - 1180px o data-viewport="tablet")
+   VISTA TABLETA / iPad
    ========================================================================== */
 html[data-viewport="tablet"] .dashboard-topbar__inner,
 html[data-viewport="tablet"] .teacher-topbar__inner,
@@ -154,6 +158,9 @@ html[data-viewport="tablet"] .courses-topbar__inner,
 html[data-viewport="tablet"] .lib-topbar__inner,
 html[data-viewport="tablet"] .forum-topbar__inner,
 html[data-viewport="tablet"] .apps-topbar__inner,
+html[data-viewport="tablet"] .tasks-topbar__inner,
+html[data-viewport="tablet"] .chat-topbar__inner,
+html[data-viewport="tablet"] .support-topbar__inner,
 html[data-viewport="tablet"] .cal-topbar__inner,
 html[data-viewport="tablet"] .profile-topbar__inner {
   padding: calc(12px + var(--safe-top)) max(22px, var(--safe-right)) 12px max(22px, var(--safe-left));
@@ -166,6 +173,9 @@ html[data-viewport="tablet"] .courses-content,
 html[data-viewport="tablet"] .lib-content,
 html[data-viewport="tablet"] .forum-content,
 html[data-viewport="tablet"] .apps-content,
+html[data-viewport="tablet"] .tasks-content,
+html[data-viewport="tablet"] .chat-content,
+html[data-viewport="tablet"] .support-content,
 html[data-viewport="tablet"] .cal-content,
 html[data-viewport="tablet"] .profile-content {
   padding-left: max(22px, var(--safe-left));
@@ -173,34 +183,19 @@ html[data-viewport="tablet"] .profile-content {
   gap: 20px;
 }
 
-html[data-viewport="tablet"] .bento-row-primary,
-html[data-viewport="tablet"] .teacher-row-top {
-  grid-template-columns: 1.35fr 1fr;
-  gap: 18px;
-}
-
-html[data-viewport="tablet"] .bento-row-secondary,
-html[data-viewport="tablet"] .teacher-row-bottom {
-  grid-template-columns: repeat(2, 1fr);
-  gap: 18px;
-}
-
-html[data-viewport="tablet"] .bento-row-secondary > :last-child,
-html[data-viewport="tablet"] .teacher-row-bottom > :last-child {
-  grid-column: 1 / -1;
-}
-
 html[data-viewport="tablet"][data-orientation="portrait"] .reader-workspace,
 html[data-viewport="tablet"][data-orientation="portrait"] .forum-layout,
 html[data-viewport="tablet"][data-orientation="portrait"] .cal-layout,
 html[data-viewport="tablet"][data-orientation="portrait"] .profile-layout,
 html[data-viewport="tablet"][data-orientation="portrait"] .app-workspace-grid,
-html[data-viewport="tablet"][data-orientation="portrait"] .subapp-split-layout {
+html[data-viewport="tablet"][data-orientation="portrait"] .subapp-split-layout,
+html[data-viewport="tablet"][data-orientation="portrait"] .chat-whatsapp-grid,
+html[data-viewport="tablet"][data-orientation="portrait"] .support-layout {
   grid-template-columns: 1fr;
 }
 
 /* ==========================================================================
-   VISTA TELÉFONO / CELULAR (iPhone y Android: data-viewport="mobile")
+   VISTA TELÉFONO / CELULAR (iPhone y Android)
    ========================================================================== */
 html[data-viewport="mobile"] .auth-page {
   min-height: calc(var(--app-vh, 1vh) * 100);
@@ -220,6 +215,9 @@ html[data-viewport="mobile"] .courses-topbar__inner,
 html[data-viewport="mobile"] .lib-topbar__inner,
 html[data-viewport="mobile"] .forum-topbar__inner,
 html[data-viewport="mobile"] .apps-topbar__inner,
+html[data-viewport="mobile"] .tasks-topbar__inner,
+html[data-viewport="mobile"] .chat-topbar__inner,
+html[data-viewport="mobile"] .support-topbar__inner,
 html[data-viewport="mobile"] .cal-topbar__inner,
 html[data-viewport="mobile"] .profile-topbar__inner {
   padding: calc(10px + var(--safe-top)) max(14px, var(--safe-right)) 10px max(14px, var(--safe-left));
@@ -235,11 +233,6 @@ html[data-viewport="mobile"] .btn--theme {
   padding: 8px 11px;
 }
 
-html[data-viewport="mobile"] .dashboard-topbar__brand-mini,
-html[data-viewport="mobile"] .teacher-topbar__brand-mini {
-  width: 80px;
-}
-
 html[data-viewport="mobile"] .dashboard-content,
 html[data-viewport="mobile"] .teacher-content,
 html[data-viewport="mobile"] .cloud-content,
@@ -247,6 +240,9 @@ html[data-viewport="mobile"] .courses-content,
 html[data-viewport="mobile"] .lib-content,
 html[data-viewport="mobile"] .forum-content,
 html[data-viewport="mobile"] .apps-content,
+html[data-viewport="mobile"] .tasks-content,
+html[data-viewport="mobile"] .chat-content,
+html[data-viewport="mobile"] .support-content,
 html[data-viewport="mobile"] .cal-content,
 html[data-viewport="mobile"] .profile-content {
   padding-left: max(14px, var(--safe-left));
@@ -264,19 +260,12 @@ html[data-viewport="mobile"] .forum-layout,
 html[data-viewport="mobile"] .app-workspace-grid,
 html[data-viewport="mobile"] .subapp-split-layout,
 html[data-viewport="mobile"] .builder-two-col,
+html[data-viewport="mobile"] .chat-whatsapp-grid,
+html[data-viewport="mobile"] .support-layout,
 html[data-viewport="mobile"] .cal-layout,
 html[data-viewport="mobile"] .profile-layout {
   grid-template-columns: 1fr !important;
   gap: 16px;
-}
-
-html[data-viewport="mobile"] .cloud-search-wrap,
-html[data-viewport="mobile"] .courses-search-wrap,
-html[data-viewport="mobile"] .lib-search-wrap,
-html[data-viewport="mobile"] .forum-search-wrap {
-  order: 3;
-  min-width: 100%;
-  max-width: 100%;
 }
 
 html[data-viewport="mobile"] .app-sidebar {
@@ -286,9 +275,4 @@ html[data-viewport="mobile"] .app-sidebar {
   width: calc(100vw - 24px);
   max-width: 320px;
   padding: 18px 16px;
-}
-
-html[data-viewport="mobile"] .reader-integrated-hud {
-  border-radius: 18px;
-  padding: 8px 10px;
 }

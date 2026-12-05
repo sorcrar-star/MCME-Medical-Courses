@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Centro de Tareas y Evaluaciones | MCME Medical Courses</title>
+
+  <link rel="stylesheet" href="../css/variables.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/base.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/buttons.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/sidebar.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/accordion.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/notifications.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/book-overlay.css?v=1.4.0" />
+  <link rel="stylesheet" href="tareas.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/responsive.css?v=1.4.0" />
+</head>
+<body data-page="tareas" data-root-prefix="../">
+  <div id="globalSidebarMount"></div>
+
+  <div class="app-shell">
+    <div class="tasks-main">
+      <header class="tasks-topbar">
+        <div class="tasks-topbar__inner">
+          <div class="tasks-topbar__left">
+            <a href="../inicio/inicio.html" data-home-logo class="topbar-logo-home" title="Ir al Inicio">
+              <svg style="width: 92px; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
+                <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
+                <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
+                <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
+              </svg>
+            </a>
+
+            <div id="globalNotificationsMount"></div>
+
+            <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Abrir menú">
+              <span class="sidebar-trigger-btn__bars" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+              <span>Menú</span>
+              <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
+            </button>
+          </div>
+
+          <div class="tasks-topbar__right apps-topbar__right">
+            <a href="../cursos/cursos.html" class="btn btn--secondary btn--sm" style="text-decoration:none;">
+              📚 Ir a Cursos
+            </a>
+            <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
+              <span id="themeIcon" aria-hidden="true">🌙</span>
+              <span id="themeLabel">Modo oscuro</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="tasks-content">
+        <div id="tasksToast" class="alert-banner" role="status" aria-live="polite"></div>
+
+        <!-- =====================================================================
+             EXPERIENCIA ESTUDIANTE: TAREAS ACTIVAS, ENTREGADAS Y CURSOS CERRADOS
+             ===================================================================== -->
+        <div id="studentTasksRoot" style="display:none; flex-direction:column; gap:20px;">
+          <section class="task-card task-hero-panel">
+            <div class="task-hero-top">
+              <div>
+                <span class="task-eyebrow">📝 Seguimiento Académico del Estudiante</span>
+                <h1 class="task-main-title">Mis Tareas, Trabajos Entregados y Observaciones Docentes</h1>
+                <p class="task-subtitle">
+                  Consulta todas las tareas asignadas en tus cursos, filtra tus entregas para revisar las observaciones del catedrático, solicita apoyo prioritario si te atoras o revisa el archivo de cursos cerrados.
+                </p>
+              </div>
+
+              <div class="tasks-tabs" role="tablist">
+                <button type="button" class="tasks-tab-btn is-active" data-stu-tab="assigned">
+                  📌 Tareas de Cursos (<span id="stuAssignedCount">0</span>)
+                </button>
+                <button type="button" class="tasks-tab-btn" data-stu-tab="submitted">
+                  ✓ Trabajos Entregados (<span id="stuSubmittedCount">0</span>)
+                </button>
+                <button type="button" class="tasks-tab-btn" data-stu-tab="closed">
+                  🗄️ Tareas de Cursos Cerrados (<span id="stuClosedCount">0</span>)
+                </button>
+              </div>
+            </div>
+
+            <div class="tasks-filter-bar">
+              <div class="t-field" style="flex:1; min-width:220px;">
+                <label for="stuCourseFilterSelect">Filtrar por curso inscrito</label>
+                <select id="stuCourseFilterSelect" class="t-select">
+                  <option value="all">Todos mis cursos</option>
+                </select>
+              </div>
+              <div class="t-field" style="flex:1; min-width:220px;">
+                <label for="stuSearchInput">Buscar tarea o módulo</label>
+                <input type="search" id="stuSearchInput" class="t-input" placeholder="Ej. Electrocardiograma, Caso clínico, Evaluación..." />
+              </div>
+            </div>
+          </section>
+
+          <section id="stuPanelAssigned" class="stu-view-panel is-active">
+            <div id="stuAssignedList" class="tasks-grid-list"></div>
+          </section>
+
+          <section id="stuPanelSubmitted" class="stu-view-panel">
+            <div id="stuSubmittedList" class="tasks-grid-list"></div>
+          </section>
+
+          <section id="stuPanelClosed" class="stu-view-panel">
+            <div id="stuClosedList" class="tasks-grid-list"></div>
+          </section>
+        </div>
+
+        <!-- =====================================================================
+             EXPERIENCIA PROFESOR: APOYO PRIORITARIO + ALUMNOS Y SU TAREA POR CURSO ACTIVO
+             ===================================================================== -->
+        <div id="teacherTasksRoot" style="display:none; flex-direction:column; gap:20px;">
+          <section class="task-card task-hero-panel">
+            <div class="task-hero-top">
+              <div>
+                <span class="task-eyebrow">👨‍⚕️ Centro Rápido de Calificación y Apoyo Docente</span>
+                <h1 class="task-main-title">Entregas por Alumno y Solicitudes Prioritarias (Cursos Activos)</h1>
+                <p class="task-subtitle">
+                  Filtra tus cursos activos para ver directamente a cada estudiante con su tarea correspondiente, calificar del 1 al 10, dejar observaciones o cerrar un curso concluido (los cursos cerrados dejan de listarse aquí automáticamente).
+                </p>
+              </div>
+
+              <div class="tasks-tabs" role="tablist">
+                <button type="button" class="tasks-tab-btn is-active" data-tea-tab="grading">
+                  📋 Alumnos y Tareas por Curso (<span id="teaRowsCount">0</span>)
+                </button>
+                <button type="button" class="tasks-tab-btn" data-tea-tab="priority">
+                  🚨 Solicitudes de Apoyo Prioritario (<span id="teaPriorityCount">0</span>)
+                </button>
+              </div>
+            </div>
+
+            <div class="tasks-filter-bar">
+              <div class="t-field" style="flex:1.2; min-width:240px;">
+                <label for="teaActiveCourseSelect">Curso activo (solo cursos vigentes abiertos)</label>
+                <select id="teaActiveCourseSelect" class="t-select"></select>
+              </div>
+              <div class="t-field" style="min-width:190px;">
+                <label for="teaStatusFilterSelect">Estado de entrega</label>
+                <select id="teaStatusFilterSelect" class="t-select">
+                  <option value="all">Todos los alumnos / tareas</option>
+                  <option value="priority_help">🚨 Con solicitud de apoyo</option>
+                  <option value="pending_grade">⏳ Entregadas por calificar</option>
+                  <option value="graded">✓ Calificadas</option>
+                  <option value="not_submitted">⚪ Aún sin entregar</option>
+                </select>
+              </div>
+              <div class="t-field" style="flex:1; min-width:200px;">
+                <label for="teaStudentSearchInput">Buscar alumno o tarea</label>
+                <input type="search" id="teaStudentSearchInput" class="t-input" placeholder="Nombre de usuario, correo o título de tarea..." />
+              </div>
+              <div style="display:flex; align-items:flex-end;">
+                <button type="button" id="closeActiveCourseBtn" class="btn btn--secondary btn--sm" title="Finalizar el curso seleccionado para archivarlo">
+                  🔒 Cerrar Curso Seleccionado
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- BANDEJA DESTACADA AUTOMÁTICA SI HAY ALUMNOS PIDIENDO APOYO -->
+          <section id="teaPriorityAlertStrip" class="task-card task-priority-banner" style="display:none;"></section>
+
+          <section id="teaPanelGrading" class="tea-view-panel is-active">
+            <div id="teaStudentTaskRows" class="teacher-rows-stack"></div>
+          </section>
+
+          <section id="teaPanelPriority" class="tea-view-panel">
+            <div id="teaPriorityFullList" class="teacher-rows-stack"></div>
+          </section>
+        </div>
+
+        <!-- MODAL FLOTANTE PARA SOLICITAR APOYO AL PROFESOR O ENTREGAR TAREA RÁPIDA -->
+        <div id="taskActionModalBackdrop" class="task-modal-backdrop" aria-hidden="true">
+          <div class="task-modal-card task-card" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <h3 id="taskModalTitle" style="font-size:1.08rem; font-weight:800;">Acción en Tarea</h3>
+              <button type="button" id="closeTaskModalBtn" class="btn btn--secondary btn--sm">✕</button>
+            </div>
+            <div id="taskModalBody" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/responsive-device.js?v=1.4.0"></script>
+  <script src="../js/theme.js?v=1.4.0"></script>
+  <script src="../js/users-mock.js?v=1.4.0"></script>
+  <script src="../js/academic-store.js?v=1.4.0"></script>
+  <script src="../js/library-store.js?v=1.4.0"></script>
+  <script src="../js/app-bridge.js?v=1.4.0"></script>
+  <script src="../js/book-overlay.js?v=1.4.0"></script>
+  <script src="../js/notifications.js?v=1.4.0"></script>
+  <script src="../js/sidebar.js?v=1.4.0"></script>
+  <script src="tareas.js?v=1.4.0"></script>
+</body>
+</html>

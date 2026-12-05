@@ -2,131 +2,94 @@
 PROYECTO: MCME Medical Courses
 TIPO: Plataforma LMS (Learning Management System) de Educación Médica Online
 ARQUITECTURA: Enterprise Vanilla Stack (HTML5 + CSS3 Modular + ES6+ JS Puro)
-VERSIÓN MAESTRA: v1.3.0 (Apps Clínicas Autónomas + Biblioteca de Casos + Reglas)
+VERSIÓN MAESTRA: v1.4.0 (Apps Autónomas + Tareas + Chat WhatsApp + Soporte)
 ================================================================================
 
 [1. QUÉ BUSCAMOS Y PROPÓSITO DEL PROYECTO]
 Construir MCME Medical Courses como una plataforma educativa médica integral,
 profesional, intuitiva y escalable, con dos experiencias diferenciadas:
-- Estudiante: Panel de inicio tipo Bento con curso activo, apuntes rápidos,
-  racha diaria, materias/cursos inscritos, tarea pendiente, promedio actual
-  (oficial + simulación) y agenda conectada; acceso a Cursos/Laboratorios,
-  Librería Cloud (lectura interactiva con subrayado, borrado, notas en vivo,
-  vinculación a Apps clínicas y citas al Foro), Foro Clínico, Nube de videos,
-  Calendario, Hub de Apps Autónomas + Biblioteca de Casos y Perfil/Suscripciones.
-- Catedrático / Maestro: Centro de mando docente para programar clases Zoom
-  sincronizadas con Calendario, crear/editar cursos, laboratorios y módulos,
-  configurar tareas multimedia o formularios autocalificables estilo Google Forms,
-  calificar entregas del 1 al 10 con retroalimentación, pasar asistencia por
-  código (ASIS-...), aprobar inscripciones, subir libros PDF/Word con control de
-  acceso y descarga, subir videoclases a Nube, dar de alta nuevas especies,
-  antídotos, casos clínicos, regiones anatómicas y fármacos en las Apps y atender
-  menciones en Foro.
-- Escalabilidad a producción (Fase 2): Diseñar hoy con desacoplamiento limpio,
-  llaves estructuradas y contratos claros para migrar sin romper la base a un
-  backend real con base de datos relacional (SQL), almacenamiento en nube
-  (S3/R2), pasarela de pagos/suscripciones, autenticación real/OAuth y soporte
-  para múltiples usuarios simultáneos.
+- Estudiante: Panel de inicio tipo Bento, Cursos y Módulos, Tareas (tareas de
+  cursos activos, trabajos entregados con observaciones del profesor, botón de
+  apoyo prioritario y pestaña de cursos cerrados), Librería Cloud (PDF/Word con
+  subrayado, notas en vivo, vinculación a Apps y citas al Foro), Foro Clínico,
+  Hub de Apps + Biblioteca de Casos (privados por defecto salvo que el usuario
+  decida publicarlos), Chat estilo WhatsApp, Nube de videos, Calendario,
+  Perfil/Pagos/Suscripciones y Soporte Técnico de plataforma.
+- Catedrático / Maestro: Centro de mando docente con clase Zoom sincronizada a
+  Calendario, creación/edición/cierre de cursos y módulos, acceso rápido en
+  Tareas filtrando cursos activos por alumno + tarea con solicitudes de apoyo
+  prioritario arriba, alta de nuevas especies/antídotos/casos/anatomía/fármacos
+  en las 5 Apps, recepción en vivo de menciones de Foro y mensajes de Chat en su
+  Inicio (#teacherChatsBody) con archivado de 30 días tras cerrar curso.
+- Escalabilidad a producción (Fase 2): Diseñado con Stores desacoplados, llaves
+  estructuradas, folios e IndexedDB para migrar limpiamente a backend SQL
+  (PostgreSQL), almacenamiento S3/R2, pagos reales y usuarios simultáneos.
 
 [2. CÓMO TRABAJAMOS — REGLAS OPERATIVAS OBLIGATORIAS]
-1. Apertura directa: Comenzar siempre con un "Resumen de Actualización" (sin
-   repetir ni parafrasear la solicitud del usuario como introducción).
+1. Apertura directa: Iniciar siempre con un "Resumen de Actualización" claro
+   indicando qué archivos se tocan, qué se suma o limpia y qué permanece intacto,
+   sin repetir la solicitud del usuario como introducción.
 2. Código 100% completo para copiar y pegar (CERO buscar y reemplazar):
-   El usuario no programa; por lo tanto, está estrictamente prohibido dar
-   instrucciones de "buscar y reemplazar", fragmentos parciales o puntos
-   suspensivos. Todo archivo nuevo o editado se entrega íntegro de la línea 1
-   al final (listo para Ctrl+A -> Ctrl+V -> Ctrl+S), indicando su ruta exacta
-   y actualizando versiones anti-caché (?v=1.3.0).
-3. Entregas por bloques preventivos: Cuando una tarea abarque muchos archivos
-   o bases de datos extensas, dividirla siempre en bloques ordenados (1/N, 2/N...)
-   de tamaño seguro para que el navegador nunca se trabe ni corte código.
-4. Protocolo de Fuente de Verdad (Respaldo congelado vs Chat activo):
-   - El respaldo en Google Drive ("Respaldo de MCME en nuve") es una foto base
-     congelada y solo se lee la primera vez que se va a tocar un archivo que aún
-     no ha sido editado en el chat.
-   - Una vez que un archivo fue editado en el chat, la única fuente de verdad es
-     la ÚLTIMA versión completa entregada en el chat (sin releer versiones
-     intermedias obsoletas).
-   - Excepción por fallo/bug: Solo si el usuario reporta que algo salió mal o se
-     rompió, se compara la última versión contra la anterior/antepenúltima para
-     diagnosticar y corregir de raíz.
-5. Flujo GitHub al cierre de cambios: Incluir siempre los comandos
-   `git add .`, `git commit -m "..."` y `git push` para mantener actualizado
-   el repositorio remoto y el despliegue en GitHub Pages.
-6. Identidad visual y UX intocables:
-   - Estilo clínico celeste traslúcido (Frosted Glass con backdrop-filter),
-     tipografía limpia (-apple-system / SF Pro / Inter / Segoe UI) y barras de
-     desplazamiento discretas.
-   - Efecto Spotlight dinámico (60fps con --glow-x y --glow-y) siguiendo al
-     cursor dentro de las tarjetas en toda la plataforma y sub-apps.
-   - Navegación global uniforme (incluso en subcarpetas de nivel 2 ../../):
-     logo MCME fijo arriba a la izquierda ([data-home-logo]), campana de
-     notificaciones a su lado y círculo de perfil arriba a la derecha.
-   - Adaptación responsiva en iPhone (iOS), iPad (iPadOS), iMac (macOS),
-     Windows y Android (Safe Areas, inputs >=16px en táctil, Dock inferior móvil
-     y gestos swipe).
-7. Cierre con recomendaciones: Finalizar siempre con recomendaciones técnicas y
-   siguientes pasos accionables.
+   El usuario no programa; cada archivo nuevo o editado se entrega íntegro de
+   principio a fin (listo para Ctrl + A -> Ctrl + V -> Ctrl + S) con ruta exacta,
+   guiando en VS Code y actualizando ?v=... selectivamente en los archivos tocados.
+3. Bloques cortos y seguros: Máximo 3 a 5 archivos completos (~800–1,200 líneas)
+   por turno para evitar saturación del navegador, dejando historial.txt y los
+   comandos de Git únicamente en el último bloque de cada entrega.
+4. Sumamos, no rompemos: Se permite optimizar, compactar y retirar elementos
+   temporales (como etiquetas "Pronto"), conservando comentarios útiles y sin
+   romper funciones ni cambiar la esencia de lo ya aprobado.
+5. Nombres claros de archivo: Evitar crear nuevos index.html confusos; usar
+   nombres descriptivos por módulo (tareas.html, chat.html, soporte.html, etc.).
+6. Fuente de verdad: El respaldo en Google Drive es foto base congelada solo para
+   archivos aún no tocados; una vez editado un archivo en el chat, la última
+   versión entregada aquí es la única fuente de verdad (comparando con la
+   anterior solo si se reporta un fallo).
+7. Estética y UX intocables: Cristal celeste clínico (Frosted Glass), Spotlight
+   dinámico 60fps (--glow-x / --glow-y), scroll discreto, barra superior uniforme
+   (logo MCME + campana + círculo de perfil) y adaptación multiplataforma real.
 
-[3. ESTADO FUNCIONAL ALCANZADO EN v1.3.0]
-- Toda la columna vertebral del LMS (Login/OTP, Inicio Bento, Panel Maestro,
-  Cursos y Módulos, Nube de videos, Calendario, Librería Cloud PDF/Word con
-  IndexedDB, Foro Clínico con citas de 24h y Perfil/Pagos) está operativa.
-- Ecosistema `/apps/` 100% independizado y completo:
-  * `/apps/apps.html`: Catálogo Lanzador limpio + Biblioteca Comunitaria de Casos
-    (crear, configurar, exportar/importar .JSON, probar y lanzar pre-casos tanto
-    por alumnos como por catedráticos).
-  * `/apps/biotox-3d/`: BioTox 3D con visor 3D interactivo, 102+ especies
-    venenosas reales, calculadora de viales/hidratación, alta docente y simulador.
-  * `/apps/codex-antidotos/`: Codex Antídotos con 102+ antídotos/quelantes/sueros,
-    composición, cuándo usar y cuándo evitar, reglas con alimentos y bebidas,
-    calculadora posológica, simulador de dosis y 102+ casos cronometrados.
-  * `/apps/casos-clinicos/`: MCME Clinical Sim con 300+ casos clínicos reales en
-    12 especialidades (25 c/u) y Estación de Guardia con telemetría ECG, gabinete
-    y decisiones cronometradas ramificadas.
-  * `/apps/atlas-anatomico/`: Mesa Virtual de Disección 3D por 4 capas/planos,
-    60 regiones topográficas/quirúrgicas, abordajes seguros y simulador.
-  * `/apps/farmacodinamia/`: FarmaSim con 80+ fármacos esenciales, ajuste renal
-    Cockcroft-Gault y Child-Pugh, auditor de interacciones CYP450/QTc y simulador
-    de evolución longitudinal del paciente a Día 0, 7, 30 y 90.
-  * Soporte multi-nivel (`../` y `../../`) en `sidebar.js`, `profile-menu.js`,
-    `book-overlay.js` y `app-bridge.js` manteniendo compatibilidad total con
-    enlaces y notas previas de Librería.
+[3. DÓNDE NOS QUEDAMOS — ESTADO ACTUAL EN v1.4.0]
+- Columna vertebral LMS 100% completa y conectada de punta a punta:
+  * `/login/`, `/inicio/`, `/maestro/` (ya conectado en vivo tanto a Foro como a
+    mensajes recibidos del nuevo Chat en `mcme_real_teacher_inbox_v2`), `/cursos/`,
+    `/libreria/`, `/foro/`, `/nube/`, `/calendario/` y `/perfil/`.
+  * `/apps/` + 5 Apps Médicas Autónomas (`biotox-3d` 102+ especies, `codex-antidotos`
+    102+ antídotos, `casos-clinicos` 300+ casos en 12 especialidades,
+    `atlas-anatomico` 60 regiones en capas 3D y `farmacodinamia` 80+ fármacos con
+    interacciones y evolución a 7, 30 y 90 días) + casos privados por usuario.
+  * `/tareas/tareas.html`: Vista diferenciada Alumno (activas, entregadas con
+    observaciones desplegables, apoyo prioritario y cursos cerrados) y Maestro
+    (alumnos y tareas por curso activo + bandeja prioritaria de dudas).
+  * `/chat/chat.html`: Estilo WhatsApp con grupos automáticos por curso, pregunta
+    de notificaciones para Inicio al inscribirse, directos por usuario/correo,
+    fijados, favoritos, archivados sin notificaciones (eliminación a 30 días para
+    profesores tras cierre de curso), menú `+` (archivos, fotos, videos, audios,
+    emojis/GIFs y Casos de Apps) y respaldo/restauración para suscriptores.
+  * `/soporte/soporte.html`: Soporte técnico exclusivo para problemas de la
+    página (con espacios listos para correo y teléfono oficial) y pestaña para
+    solicitar justificadamente el correo/usuario de un profesor en línea.
+- Pausa actual: Entramos en pausa programada para revisión general en navegador
+  y toma de notas de ajustes finos por parte del usuario.
 
-[4. INVENTARIO DE ARCHIVOS Y CONTRATOS CLAVE DEL PROYECTO]
+[4. INVENTARIO DE ARCHIVOS Y CONTRATOS CLAVE]
 - Raíz y marca: `.nojekyll`, `index.html`, `historial.txt`, `assets/mcme-logo.svg`,
   `assets/MCME.png`.
-- Estilos (`/css/`): `variables.css`, `base.css` (v1.3.0), `buttons.css`,
-  `sidebar.css`, `accordion.css`, `notifications.css`, `carousel.css`,
-  `book-overlay.css`, `responsive.css` (v1.3.0).
-- Motores globales (`/js/`): `responsive-device.js`, `theme.js`, `spotlight.js`
-  (v1.3.0), `profile-menu.js` (v1.3.0), `users-mock.js` (`window.MCME_DB`),
-  `academic-store.js` (`window.MCME_ACADEMIC_STORE`), `pdf-storage.js`
-  (`window.MCME_PDF_STORAGE`), `pdf-engine.js` (`window.MCME_PDF_ENGINE`),
-  `library-store.js` (`window.MCME_LIBRARY_STORE`), `app-bridge.js` (v1.3.0,
-  `window.MCME_APP_BRIDGE`), `case-library-store.js` (v1.3.0,
-  `window.MCME_CASE_LIBRARY`), `clinical-sim-engine.js` (v1.3.0,
-  `window.MCME_CLINICAL_SIM`), `book-overlay.js` (v1.3.0), `notifications.js`,
-  `sidebar.js` (v1.3.0).
-- Módulos de nivel 1: `/login/`, `/inicio/`, `/maestro/`, `/cursos/`,
-  `/libreria/`, `/foro/`, `/apps/` (Lanzador + Biblioteca de Casos), `/nube/`,
-  `/calendario/`, `/perfil/`.
-- Apps Médicas Autónomas de nivel 2:
-  * `/apps/biotox-3d/` (`index.html`, `biotox.css`, `biotox-data.js`, `biotox.js`)
-  * `/apps/codex-antidotos/` (`index.html`, `codex.css`, `codex-data.js`, `codex.js`)
-  * `/apps/casos-clinicos/` (`index.html`, `casos.css`, `casos-data.js`, `casos.js`)
-  * `/apps/atlas-anatomico/` (`index.html`, `atlas.css`, `atlas-data.js`, `atlas.js`)
-  * `/apps/farmacodinamia/` (`index.html`, `farma.css`, `farma-data.js`, `farma.js`)
+- Estilos (`/css/`): `variables.css`, `base.css`, `buttons.css`, `sidebar.css`,
+  `accordion.css`, `notifications.css`, `carousel.css`, `book-overlay.css`,
+  `responsive.css` (todos sincronizados hasta v1.4.0).
+- Motores globales (`/js/`): `responsive-device.js`, `theme.js`, `spotlight.js`,
+  `profile-menu.js`, `users-mock.js`, `academic-store.js`, `pdf-storage.js`,
+  `pdf-engine.js`, `library-store.js`, `app-bridge.js`, `case-library-store.js`,
+  `clinical-sim-engine.js`, `chat-store.js`, `book-overlay.js`,
+  `notifications.js`, `sidebar.js`.
+- Módulos activos (13 carpetas): `/login/`, `/inicio/`, `/maestro/`, `/cursos/`,
+  `/tareas/`, `/libreria/`, `/apps/` (+ 5 subcarpetas), `/nube/`, `/calendario/`,
+  `/foro/`, `/chat/`, `/perfil/` y `/soporte/`.
 
-[5. QUÉ SIGUE — HOJA DE RUTA PRIORITARIA]
-1. Pruebas integrales de usuario (QA visual y funcional) sobre el nuevo Hub de
-   Apps, la Biblioteca Comunitaria de Casos y las 5 Apps autónomas en escritorio
-   y móvil, puliendo cualquier detalle visual o clínico que detectes al usarlas.
-2. Construcción de los 3 módulos restantes marcados como "Pronto" en el Sidebar:
-   - `/tareas/tareas.html` (Historial centralizado de tareas entregadas, archivos,
-     retroalimentación docente y calificaciones del alumno).
-   - `/chat/chat.html` (Mensajería directa académica Alumno <-> Catedráticos).
-   - `/soporte/soporte.html` (Centro de ayuda técnica, tickets, FAQ y estado).
-3. Preparación de contratos API / esquema SQL para la migración futura a Fase 2
-   (Backend multiusuario en tiempo real).
+[5. QUÉ SIGUE DESPUÉS DE LA PAUSA]
+1. Revisar y aplicar las notas puntuales que levantes durante esta pausa tras
+   probar todas las secciones en escritorio y móvil.
+2. Definir correo y número telefónico definitivos en `soporte/soporte.js`.
+3. Planificación gradual de Fase 2 (Backend SQL + Cloud Storage + Pagos reales).
 ================================================================================

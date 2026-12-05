@@ -1,10 +1,10 @@
 /* ==========================================================================
    MCME Medical Courses - Sidebar Global + Auto-Inyección Multi-Nivel
    Archivo: js/sidebar.js
-   Versión: v1.3.0
-   Propósito: Navegación global + carga automática de js/spotlight.js y
-              js/profile-menu.js en páginas de nivel 1 (/apps/) y nivel 2
-              (/apps/biotox-3d/) sin duplicar HTML ni romper enlaces.
+   Versión: v1.4.0
+   Propósito: Habilitar Tareas (/tareas/tareas.html), Chat (/chat/chat.html) y
+              Soporte (/soporte/soporte.html) para Alumno y Catedrático,
+              conservando compatibilidad en rutas ../ y ../../.
    ========================================================================== */
 
 (function initGlobalSidebarModule() {
@@ -27,8 +27,8 @@
 
   function ensureGlobalEnhancements() {
     const helpers = [
-      { flag: "__MCME_SPOTLIGHT_ACTIVE__", src: `${ROOT_PREFIX}js/spotlight.js?v=1.3.0` },
-      { flag: "__MCME_PROFILE_WIDGET_MOUNTED__", src: `${ROOT_PREFIX}js/profile-menu.js?v=1.3.0` }
+      { flag: "__MCME_SPOTLIGHT_ACTIVE__", src: `${ROOT_PREFIX}js/spotlight.js?v=1.4.0` },
+      { flag: "__MCME_PROFILE_WIDGET_MOUNTED__", src: `${ROOT_PREFIX}js/profile-menu.js?v=1.4.0` }
     ];
     helpers.forEach((h) => {
       if (!window[h.flag] && !document.querySelector(`script[src*="${h.src.split("?")[0].replace(ROOT_PREFIX, "")}"]`)) {
@@ -91,17 +91,13 @@
       ready: true,
       hasActiveSubmenu: activeUserCourses.length > 0
     },
-    ...(isTeacher
-      ? []
-      : [
-          {
-            id: "tareas-entregadas",
-            name: "Tareas entregadas",
-            icon: "📝",
-            href: `${ROOT_PREFIX}tareas/tareas.html`,
-            ready: false
-          }
-        ]),
+    {
+      id: "tareas",
+      name: isTeacher ? "Tareas y Calificación" : "Tareas",
+      icon: "📝",
+      href: `${ROOT_PREFIX}tareas/tareas.html`,
+      ready: true
+    },
     { id: "libreria", name: "Librería", icon: "📖", href: `${ROOT_PREFIX}libreria/libreria.html`, ready: true },
     { id: "apps", name: "Apps", icon: "🎛️", href: `${ROOT_PREFIX}apps/apps.html`, ready: true },
     { id: "nube", name: "Nube (Videos)", icon: "☁️", href: `${ROOT_PREFIX}nube/nube.html`, ready: true },
@@ -117,9 +113,9 @@
       label: "Comunidad y Cuenta",
       items: [
         { id: "foro", name: "Foro", icon: "💬", href: `${ROOT_PREFIX}foro/foro.html`, ready: true },
+        { id: "chat", name: "Chat Académico", icon: "💭", href: `${ROOT_PREFIX}chat/chat.html`, ready: true },
         { id: "perfil", name: "Mi Perfil y Pagos", icon: "👤", href: `${ROOT_PREFIX}perfil/perfil.html`, ready: true },
-        { id: "chat", name: "Chat Profesores", icon: "👨‍⚕️", href: `${ROOT_PREFIX}chat/chat.html`, ready: false },
-        { id: "soporte", name: "Soporte", icon: "🛠️", href: `${ROOT_PREFIX}soporte/soporte.html`, ready: false }
+        { id: "soporte", name: "Soporte", icon: "🛠️", href: `${ROOT_PREFIX}soporte/soporte.html`, ready: true }
       ]
     }
   );
@@ -161,33 +157,14 @@
               `;
             }
 
-            if (item.ready) {
-              return `
-                <li>
-                  <a href="${item.href}" class="app-sidebar__link ${isActive ? "is-active" : ""}">
-                    <span class="app-sidebar__link-left">
-                      <span class="app-sidebar__icon" aria-hidden="true">${item.icon}</span>
-                      <span>${item.name}</span>
-                    </span>
-                  </a>
-                </li>
-              `;
-            }
-
             return `
               <li>
-                <button
-                  type="button"
-                  class="app-sidebar__link"
-                  data-future-route="${item.href}"
-                  data-module-name="${item.name}"
-                >
+                <a href="${item.href}" class="app-sidebar__link ${isActive ? "is-active" : ""}">
                   <span class="app-sidebar__link-left">
                     <span class="app-sidebar__icon" aria-hidden="true">${item.icon}</span>
                     <span>${item.name}</span>
                   </span>
-                  <span class="app-sidebar__soon">Pronto</span>
-                </button>
+                </a>
               </li>
             `;
           })
@@ -258,13 +235,13 @@
         <span class="mobile-bottom-dock__icon" aria-hidden="true">${isTeacher ? "🩺" : "🏠"}</span>
         <span>Inicio</span>
       </a>
-      <a href="${ROOT_PREFIX}cursos/cursos.html" class="mobile-bottom-dock__item ${activePageId === "cursos" ? "is-active" : ""}">
-        <span class="mobile-bottom-dock__icon" aria-hidden="true">📚</span>
-        <span>Cursos</span>
+      <a href="${ROOT_PREFIX}tareas/tareas.html" class="mobile-bottom-dock__item ${activePageId === "tareas" ? "is-active" : ""}">
+        <span class="mobile-bottom-dock__icon" aria-hidden="true">📝</span>
+        <span>Tareas</span>
       </a>
-      <a href="${ROOT_PREFIX}libreria/libreria.html" class="mobile-bottom-dock__item ${activePageId === "libreria" ? "is-active" : ""}">
-        <span class="mobile-bottom-dock__icon" aria-hidden="true">📖</span>
-        <span>Librería</span>
+      <a href="${ROOT_PREFIX}chat/chat.html" class="mobile-bottom-dock__item ${activePageId === "chat" ? "is-active" : ""}">
+        <span class="mobile-bottom-dock__icon" aria-hidden="true">💭</span>
+        <span>Chat</span>
       </a>
       <button type="button" id="mobileDockMenuBtn" class="mobile-bottom-dock__item">
         <span class="mobile-bottom-dock__icon" aria-hidden="true">☰</span>
@@ -279,7 +256,6 @@
   const sidebarToggleBtn = document.getElementById("sidebarToggleBtn");
   const mobileDockMenuBtn = document.getElementById("mobileDockMenuBtn");
   const logoutBtn = document.getElementById("logoutBtn");
-  const futureLinks = mountPoint.querySelectorAll("[data-future-route]");
 
   const hoverCoursesItem = document.getElementById("sidebarCoursesHoverItem");
   const hoverCoursesSubmenu = document.getElementById("sidebarCoursesSubmenu");
@@ -383,22 +359,6 @@
       window.location.href = `${ROOT_PREFIX}login/login.html`;
     });
   }
-
-  futureLinks.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const moduleName = btn.getAttribute("data-module-name");
-      const futureRoute = btn.getAttribute("data-future-route");
-      closeSidebar();
-      window.dispatchEvent(
-        new CustomEvent("mcme:notify", {
-          detail: {
-            type: "info",
-            message: `Herramienta "${moduleName}" preparada en arquitectura (${futureRoute}).`
-          }
-        })
-      );
-    });
-  });
 
   window.MCME_SIDEBAR = { open: openSidebar, close: closeSidebar, toggle: toggleSidebar };
 })();

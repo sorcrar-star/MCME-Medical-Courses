@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Soporte de Plataforma | MCME Medical Courses</title>
+
+  <link rel="stylesheet" href="../css/variables.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/base.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/buttons.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/sidebar.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/accordion.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/notifications.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/book-overlay.css?v=1.4.0" />
+  <link rel="stylesheet" href="soporte.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/responsive.css?v=1.4.0" />
+</head>
+<body data-page="soporte" data-root-prefix="../">
+  <div id="globalSidebarMount"></div>
+
+  <div class="app-shell">
+    <div class="support-main">
+      <header class="support-topbar">
+        <div class="support-topbar__inner">
+          <div class="support-topbar__left">
+            <a href="../inicio/inicio.html" data-home-logo class="topbar-logo-home" title="Ir al Inicio">
+              <svg style="width: 92px; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
+                <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
+                <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
+                <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
+              </svg>
+            </a>
+
+            <div id="globalNotificationsMount"></div>
+
+            <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Abrir menú">
+              <span class="sidebar-trigger-btn__bars" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+              <span>Menú</span>
+              <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
+            </button>
+          </div>
+
+          <div class="support-topbar__right">
+            <a href="../chat/chat.html" class="btn btn--secondary btn--sm" style="text-decoration:none;">
+              💭 Ir al Chat
+            </a>
+            <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
+              <span id="themeIcon" aria-hidden="true">🌙</span>
+              <span id="themeLabel">Modo oscuro</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="support-content">
+        <div id="supportToast" class="alert-banner" role="status" aria-live="polite"></div>
+
+        <!-- CABECERA Y CANALES OFICIALES (LISTOS PARA CONFIGURAR CORREO Y TELÉFONO) -->
+        <section class="support-card support-hero">
+          <div class="support-hero__top">
+            <div>
+              <span class="support-eyebrow">🛠️ Mesa de Ayuda Técnica · MCME Medical Courses</span>
+              <h1 class="support-title">Soporte Técnico de la Plataforma</h1>
+              <p class="support-subtitle">
+                Este centro atiende exclusivamente fallas técnicas, accesos, pagos, libros o errores dentro de la página. <strong>No es un buzón para dudas de clase ni mensajería directa con catedráticos.</strong>
+              </p>
+            </div>
+
+            <div class="support-contact-boxes">
+              <div class="support-contact-pill">
+                <span class="support-contact-pill__label">✉️ Correo de Soporte Oficial</span>
+                <strong id="officialSupportEmailLabel">soporte@mcme-courses.com (Pendiente por definir)</strong>
+              </div>
+              <div class="support-contact-pill">
+                <span class="support-contact-pill__label">📞 Línea de Atención</span>
+                <strong id="officialSupportPhoneLabel">+52 (00) 0000-0000 (Pendiente por definir)</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- AVISO REGLAMENTARIO SOBRE CÓMO CONTACTAR A UN PROFESOR -->
+          <div class="support-policy-notice">
+            <strong>👨‍⚕️ ¿Necesitas contactar a un Catedrático / Profesor?</strong>
+            <p>
+              • <strong>Modalidad presencial:</strong> Solicita directamente en aula el nombre de usuario o correo académico de tu profesor para agregarlo en <a href="../chat/chat.html" class="btn--link">Chat Académico</a>.<br />
+              • <strong>Modalidad en línea:</strong> Si aún no cuentas con su contacto, selecciona abajo la pestaña <em>"Solicitar correo/usuario de Profesor (Cursos en línea)"</em> especificando el curso y la razón académica para que administración valide y te comparta el dato.<br />
+              • <strong>Dudas sobre una tarea activa:</strong> Usa el botón <em>"🙋 Solicitar apoyo al profesor"</em> directamente dentro de <a href="../tareas/tareas.html" class="btn--link">Tareas</a>.
+            </p>
+          </div>
+        </section>
+
+        <!-- DISEÑO PRINCIPAL EN 2 COLUMNAS: FORMULARIO + MIS TICKETS Y PREGUNTAS FRECUENTES -->
+        <div class="support-layout">
+          <!-- COLUMNA IZQUIERDA: LEVANTAR REPORTE TÉCNICO O SOLICITAR CORREO DOCENTE EN LÍNEA -->
+          <section class="support-card">
+            <div class="support-mode-tabs" role="tablist">
+              <button type="button" class="support-tab-btn is-active" data-sup-mode="technical">
+                🛠️ Reportar problema en la página
+              </button>
+              <button type="button" class="support-tab-btn" data-sup-mode="teacher_contact">
+                📧 Solicitar correo de Profesor (En línea)
+              </button>
+            </div>
+
+            <!-- FORMULARIO 1: PROBLEMAS TÉCNICOS DE PLATAFORMA -->
+            <form id="techSupportForm" class="support-form is-active" novalidate>
+              <div class="s-field">
+                <label for="supCategorySelect">Área de la plataforma donde ocurre el problema *</label>
+                <select id="supCategorySelect" class="s-select" required>
+                  <option value="Acceso, Cuenta o Contraseña">Acceso, Cuenta o Contraseña</option>
+                  <option value="Pagos, Códigos de Compra o Suscripciones">Pagos, Códigos de Compra o Suscripciones</option>
+                  <option value="Cursos, Módulos o Entrega de Tareas">Cursos, Módulos o Entrega de Tareas</option>
+                  <option value="Librería Cloud, Visor PDF o Notas">Librería Cloud, Visor PDF o Notas</option>
+                  <option value="Apps Médicas o Simuladores">Apps Médicas o Simuladores</option>
+                  <option value="Chat Académico, Nube de Videos o Foro">Chat Académico, Nube de Videos o Foro</option>
+                </select>
+              </div>
+
+              <div class="s-field">
+                <label for="supSubjectInput">Resumen breve del fallo *</label>
+                <input
+                  type="text"
+                  id="supSubjectInput"
+                  class="s-input"
+                  placeholder="Ej. No carga la página 4 de mi libro PDF en Safari iPad"
+                  required
+                />
+              </div>
+
+              <div class="s-field">
+                <label for="supDescriptionInput">Describe qué ocurrió y en qué dispositivo estabas *</label>
+                <textarea
+                  id="supDescriptionInput"
+                  class="s-textarea"
+                  rows="4"
+                  placeholder="Detalla los pasos que hiciste antes del error para que soporte técnico pueda reproducirlo y resolverlo..."
+                  required
+                ></textarea>
+              </div>
+
+              <div class="s-field">
+                <label for="supScreenshotInput">Adjuntar captura de pantalla (opcional)</label>
+                <input type="file" id="supScreenshotInput" class="s-input" accept="image/*" />
+              </div>
+
+              <div style="display:flex; justify-content:flex-end;">
+                <button type="submit" class="btn btn--primary">
+                  Enviar reporte técnico a Soporte
+                </button>
+              </div>
+            </form>
+
+            <!-- FORMULARIO 2: SOLICITAR CORREO/USUARIO DE PROFESOR (CURSOS EN LÍNEA) -->
+            <form id="teacherContactRequestForm" class="support-form" novalidate>
+              <p style="font-size:0.83rem; color:var(--text-secondary);">
+                Exclusivo para alumnos en modalidad en línea que requieren el correo o usuario de un profesor para iniciar comunicación académica justificada.
+              </p>
+
+              <div class="s-field">
+                <label for="reqTeacherNameInput">Nombre del Catedrático y Curso en línea *</label>
+                <input
+                  type="text"
+                  id="reqTeacherNameInput"
+                  class="s-input"
+                  placeholder="Ej. Dr. Roberto Méndez — Curso de Cardiología Clínica Online"
+                  required
+                />
+              </div>
+
+              <div class="s-field">
+                <label for="reqTeacherReasonInput">Especifica detalladamente la razón académica de tu solicitud *</label>
+                <textarea
+                  id="reqTeacherReasonInput"
+                  class="s-textarea"
+                  rows="4"
+                  placeholder="Explica el motivo puntual por el que solicitas el correo o usuario del profesor (ej. asesoría de proyecto final, revisión de constancia o seguimiento en línea)..."
+                  required
+                ></textarea>
+              </div>
+
+              <div style="display:flex; justify-content:flex-end;">
+                <button type="submit" class="btn btn--primary">
+                  Solicitar contacto docente justificado
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- COLUMNA DERECHA: HISTORIAL DE MIS FOLIOS + PREGUNTAS RÁPIDAS -->
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <section class="support-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <h2 style="font-size:1.08rem; font-weight:800;">📋 Mis Solicitudes y Folios (<span id="myTicketsCount">0</span>)</h2>
+                <span style="font-size:0.74rem; color:var(--text-muted);">Estado en vivo</span>
+              </div>
+              <div id="mySupportTicketsList" class="support-tickets-list"></div>
+            </section>
+
+            <section class="support-card">
+              <h2 style="font-size:1.05rem; font-weight:800;">❓ Preguntas Frecuentes de Plataforma</h2>
+
+              <div class="faq-item">
+                <button type="button" class="btn-see-more" data-faq-toggle="faq1">
+                  ¿Cómo recupero un chat que borré por accidente? ▾
+                </button>
+                <div id="faq1" class="card-more-panel">
+                  <p style="font-size:0.83rem; color:var(--text-secondary);">
+                    Si cuentas con suscripción activa en <strong>Mi Perfil y Pagos</strong> y descargaste previamente una copia con <em>"Guardar copia del chat"</em>, abre <strong>Chat Académico → ⚙️ Respaldo y Ajustes</strong> y carga tu archivo <code>.json</code>.
+                  </p>
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="btn-see-more" data-faq-toggle="faq2">
+                  ¿Por qué ya no veo las notificaciones de un curso finalizado? ▾
+                </button>
+                <div id="faq2" class="card-more-panel">
+                  <p style="font-size:0.83rem; color:var(--text-secondary);">
+                    Al concluir un curso, sus tareas pasan a <em>"Tareas de cursos cerrados"</em> y su grupo pasa a <strong>Archivados</strong> en el Chat (sigue activo para lectura/escritura pero sin emitir alertas).
+                  </p>
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="btn-see-more" data-faq-toggle="faq3">
+                  ¿Mis casos creados en las Apps médicas los ven todos? ▾
+                </button>
+                <div id="faq3" class="card-more-panel">
+                  <p style="font-size:0.83rem; color:var(--text-secondary);">
+                    No. Todo caso que guardas o importas permanece <strong>privado en tu cuenta</strong> para tu estudio o para compartirlo por Chat, a menos que tú elijas publicarlo en la Biblioteca Comunitaria.
+                  </p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/responsive-device.js?v=1.4.0"></script>
+  <script src="../js/theme.js?v=1.4.0"></script>
+  <script src="../js/users-mock.js?v=1.4.0"></script>
+  <script src="../js/academic-store.js?v=1.4.0"></script>
+  <script src="../js/library-store.js?v=1.4.0"></script>
+  <script src="../js/app-bridge.js?v=1.4.0"></script>
+  <script src="../js/book-overlay.js?v=1.4.0"></script>
+  <script src="../js/notifications.js?v=1.4.0"></script>
+  <script src="../js/sidebar.js?v=1.4.0"></script>
+  <script src="soporte.js?v=1.4.0"></script>
+</body>
+</html>

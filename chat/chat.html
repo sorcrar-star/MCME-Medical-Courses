@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Chat Académico y Clínico | MCME Medical Courses</title>
+
+  <link rel="stylesheet" href="../css/variables.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/base.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/buttons.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/sidebar.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/accordion.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/notifications.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/book-overlay.css?v=1.4.0" />
+  <link rel="stylesheet" href="chat.css?v=1.4.0" />
+  <link rel="stylesheet" href="../css/responsive.css?v=1.4.0" />
+</head>
+<body data-page="chat" data-root-prefix="../">
+  <div id="globalSidebarMount"></div>
+
+  <div class="app-shell">
+    <div class="chat-main">
+      <header class="chat-topbar">
+        <div class="chat-topbar__inner">
+          <div class="chat-topbar__left">
+            <a href="../inicio/inicio.html" data-home-logo class="topbar-logo-home" title="Ir al Inicio">
+              <svg style="width: 92px; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
+                <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
+                <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
+                <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
+              </svg>
+            </a>
+
+            <div id="globalNotificationsMount"></div>
+
+            <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Abrir menú">
+              <span class="sidebar-trigger-btn__bars" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+              <span>Menú</span>
+              <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
+            </button>
+          </div>
+
+          <div class="chat-topbar__right">
+            <button type="button" id="openNewDirectChatBtn" class="btn btn--primary btn--sm">
+              + Nuevo Chat
+            </button>
+            <button type="button" id="openChatSettingsBtn" class="btn btn--secondary btn--sm">
+              ⚙️ Respaldo y Ajustes
+            </button>
+            <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
+              <span id="themeIcon" aria-hidden="true">🌙</span>
+              <span id="themeLabel">Modo oscuro</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="chat-content">
+        <div id="chatToast" class="alert-banner" role="status" aria-live="polite"></div>
+
+        <!-- PREGUNTA AUTOMÁTICA AL INSCRIBIRSE A UN CURSO: ¿RECIBIR NOTIFICACIONES EN INICIO? -->
+        <div id="courseNotifyConsentBanner" class="chat-consent-banner chat-shell-card" style="display:none;"></div>
+
+        <!-- INTERFAZ DIVIDIDA ESTILO WHATSAPP -->
+        <section class="chat-whatsapp-grid" aria-label="Mensajería académica">
+          <!-- COLUMNA IZQUIERDA: LISTA DE CHATS -->
+          <aside class="chat-shell-card chat-sidebar-pane">
+            <div class="chat-sidebar-head">
+              <input
+                type="search"
+                id="chatThreadsSearchInput"
+                class="c-input"
+                placeholder="Buscar grupo de curso, usuario o mensaje..."
+              />
+
+              <div class="chat-filter-pills" role="tablist" aria-label="Filtros de chats">
+                <button type="button" class="chat-filter-pill is-active" data-chat-filter="active">
+                  Recientes
+                </button>
+                <button type="button" class="chat-filter-pill" data-chat-filter="courses">
+                  Cursos
+                </button>
+                <button type="button" class="chat-filter-pill" data-chat-filter="favorites">
+                  ⭐ Favoritos
+                </button>
+                <button type="button" class="chat-filter-pill" data-chat-filter="archived">
+                  🗄️ Archivados
+                </button>
+              </div>
+            </div>
+
+            <div id="chatThreadsList" class="chat-threads-list"></div>
+          </aside>
+
+          <!-- COLUMNA DERECHA: CONVERSACIÓN ACTIVA -->
+          <div class="chat-shell-card chat-conversation-pane">
+            <header class="chat-conv-header">
+              <div class="chat-conv-header__left">
+                <div id="activeChatAvatar" class="chat-avatar-circle">💬</div>
+                <div style="min-width:0;">
+                  <h2 id="activeChatTitle" class="chat-conv-title">Selecciona o inicia un chat</h2>
+                  <p id="activeChatSubtitle" class="chat-conv-subtitle">Grupos oficiales de cursos y mensajes directos</p>
+                </div>
+              </div>
+
+              <div id="activeChatActions" class="chat-conv-actions" style="display:none;">
+                <button type="button" id="togglePinChatBtn" class="chat-icon-action" title="Fijar arriba en recientes">📌</button>
+                <button type="button" id="toggleFavChatBtn" class="chat-icon-action" title="Favorito">⭐</button>
+                <button type="button" id="toggleHomeNotifyBtn" class="chat-icon-action" title="Notificaciones en Inicio">🔔</button>
+                <button type="button" id="toggleArchiveChatBtn" class="chat-icon-action" title="Archivar / Desarchivar (sin notificaciones)">🗄️</button>
+                <button type="button" id="backupCurrentChatBtn" class="chat-icon-action" title="Guardar copia del chat (Suscriptores)">💾</button>
+                <button type="button" id="deleteCurrentChatBtn" class="chat-icon-action" title="Eliminar chat">🗑</button>
+              </div>
+            </header>
+
+            <!-- AVISO SI EL CHAT ESTÁ ARCHIVADO (SIGUE FUNCIONANDO, SIN NOTIFICACIONES) -->
+            <div id="archivedChatNotice" class="chat-archived-strip" style="display:none;"></div>
+
+            <!-- FLUJO DE MENSAJES -->
+            <div id="chatMessagesStream" class="chat-messages-stream">
+              <div class="soft-pending-box" style="margin:auto; max-width:440px;">
+                <span class="soft-pending-box__title">Bandeja lista para conversar</span>
+                <p class="soft-pending-box__note">
+                  Elige un grupo de curso a la izquierda o pulsa <strong>+ Nuevo Chat</strong> para buscar a un compañero o catedrático por nombre o correo.
+                </p>
+              </div>
+            </div>
+
+            <!-- MENÚ FLOTANTE DEL BOTÓN "+" (ARCHIVOS, VIDEOS, AUDIOS, EMOJIS, GIFS Y APPS) -->
+            <div id="chatPlusMenuPopover" class="chat-plus-popover" role="menu">
+              <button type="button" class="chat-plus-item" data-plus-action="file">📄 Archivo / Documento</button>
+              <button type="button" class="chat-plus-item" data-plus-action="image">🖼️ Imagen / Foto</button>
+              <button type="button" class="chat-plus-item" data-plus-action="video">🎬 Video corto</button>
+              <button type="button" class="chat-plus-item" data-plus-action="audio">🎤 Audio / Nota de voz</button>
+              <button type="button" class="chat-plus-item" data-plus-action="gif">🎞️ Emojis y GIFs</button>
+              <button type="button" class="chat-plus-item chat-plus-item--accent" data-plus-action="app_case">🩺 Enviar Caso de App</button>
+            </div>
+
+            <!-- INPUTS OCULTOS PARA CARGA MULTIMEDIA -->
+            <input type="file" id="chatFileUploadInput" style="display:none;" />
+            <input type="file" id="chatImageUploadInput" accept="image/*" style="display:none;" />
+            <input type="file" id="chatVideoUploadInput" accept="video/*" style="display:none;" />
+            <input type="file" id="chatAudioUploadInput" accept="audio/*" style="display:none;" />
+
+            <!-- BARRA INFERIOR DE ENVÍO -->
+            <form id="chatComposerForm" class="chat-composer-bar" novalidate>
+              <button type="button" id="chatPlusBtn" class="chat-plus-btn" title="Adjuntar archivo, video, audio, GIF o Caso de App" disabled>
+                +
+              </button>
+              <button type="button" id="chatEmojiQuickBtn" class="chat-icon-action" title="Emojis rápidos" disabled>
+                😊
+              </button>
+              <input
+                type="text"
+                id="chatMessageInput"
+                class="c-input"
+                placeholder="Escribe un mensaje..."
+                autocomplete="off"
+                disabled
+              />
+              <button type="submit" id="chatSendBtn" class="btn btn--primary btn--sm" disabled>
+                Enviar ➤
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- MODAL UNIVERSAL DEL CHAT (NUEVO CHAT, EMOJIS/GIFS, CASOS DE APPS Y RESPALDO) -->
+        <div id="chatModalBackdrop" class="chat-modal-backdrop" aria-hidden="true">
+          <div class="chat-modal-card chat-shell-card" role="dialog" aria-modal="true" aria-labelledby="chatModalTitle">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <h3 id="chatModalTitle" style="font-size:1.06rem; font-weight:800;">Acción del Chat</h3>
+              <button type="button" id="closeChatModalBtn" class="btn btn--secondary btn--sm">✕</button>
+            </div>
+            <div id="chatModalBody" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/responsive-device.js?v=1.4.0"></script>
+  <script src="../js/theme.js?v=1.4.0"></script>
+  <script src="../js/users-mock.js?v=1.4.0"></script>
+  <script src="../js/academic-store.js?v=1.4.0"></script>
+  <script src="../js/library-store.js?v=1.4.0"></script>
+  <script src="../js/app-bridge.js?v=1.4.0"></script>
+  <script src="../js/case-library-store.js?v=1.4.0"></script>
+  <script src="../js/chat-store.js?v=1.4.0"></script>
+  <script src="../js/book-overlay.js?v=1.4.0"></script>
+  <script src="../js/notifications.js?v=1.4.0"></script>
+  <script src="../js/sidebar.js?v=1.4.0"></script>
+  <script src="chat.js?v=1.4.0"></script>
+</body>
+</html>

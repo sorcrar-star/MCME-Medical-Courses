@@ -1,0 +1,241 @@
+/* ==========================================================================
+   MCME Medical Courses - Estilos del Módulo de Soporte Técnico
+   Archivo: soporte/soporte.css
+   Versión: v1.4.0
+   ========================================================================== */
+
+.support-main {
+  min-height: 100vh;
+  padding-bottom: 88px;
+  min-width: 0;
+}
+
+.support-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(255, 255, 255, 0.62);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+[data-theme="dark"] .support-topbar {
+  background: rgba(7, 17, 29, 0.72);
+}
+
+.support-topbar__inner {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 13px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.support-topbar__left,
+.support-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.support-content {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 26px 28px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.support-card {
+  padding: 22px 24px;
+  border-radius: 24px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.support-hero__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.support-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-accent);
+  margin-bottom: 4px;
+}
+
+.support-title {
+  font-size: 1.44rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.support-subtitle {
+  margin-top: 5px;
+  max-width: 680px;
+  font-size: 0.87rem;
+  color: var(--text-secondary);
+}
+
+.support-contact-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.support-contact-pill {
+  padding: 10px 14px;
+  border-radius: 15px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.82rem;
+}
+
+.support-contact-pill__label {
+  font-size: 0.69rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-accent);
+}
+
+.support-policy-notice {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--brand-gradient-soft);
+  border: 1px solid var(--border-strong);
+  font-size: 0.83rem;
+  line-height: 1.54;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.support-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.support-mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+}
+
+.support-tab-btn {
+  flex: 1;
+  min-width: 200px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 0.81rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+}
+
+.support-tab-btn.is-active {
+  background: var(--brand-gradient);
+  color: #ffffff;
+  box-shadow: var(--shadow-button);
+}
+
+.support-form {
+  display: none;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.support-form.is-active {
+  display: flex;
+}
+
+.s-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.s-field label {
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.s-input,
+.s-select,
+.s-textarea {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+}
+
+.s-input:focus,
+.s-select:focus,
+.s-textarea:focus {
+  outline: none;
+  border-color: var(--text-accent);
+}
+
+.support-tickets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.support-ticket-item {
+  padding: 13px 14px;
+  border-radius: 15px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.83rem;
+}
+
+.faq-item {
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 940px) {
+  .support-layout {
+    grid-template-columns: 1fr;
+  }
+  .support-topbar__inner,
+  .support-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}

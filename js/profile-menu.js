@@ -1,10 +1,10 @@
 /* ==========================================================================
    MCME Medical Courses - Círculo Global de Perfil (Multi-Nivel)
    Archivo: js/profile-menu.js
-   Versión: v1.3.0
+   Versión: v1.4.0
    Propósito: Insertar automáticamente el avatar circular con popover estilo
               Google Account en la barra superior derecha de Alumno y Maestro,
-              soportando rutas de nivel 1 (../) y nivel 2 (../../).
+              incluyendo Tareas, Chat y Soporte.
    ========================================================================== */
 
 (function initGlobalProfileAvatar() {
@@ -53,7 +53,7 @@
     const rootPrefix = getRootPrefix();
 
     const rightBar = document.querySelector(
-      ".dashboard-topbar__right, .teacher-topbar__right, .courses-topbar__right, .lib-topbar__right, .forum-topbar__right, .apps-topbar__right, .cloud-topbar__right, .cal-topbar__right, .profile-topbar__right"
+      ".dashboard-topbar__right, .teacher-topbar__right, .courses-topbar__right, .lib-topbar__right, .forum-topbar__right, .apps-topbar__right, .tasks-topbar__right, .chat-topbar__right, .support-topbar__right, .cloud-topbar__right, .cal-topbar__right, .profile-topbar__right"
     );
     if (!rightBar) return;
 

@@ -1,12 +1,11 @@
 /* ==========================================================================
    MCME Medical Courses - Lienzo Base, Scroll Limpio y Spotlight Dinámico Real
    Archivo: css/base.css
-   Versión: v1.3.0
+   Versión: v1.4.0
    Propósito:
    1) Eliminar la barra vertical tosca al deslizar (estilo macOS/iOS minimalista).
    2) Hacer que el haz de luz traslúcido siga en vivo al cursor dentro de cada
-      recuadro tanto en Alumno como en Maestro, Cursos, Librería, Foro, Apps,
-      Biblioteca Comunitaria de Casos, Simuladores y Perfil.
+      tarjeta en toda la plataforma (incluyendo Tareas, Chat y Soporte).
    ========================================================================== */
 
 *,
@@ -99,6 +98,9 @@ svg {
 .case-lib-card,
 .sim-panel-card,
 .med-entry-card,
+.task-card,
+.chat-shell-card,
+.support-card,
 .cal-board-card,
 .cal-side-card,
 .forum-threads-panel,
@@ -125,6 +127,9 @@ svg {
 .case-lib-card::before,
 .sim-panel-card::before,
 .med-entry-card::before,
+.task-card::before,
+.chat-shell-card::before,
+.support-card::before,
 .cal-board-card::before,
 .cal-side-card::before,
 .forum-threads-panel::before,
@@ -160,6 +165,9 @@ svg {
 [data-theme="dark"] .case-lib-card::before,
 [data-theme="dark"] .sim-panel-card::before,
 [data-theme="dark"] .med-entry-card::before,
+[data-theme="dark"] .task-card::before,
+[data-theme="dark"] .chat-shell-card::before,
+[data-theme="dark"] .support-card::before,
 [data-theme="dark"] .cal-board-card::before,
 [data-theme="dark"] .cal-side-card::before,
 [data-theme="dark"] .forum-threads-panel::before,
@@ -187,6 +195,9 @@ svg {
 .case-lib-card:hover::before,
 .sim-panel-card:hover::before,
 .med-entry-card:hover::before,
+.task-card:hover::before,
+.chat-shell-card:hover::before,
+.support-card:hover::before,
 .cal-board-card:hover::before,
 .cal-side-card:hover::before,
 .forum-threads-panel:hover::before,
@@ -222,6 +233,9 @@ svg {
 .case-lib-card > *,
 .sim-panel-card > *,
 .med-entry-card > *,
+.task-card > *,
+.chat-shell-card > *,
+.support-card > *,
 .cal-board-card > *,
 .cal-side-card > *,
 .forum-threads-panel > *,
@@ -361,7 +375,6 @@ svg {
   color: var(--text-accent);
 }
 
-/* Alertas suaves traslúcidas */
 .alert-banner {
   display: none;
   padding: 12px 16px;

@@ -1,0 +1,276 @@
+/* ==========================================================================
+   MCME Medical Courses - Estilos del Módulo de Tareas (Alumno y Catedrático)
+   Archivo: tareas/tareas.css
+   Versión: v1.4.0
+   ========================================================================== */
+
+.tasks-main {
+  min-height: 100vh;
+  padding-bottom: 88px;
+  min-width: 0;
+}
+
+.tasks-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(255, 255, 255, 0.62);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+[data-theme="dark"] .tasks-topbar {
+  background: rgba(7, 17, 29, 0.72);
+}
+
+.tasks-topbar__inner {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 13px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.tasks-topbar__left,
+.tasks-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tasks-content {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 26px 28px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.task-card {
+  padding: 22px 24px;
+  border-radius: 24px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.task-hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.task-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-accent);
+  margin-bottom: 4px;
+}
+
+.task-main-title {
+  font-size: 1.44rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.24;
+}
+
+.task-subtitle {
+  margin-top: 5px;
+  max-width: 720px;
+  font-size: 0.87rem;
+  color: var(--text-secondary);
+}
+
+.tasks-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+}
+
+.tasks-tab-btn {
+  padding: 9px 14px;
+  border-radius: 13px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+}
+
+.tasks-tab-btn.is-active {
+  background: var(--brand-gradient);
+  color: #ffffff;
+  box-shadow: var(--shadow-button);
+}
+
+.tasks-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.t-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.t-field label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.t-input,
+.t-select,
+.t-textarea {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+}
+
+.t-input:focus,
+.t-select:focus,
+.t-textarea:focus {
+  outline: none;
+  border-color: var(--text-accent);
+}
+
+.stu-view-panel,
+.tea-view-panel {
+  display: none;
+}
+
+.stu-view-panel.is-active,
+.tea-view-panel.is-active {
+  display: block;
+}
+
+.tasks-grid-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 18px;
+}
+
+.task-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.71rem;
+  font-weight: 800;
+  background: var(--brand-gradient-soft);
+  color: var(--text-accent);
+  border: 1px solid var(--border-subtle);
+}
+
+.task-pill--graded {
+  background: rgba(16, 185, 129, 0.14);
+  color: #10b981;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.task-pill--pending {
+  background: rgba(245, 158, 11, 0.14);
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.task-pill--priority {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.42);
+}
+
+.task-observation-box {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--brand-gradient-soft);
+  border-left: 3px solid var(--text-accent);
+  font-size: 0.83rem;
+  line-height: 1.48;
+}
+
+.task-priority-banner {
+  border-color: rgba(239, 68, 68, 0.48);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.11) 0%, rgba(14, 165, 233, 0.06) 100%);
+}
+
+.teacher-rows-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.teacher-student-row {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.teacher-student-row--priority {
+  border-color: rgba(239, 68, 68, 0.55);
+  box-shadow: 0 14px 34px -12px rgba(239, 68, 68, 0.25);
+}
+
+.task-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(6, 16, 29, 0.48);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.task-modal-backdrop.is-open {
+  display: flex;
+}
+
+.task-modal-card {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--bg-surface-elevated);
+}
+
+@media (max-width: 920px) {
+  .teacher-student-row,
+  .tasks-grid-list {
+    grid-template-columns: 1fr;
+  }
+  .tasks-topbar__inner,
+  .tasks-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
