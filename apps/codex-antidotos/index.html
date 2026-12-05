@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Codex Antídotos — Enciclopedia y Simulador Toxicológico | MCME Medical Courses</title>
+
+  <link rel="stylesheet" href="../../css/variables.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/base.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/buttons.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/sidebar.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/accordion.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/notifications.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/book-overlay.css?v=1.3.0" />
+  <link rel="stylesheet" href="../apps.css?v=1.3.0" />
+  <link rel="stylesheet" href="codex.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/responsive.css?v=1.3.0" />
+</head>
+<body data-page="apps" data-root-prefix="../../">
+  <div id="globalSidebarMount"></div>
+
+  <div class="app-shell">
+    <div class="apps-main">
+      <header class="apps-topbar">
+        <div class="apps-topbar__inner">
+          <div class="apps-topbar__left">
+            <a href="../../inicio/inicio.html" data-home-logo class="topbar-logo-home" title="Ir al Inicio">
+              <svg style="width: 92px; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
+                <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
+                <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
+                <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
+              </svg>
+            </a>
+
+            <div id="globalNotificationsMount"></div>
+
+            <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Abrir menú">
+              <span class="sidebar-trigger-btn__bars" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+              <span>Menú</span>
+              <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
+            </button>
+
+            <a href="../apps.html" class="btn btn--secondary btn--sm" style="text-decoration:none;">
+              ← Catálogo Apps
+            </a>
+          </div>
+
+          <div class="apps-topbar__right">
+            <button type="button" id="saveCodexToNoteBtn" class="btn btn--primary btn--sm">
+              📝 Guardar antídoto / caso en Nota
+            </button>
+            <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
+              <span id="themeIcon" aria-hidden="true">🌙</span>
+              <span id="themeLabel">Modo oscuro</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="apps-content">
+        <div id="codexToast" class="alert-banner" role="status" aria-live="polite"></div>
+
+        <!-- BANNER SI VIENE VINCULANDO UNA NOTA DE LIBRERÍA -->
+        <div id="activeNoteLinkBanner" class="note-bridge-banner">
+          <div>
+            <strong style="font-size: 0.9rem; color: var(--text-accent);">🔗 Vinculación activa con Nota de Librería</strong>
+            <p id="activeNoteLinkDesc" style="font-size: 0.8rem; color: var(--text-secondary);"></p>
+          </div>
+          <button type="button" id="cancelNoteLinkBridgeBtn" class="btn btn--secondary btn--sm">
+            Cancelar y volver al libro
+          </button>
+        </div>
+
+        <!-- CABECERA Y PESTAÑAS INTERNAS DE CODEX ANTÍDOTOS -->
+        <section class="app-stage-card">
+          <div class="apps-hero-header">
+            <div>
+              <span class="apps-eyebrow">🧪 Codex Antídotos · Farmacología de Urgencias y Toxicología</span>
+              <h1 class="apps-main-title">Enciclopedia Clínica de Antídotos, Calculadora y Simulador</h1>
+              <p class="apps-subtitle">
+                Consulta <strong id="totalAntidotesCountLabel">102</strong> agentes específicos y de rescate: nombres, composición bioquímica, cuándo usarlos y cuándo evitarlos, compatibilidad con alimentos y bebidas, cálculo exacto de dosis y simulación ramificada por paciente.
+              </p>
+            </div>
+
+            <div class="apps-mode-tabs" role="tablist">
+              <button type="button" class="apps-tab-pill is-active" data-codex-tab="encyclopedia">
+                📖 Enciclopedia y Dosis
+              </button>
+              <button type="button" class="apps-tab-pill" data-codex-tab="dosesim">
+                ⚖️ Simulador de Dosis en Paciente
+              </button>
+              <button type="button" class="apps-tab-pill" data-codex-tab="clinicalsim">
+                ⏱ Escenario Cronometrado (100+ Casos)
+              </button>
+              <button type="button" id="teacherAddAntidoteTabBtn" class="apps-tab-pill" data-codex-tab="teacher" style="display:none;">
+                👨‍⚕️ Alta Docente de Antídoto
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 1: ENCICLOPEDIA COMPLETA + CALCULADORA RÁPIDA DE DOSIS -->
+        <section id="codexTabEncyclopedia" class="codex-panel is-active">
+          <div class="subapp-split-layout">
+            <!-- BUSCADOR Y CATÁLOGO LATERAL -->
+            <aside class="app-stage-card codex-catalog-panel" aria-label="Catálogo de antídotos">
+              <div class="a-field">
+                <label for="antidoteSearchInput">Buscar por antídoto, comercial o agente tóxico</label>
+                <input
+                  type="search"
+                  id="antidoteSearchInput"
+                  class="a-input"
+                  placeholder="Ej. N-acetilcisteína, Naloxona, Paracetamol, Cianuro, Plomo, Warfarina..."
+                />
+              </div>
+
+              <div class="a-field">
+                <label for="antidoteCategorySelect">Familia terapéutica</label>
+                <select id="antidoteCategorySelect" class="a-select">
+                  <option value="all">Todas las categorías (100+ agentes)</option>
+                  <option value="Analgésicos, SNC y Psicotrópicos">🧠 Analgésicos, SNC y Psicotrópicos</option>
+                  <option value="Cardiovascular y Anticoagulantes">🫀 Cardiovascular y Reversión Hemostática</option>
+                  <option value="Tóxicos Celulares, Gases y Alcoholes">💨 Gases Asfixiantes y Alcoholes Tóxicos</option>
+                  <option value="Plaguicidas y Colinérgicos">🌿 Plaguicidas, Colinérgicos y Neurológicos</option>
+                  <option value="Quelantes de Metales y Radioisótopos">🧲 Quelantes de Metales Pesados y Radionúclidos</option>
+                  <option value="Metabólicos, Endocrinos y Quimioterapia">🧬 Metabólicos, Endocrinos y Rescate Oncológico</option>
+                  <option value="Descontaminación e Inmunoterapia / Antivenenos">🛡️ Descontaminación GI y Faboterápicos</option>
+                </select>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.76rem; color:var(--text-muted);">
+                <span id="filteredAntidotesCountLabel">Mostrando antídotos</span>
+                <span>Selecciona para ver ficha</span>
+              </div>
+
+              <div id="antidotesCatalogList" class="codex-list"></div>
+            </aside>
+
+            <!-- FICHA FARMACOLÓGICA PROFUNDA + CALCULADORA POSOLÓGICA -->
+            <div class="codex-detail-stack">
+              <div class="app-stage-card">
+                <div class="codex-header-row">
+                  <div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                      <span id="antCategoryBadge" class="case-chip">Categoría</span>
+                      <span id="antRouteBadge" class="codex-route-pill">Vía IV</span>
+                    </div>
+                    <h2 id="antGenericName" style="font-size:1.38rem; font-weight:800; margin-top:8px;">Cargando antídoto...</h2>
+                    <p id="antTradeAndAtc" style="font-size:0.86rem; color:var(--text-accent); font-weight:700; margin-top:2px;"></p>
+                  </div>
+
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" id="goToDoseSimBtn" class="btn btn--secondary btn--sm">
+                      ⚖️ Simular Dosis
+                    </button>
+                    <button type="button" id="goToClinicalSimBtn" class="btn btn--primary btn--sm">
+                      ▶ Caso Clínico de este Antídoto
+                    </button>
+                  </div>
+                </div>
+
+                <div class="clinical-result-box">
+                  <strong style="color:var(--text-accent);">🎯 Tóxico(s) Diana que Neutraliza o Revierte:</strong>
+                  <p id="antTargetToxins" style="margin-top:4px; font-weight:700;"></p>
+                </div>
+
+                <div class="codex-grid-two">
+                  <div class="codex-info-box">
+                    <span class="codex-info-box__label">🔬 De qué está hecho y Mecanismo Bioquímico</span>
+                    <p id="antCompositionMech"></p>
+                  </div>
+
+                  <div class="codex-info-box">
+                    <span class="codex-info-box__label">💉 Dosis Recomendadas (Carga y Mantenimiento)</span>
+                    <p id="antRecommendedDose"></p>
+                  </div>
+
+                  <div class="codex-info-box codex-info-box--ok">
+                    <span class="codex-info-box__label">✓ En qué casos USARLO (Indicaciones precisas)</span>
+                    <p id="antIndications"></p>
+                  </div>
+
+                  <div class="codex-info-box codex-info-box--danger">
+                    <span class="codex-info-box__label">✕ En qué casos NO USARLO (Contraindicaciones y Alertas)</span>
+                    <p id="antContraindications"></p>
+                  </div>
+
+                  <div class="codex-info-box">
+                    <span class="codex-info-box__label">🍽️ Relación con Ingesta de Alimentos</span>
+                    <p id="antFoodRules"></p>
+                  </div>
+
+                  <div class="codex-info-box">
+                    <span class="codex-info-box__label">🥤 Relación con Bebidas, Diluyentes e Hidratación</span>
+                    <p id="antDrinkRules"></p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CALCULADORA POSOLÓGICA INDIVIDUALIZADA -->
+              <div class="app-stage-card" id="codexDoseCalcSection">
+                <div>
+                  <span class="apps-eyebrow">Calculadora Posológica de Precisión</span>
+                  <h3 style="font-size:1.12rem; font-weight:800;">Calcular Dosis Exacta, Dilución y Velocidad de Administración</h3>
+                </div>
+
+                <div class="builder-four-col">
+                  <div class="a-field">
+                    <label for="cCalcWeight">Peso real / ideal (kg)</label>
+                    <input type="number" id="cCalcWeight" class="a-input" min="2" max="240" step="0.5" value="70" />
+                  </div>
+                  <div class="a-field">
+                    <label for="cCalcAge">Edad (años)</label>
+                    <input type="number" id="cCalcAge" class="a-input" min="0" max="115" value="35" />
+                  </div>
+                  <div class="a-field">
+                    <label for="cCalcSeverity">Severidad de la intoxicación</label>
+                    <select id="cCalcSeverity" class="a-select">
+                      <option value="mild">Leve / Profilaxis temprana</option>
+                      <option value="moderate" selected>Moderada / Sintomática activa</option>
+                      <option value="severe">Grave / Compromiso vital o masiva</option>
+                    </select>
+                  </div>
+                  <div class="a-field">
+                    <label for="cCalcRenal">Función renal estimada (TFG)</label>
+                    <select id="cCalcRenal" class="a-select">
+                      <option value="normal" selected>Normal (≥ 60 mL/min)</option>
+                      <option value="impaired">Disminuida (15–59 mL/min)</option>
+                      <option value="failure">Falla renal / Anuria (&lt; 15 mL/min)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="codexCalcResultBox" class="clinical-result-box"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 2: SIMULADOR INTERACTIVO DE DOSIS Y DESENLACES FARMACODINÁMICOS -->
+        <section id="codexTabDoseSim" class="codex-panel">
+          <div class="app-stage-card">
+            <div>
+              <span class="apps-eyebrow">⚖️ Laboratorio de Simulación Posológica</span>
+              <h2 style="font-size:1.24rem; font-weight:800;">Simular Administración de Dosis en Paciente y Evaluar Desenlace</h2>
+              <p style="font-size:0.85rem; color:var(--text-secondary);">
+                Configura los datos del paciente, la ingesta concomitante de alimentos/bebidas y la dosis que planeas administrar para observar qué escenario fisiopatológico desencadenas (resolución óptima, infradosificación con rebote tóxico o toxicidad iatrogénica por sobredosis/vía incorrecta).
+              </p>
+            </div>
+
+            <div class="builder-four-col">
+              <div class="a-field">
+                <label for="simPatientWeight">Peso del paciente (kg)</label>
+                <input type="number" id="simPatientWeight" class="a-input" min="3" max="220" value="68" />
+              </div>
+              <div class="a-field">
+                <label for="simPatientAge">Edad (años)</label>
+                <input type="number" id="simPatientAge" class="a-input" min="0" max="110" value="29" />
+              </div>
+              <div class="a-field">
+                <label for="simChosenDoseMg">Dosis de carga que administras (<span id="simDoseUnitLabel">mg</span>)</label>
+                <input type="number" id="simChosenDoseMg" class="a-input" step="0.01" value="100" />
+              </div>
+              <div class="a-field">
+                <label for="simFoodState">Estado prandial / Bebidas concomitantes</label>
+                <select id="simFoodState" class="a-select">
+                  <option value="fasting_proper">Ayuno / Diluyente IV recomendado</option>
+                  <option value="heavy_meal_dairy">Con comida copiosa / lácteos recientes</option>
+                  <option value="alcohol_present">Con ingesta concomitante de alcohol etílico</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <span id="simTargetRefHint" style="font-size:0.81rem; color:var(--text-muted);"></span>
+              <button type="button" id="runDoseOutcomeSimBtn" class="btn btn--primary">
+                ▶ Ejecutar Simulación Farmacodinámica
+              </button>
+            </div>
+
+            <div id="doseSimOutcomeStage" style="display:none;" class="codex-outcome-card"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 3: 100+ CASOS PRECARGADOS Y MOTOR CRONOMETRADO CON RAMAS -->
+        <section id="codexTabClinicalSim" class="codex-panel">
+          <div class="app-stage-card">
+            <div class="case-lib-toolbar">
+              <div class="a-field" style="flex:1; min-width:240px;">
+                <label for="codexPresetCaseSelect">Seleccionar de los 102+ Casos Toxicológicos Precargados o de la Comunidad</label>
+                <select id="codexPresetCaseSelect" class="a-select"></select>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input type="file" id="codexImportCaseInput" accept=".json,application/json" style="display:none;" />
+                <button type="button" id="codexImportCaseBtn" class="btn btn--secondary btn--sm">📥 Cargar .JSON</button>
+                <button type="button" id="loadSelectedCodexCaseBtn" class="btn btn--primary btn--sm">▶ Cargar Caso Seleccionado</button>
+              </div>
+            </div>
+
+            <div id="codexClinicalSimMount"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 4: ALTA DOCENTE DE NUEVO ANTÍDOTO (EXCLUSIVO MAESTROS) -->
+        <section id="codexTabTeacher" class="codex-panel">
+          <form id="teacherAntidoteForm" class="app-stage-card" novalidate>
+            <div>
+              <span class="apps-eyebrow">👨‍⚕️ Panel Exclusivo de Catedrático</span>
+              <h2 style="font-size:1.22rem; font-weight:800;">Incorporar Nuevo Antídoto o Agente de Rescate al Codex</h2>
+              <p style="font-size:0.84rem; color:var(--text-secondary);">
+                El antídoto quedará disponible de inmediato en la enciclopedia, en la calculadora posológica y en los 100+ escenarios simulados.
+              </p>
+            </div>
+
+            <div class="builder-two-col">
+              <div class="a-field">
+                <label for="taGeneric">Nombre genérico oficial *</label>
+                <input type="text" id="taGeneric" class="a-input" placeholder="Ej. Silibinina intravenosa" required />
+              </div>
+              <div class="a-field">
+                <label for="taTrade">Nombres comerciales y código ATC *</label>
+                <input type="text" id="taTrade" class="a-input" placeholder="Ej. Legalon SIL · ATC: A05BA03" required />
+              </div>
+              <div class="a-field">
+                <label for="taCategory">Categoría terapéutica *</label>
+                <select id="taCategory" class="a-select">
+                  <option value="Analgésicos, SNC y Psicotrópicos">Analgésicos, SNC y Psicotrópicos</option>
+                  <option value="Cardiovascular y Anticoagulantes">Cardiovascular y Anticoagulantes</option>
+                  <option value="Tóxicos Celulares, Gases y Alcoholes">Tóxicos Celulares, Gases y Alcoholes</option>
+                  <option value="Plaguicidas y Colinérgicos">Plaguicidas y Colinérgicos</option>
+                  <option value="Quelantes de Metales y Radioisótopos">Quelantes de Metales y Radioisótopos</option>
+                  <option value="Metabólicos, Endocrinos y Quimioterapia">Metabólicos, Endocrinos y Quimioterapia</option>
+                  <option value="Descontaminación e Inmunoterapia / Antivenenos">Descontaminación e Inmunoterapia / Antivenenos</option>
+                </select>
+              </div>
+              <div class="a-field">
+                <label for="taToxins">Agente(s) tóxico(s) que neutraliza *</label>
+                <input type="text" id="taToxins" class="a-input" placeholder="Ej. Amatoxinas de Amanita phalloides" required />
+              </div>
+            </div>
+
+            <div class="builder-four-col">
+              <div class="a-field">
+                <label for="taRoute">Vía de administración</label>
+                <input type="text" id="taRoute" class="a-input" value="IV infusión" />
+              </div>
+              <div class="a-field">
+                <label for="taDoseNum">Dosis base numérica</label>
+                <input type="number" id="taDoseNum" class="a-input" step="0.01" value="5" />
+              </div>
+              <div class="a-field">
+                <label for="taUnit">Unidad de cálculo</label>
+                <select id="taUnit" class="a-select">
+                  <option value="mg/kg">mg/kg (por peso)</option>
+                  <option value="mg_fixed">mg fijos</option>
+                  <option value="mcg/kg">mcg/kg (por peso)</option>
+                  <option value="vials">viales / ampollas</option>
+                </select>
+              </div>
+              <div class="a-field">
+                <label for="taMaxSingle">Tope máximo carga (0 = sin tope)</label>
+                <input type="number" id="taMaxSingle" class="a-input" step="0.1" value="0" />
+              </div>
+            </div>
+
+            <div class="builder-two-col">
+              <div class="a-field">
+                <label for="taComposition">De qué está hecho y mecanismo de acción *</label>
+                <textarea id="taComposition" class="a-textarea" rows="2" placeholder="Origen químico/biológico y acción sobre receptores o enzimas..." required></textarea>
+              </div>
+              <div class="a-field">
+                <label for="taDoseText">Esquema completo de dosificación *</label>
+                <textarea id="taDoseText" class="a-textarea" rows="2" placeholder="Carga inicial, dilución y mantenimiento..." required></textarea>
+              </div>
+              <div class="a-field">
+                <label for="taIndications">En qué casos USARLO *</label>
+                <textarea id="taIndications" class="a-textarea" rows="2" required></textarea>
+              </div>
+              <div class="a-field">
+                <label for="taContra">En qué casos NO USARLO *</label>
+                <textarea id="taContra" class="a-textarea" rows="2" required></textarea>
+              </div>
+              <div class="a-field">
+                <label for="taFood">Compatibilidad con alimentos *</label>
+                <input type="text" id="taFood" class="a-input" value="Uso parenteral independiente de alimentos; mantener ayuno si hay riesgo de broncoaspiración." required />
+              </div>
+              <div class="a-field">
+                <label for="taDrinks">Compatibilidad con bebidas y diluyentes *</label>
+                <input type="text" id="taDrinks" class="a-input" value="Diluir en SSN 0.9% o SG 5%; evitar alcohol estricto." required />
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="submit" class="btn btn--primary">
+                + Guardar Nuevo Antídoto en el Codex
+              </button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../../js/responsive-device.js?v=1.3.0"></script>
+  <script src="../../js/theme.js?v=1.3.0"></script>
+  <script src="../../js/users-mock.js?v=1.3.0"></script>
+  <script src="../../js/academic-store.js?v=1.3.0"></script>
+  <script src="../../js/library-store.js?v=1.3.0"></script>
+  <script src="../../js/app-bridge.js?v=1.3.0"></script>
+  <script src="../../js/case-library-store.js?v=1.3.0"></script>
+  <script src="../../js/clinical-sim-engine.js?v=1.3.0"></script>
+  <script src="../../js/book-overlay.js?v=1.3.0"></script>
+  <script src="../../js/notifications.js?v=1.3.0"></script>
+  <script src="../../js/sidebar.js?v=1.3.0"></script>
+  <script src="codex-data.js?v=1.3.0"></script>
+  <script src="codex.js?v=1.3.0"></script>
+</body>
+</html>

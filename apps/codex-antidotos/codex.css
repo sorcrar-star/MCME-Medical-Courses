@@ -1,0 +1,158 @@
+/* ==========================================================================
+   MCME Medical Courses - Estilos de Codex Antídotos
+   Archivo: apps/codex-antidotos/codex.css
+   Versión: v1.3.0
+   ========================================================================== */
+
+.codex-panel {
+  display: none;
+}
+
+.codex-panel.is-active {
+  display: block;
+  animation: fadeAppsPanel 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.subapp-split-layout {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.codex-catalog-panel {
+  position: sticky;
+  top: 82px;
+  max-height: calc(100vh - 106px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.codex-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-right: 4px;
+  flex: 1;
+  max-height: 540px;
+}
+
+.codex-item-btn {
+  width: 100%;
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.codex-item-btn:hover {
+  transform: translateX(3px);
+  border-color: var(--border-strong);
+}
+
+.codex-item-btn.is-selected {
+  background: var(--brand-gradient-soft);
+  border-color: var(--text-accent);
+  box-shadow: 0 8px 20px -8px rgba(14, 165, 233, 0.35);
+}
+
+.codex-detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.codex-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.codex-route-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.codex-grid-two {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.codex-info-box {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.codex-info-box--ok {
+  border-color: rgba(16, 185, 129, 0.32);
+}
+
+.codex-info-box--danger {
+  border-color: rgba(239, 68, 68, 0.32);
+}
+
+.codex-info-box__label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-accent);
+}
+
+.codex-info-box--ok .codex-info-box__label {
+  color: #10b981;
+}
+
+.codex-info-box--danger .codex-info-box__label {
+  color: #ef4444;
+}
+
+.codex-outcome-card {
+  padding: 18px 20px;
+  border-radius: 18px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.87rem;
+  line-height: 1.52;
+}
+
+@media (max-width: 1020px) {
+  .subapp-split-layout {
+    grid-template-columns: 1fr;
+  }
+  .codex-catalog-panel {
+    position: static;
+    max-height: none;
+  }
+  .codex-list {
+    max-height: 260px;
+  }
+  .codex-grid-two {
+    grid-template-columns: 1fr;
+  }
+}
