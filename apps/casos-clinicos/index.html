@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MCME Clinical Sim — Enciclopedia de 300+ Casos Clínicos | MCME Medical Courses</title>
+
+  <link rel="stylesheet" href="../../css/variables.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/base.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/buttons.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/sidebar.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/accordion.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/notifications.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/book-overlay.css?v=1.3.0" />
+  <link rel="stylesheet" href="../apps.css?v=1.3.0" />
+  <link rel="stylesheet" href="casos.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/responsive.css?v=1.3.0" />
+</head>
+<body data-page="apps" data-root-prefix="../../">
+  <div id="globalSidebarMount"></div>
+
+  <div class="app-shell">
+    <div class="apps-main">
+      <header class="apps-topbar">
+        <div class="apps-topbar__inner">
+          <div class="apps-topbar__left">
+            <a href="../../inicio/inicio.html" data-home-logo class="topbar-logo-home" title="Ir al Inicio">
+              <svg style="width: 92px; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
+                <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
+                <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
+                <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
+              </svg>
+            </a>
+
+            <div id="globalNotificationsMount"></div>
+
+            <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Abrir menú">
+              <span class="sidebar-trigger-btn__bars" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+              <span>Menú</span>
+              <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
+            </button>
+
+            <a href="../apps.html" class="btn btn--secondary btn--sm" style="text-decoration:none;">
+              ← Catálogo Apps
+            </a>
+          </div>
+
+          <div class="apps-topbar__right">
+            <button type="button" id="saveClinSimToNoteBtn" class="btn btn--primary btn--sm">
+              📝 Guardar caso en Nota
+            </button>
+            <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
+              <span id="themeIcon" aria-hidden="true">🌙</span>
+              <span id="themeLabel">Modo oscuro</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="apps-content">
+        <div id="clinsimToast" class="alert-banner" role="status" aria-live="polite"></div>
+
+        <!-- BANNER SI VIENE VINCULANDO UNA NOTA DE LIBRERÍA -->
+        <div id="activeNoteLinkBanner" class="note-bridge-banner">
+          <div>
+            <strong style="font-size: 0.9rem; color: var(--text-accent);">🔗 Vinculación activa con Nota de Librería</strong>
+            <p id="activeNoteLinkDesc" style="font-size: 0.8rem; color: var(--text-secondary);"></p>
+          </div>
+          <button type="button" id="cancelNoteLinkBridgeBtn" class="btn btn--secondary btn--sm">
+            Cancelar y volver al libro
+          </button>
+        </div>
+
+        <!-- CABECERA Y PESTAÑAS INTERNAS -->
+        <section class="app-stage-card">
+          <div class="apps-hero-header">
+            <div>
+              <span class="apps-eyebrow">🩺 MCME Clinical Sim · Entrenamiento Diagnóstico y Terapéutico Basado en Evidencia</span>
+              <h1 class="apps-main-title">Enciclopedia y Estación de Simulación de Casos Clínicos Reales</h1>
+              <p class="apps-subtitle">
+                Explora <strong id="totalClinicalCasesBadge">300</strong> escenarios clínicos estructurados en 12 especialidades médicas. Analiza presentación, síndrome cardinal, diferenciales y entra a la Estación de Guardia para tomar decisiones cronometradas con repercusión fisiológica real.
+              </p>
+            </div>
+
+            <div class="apps-mode-tabs" role="tablist">
+              <button type="button" class="apps-tab-pill is-active" data-csim-tab="encyclopedia">
+                📚 Enciclopedia (300+ Casos)
+              </button>
+              <button type="button" class="apps-tab-pill" data-csim-tab="ward">
+                🏥 Estación de Guardia (Simulación)
+              </button>
+              <button type="button" class="apps-tab-pill" data-csim-tab="community">
+                🗂️ Casos de la Comunidad
+              </button>
+              <button type="button" id="teacherAddCaseTabBtn" class="apps-tab-pill" data-csim-tab="teacher" style="display:none;">
+                👨‍⚕️ Alta Docente de Caso
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 1: ENCICLOPEDIA DIAGNÓSTICA DE 300+ CASOS -->
+        <section id="csimTabEncyclopedia" class="csim-panel is-active">
+          <div class="subapp-split-layout">
+            <!-- BUSCADOR Y FILTROS POR LAS 12 ESPECIALIDADES -->
+            <aside class="app-stage-card csim-catalog-panel" aria-label="Índice de 300 casos">
+              <div class="a-field">
+                <label for="csimSearchInput">Buscar por diagnóstico, síntoma o estudio clave</label>
+                <input
+                  type="search"
+                  id="csimSearchInput"
+                  class="a-input"
+                  placeholder="Ej. IAMCEST, TEP, Cetoacidosis, Meningitis, Preeclampsia, Sepsis..."
+                />
+              </div>
+
+              <div class="a-field">
+                <label for="csimSpecialtySelect">Especialidad médica (12 áreas · 25 casos c/u)</label>
+                <select id="csimSpecialtySelect" class="a-select">
+                  <option value="all">Todas las especialidades (300+ casos)</option>
+                  <option value="Cardiología">🫀 Cardiología (25)</option>
+                  <option value="Neumología">🫁 Neumología (25)</option>
+                  <option value="Neurología">🧠 Neurología (25)</option>
+                  <option value="Urgencias y Trauma">🚑 Urgencias y Trauma (25)</option>
+                  <option value="Endocrinología">🧬 Endocrinología (25)</option>
+                  <option value="Gastroenterología">🩺 Gastroenterología y Hepatología (25)</option>
+                  <option value="Nefrología y Medio Interno">💧 Nefrología y Medio Interno (25)</option>
+                  <option value="Infectología">🦠 Infectología (25)</option>
+                  <option value="Pediatría">👶 Pediatría (25)</option>
+                  <option value="Ginecología y Obstetricia">🤰 Ginecología y Obstetricia (25)</option>
+                  <option value="Hematología y Oncología">🩸 Hematología y Oncología (25)</option>
+                  <option value="Medicina Interna y Reumatología">🔬 Medicina Interna y Reumatología (25)</option>
+                </select>
+              </div>
+
+              <div class="a-field">
+                <label for="csimUrgencySelect">Nivel de prioridad clínica</label>
+                <select id="csimUrgencySelect" class="a-select">
+                  <option value="all">Todas las prioridades</option>
+                  <option value="Emergencia Vital (Código Rojo)">🔴 Emergencia Vital (Código Rojo)</option>
+                  <option value="Urgencia Alta (Código Naranja)">🟠 Urgencia Alta (Código Naranja)</option>
+                  <option value="Hospitalización / Estudio Dirigido">🔵 Hospitalización / Estudio Dirigido</option>
+                </select>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; color:var(--text-muted);">
+                <span id="filteredCasesCountLabel">Mostrando 300 casos</span>
+                <span>Clic para abrir expediente</span>
+              </div>
+
+              <div id="csimCatalogList" class="csim-list"></div>
+            </aside>
+
+            <!-- FICHA ENCICLOPÉDICA DIAGNÓSTICA Y BOTÓN DE ENTRADA A LA GUARDIA -->
+            <div class="csim-detail-stack">
+              <div class="app-stage-card">
+                <div class="csim-case-header">
+                  <div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                      <span id="caseSpecBadge" class="case-chip">Especialidad</span>
+                      <span id="casePriorityBadge" class="csim-triage-pill">Prioridad</span>
+                      <span id="caseCodeBadge" style="font-size:0.74rem; color:var(--text-muted); font-weight:700;">#001</span>
+                    </div>
+                    <h2 id="caseTitleHeading" style="font-size:1.36rem; font-weight:800; margin-top:8px;">Cargando caso clínico...</h2>
+                    <p id="casePatientProfileLine" style="font-size:0.86rem; color:var(--text-accent); font-weight:700; margin-top:3px;"></p>
+                  </div>
+
+                  <button type="button" id="enterWardSimBtn" class="btn btn--primary">
+                    🏥 Entrar a Estación de Guardia (Simular) →
+                  </button>
+                </div>
+
+                <div class="clinical-result-box">
+                  <strong style="color:var(--text-accent);">📋 Motivo de Ingreso, Hora de Llegada y Exploración Física:</strong>
+                  <p id="casePresentationText" style="margin-top:5px;"></p>
+                </div>
+
+                <div class="csim-encyclopedia-grid">
+                  <div class="csim-info-card">
+                    <span class="csim-info-card__label">🔬 Hallazgos Paraclínicos, Imagen y Biomarcadores Clave</span>
+                    <p id="caseWorkupText"></p>
+                  </div>
+
+                  <div class="csim-info-card">
+                    <span class="csim-info-card__label">🧭 Diagnóstico Definitivo y Diferenciales Críticos</span>
+                    <p id="caseDifferentialsText"></p>
+                  </div>
+
+                  <div class="csim-info-card csim-info-card--ok">
+                    <span class="csim-info-card__label">✓ Tratamiento de Primera Línea Basado en Guías</span>
+                    <p id="caseFirstLineText"></p>
+                  </div>
+
+                  <div class="csim-info-card csim-info-card--danger">
+                    <span class="csim-info-card__label">✕ Errores Médicos Frecuentes / Contraindicaciones</span>
+                    <p id="casePitfallsText"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 2: ESTACIÓN DE GUARDIA Y SALA DE CHOQUE (PANEL INMERSIVO CLÍNICO-EDUCATIVO) -->
+        <section id="csimTabWard" class="csim-panel">
+          <div class="csim-ward-cockpit sim-panel-card">
+            <div class="csim-ward-topbar">
+              <div>
+                <span class="csim-ward-tag">ESTACIÓN CLÍNICA FORMATIVA · MONITORIZACIÓN CONTINUA EN TIEMPO REAL</span>
+                <h2 id="wardCaseTitle" style="font-size:1.2rem; font-weight:800; color:#f8fafc; margin-top:3px;">Caso activo</h2>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" id="wardOrderLabsBtn" class="csim-console-btn">🧪 Consultar Gabinete / Labs</button>
+                <button type="button" id="wardBackToEncyclopediaBtn" class="csim-console-btn">📖 Ver Perla Teórica</button>
+              </div>
+            </div>
+
+            <!-- TRAZADO ELECTROCARDIOGRÁFICO / TELEMETRÍA EN TIEMPO REAL -->
+            <div class="csim-telemetry-strip">
+              <div class="csim-ecg-wave-box">
+                <span class="csim-ecg-label">DERIVACIÓN DII · TELEMETRÍA CONTINUA (25 mm/s)</span>
+                <svg class="csim-ecg-svg" viewBox="0 0 600 70" preserveAspectRatio="none" aria-hidden="true">
+                  <path
+                    class="csim-ecg-path"
+                    d="M0,38 L45,38 L54,30 L62,38 L74,38 L80,44 L88,8 L96,60 L104,38 L122,38 L136,24 L152,38 L210,38 L219,30 L227,38 L239,38 L245,44 L253,8 L261,60 L269,38 L287,38 L301,24 L317,38 L375,38 L384,30 L392,38 L404,38 L410,44 L418,8 L426,60 L434,38 L452,38 L466,24 L482,38 L600,38"
+                    fill="none"
+                    stroke="#4ade80"
+                    stroke-width="2.4"
+                  />
+                </svg>
+              </div>
+              <div id="wardLabsDrawer" class="csim-labs-readout">
+                <strong>Reporte rápido de ingreso:</strong> Pulsa "Consultar Gabinete / Labs" para revisar paraclínicos dirigidos durante la toma de decisiones.
+              </div>
+            </div>
+
+            <!-- MONTAJE DEL MOTOR CRONOMETRADO CON RAMAS -->
+            <div id="csimWardSimulatorMount"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 3: PRE-CASOS DE LA COMUNIDAD E IMPORTACIÓN JSON -->
+        <section id="csimTabCommunity" class="csim-panel">
+          <div class="app-stage-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <span class="apps-eyebrow">Aprendizaje Colaborativo Alumno-Docente</span>
+                <h3 style="font-size:1.15rem; font-weight:800;">Pre-Casos Clínicos Personalizados y Descargables</h3>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input type="file" id="csimImportJsonInput" accept=".json,application/json" style="display:none;" />
+                <button type="button" id="csimImportJsonBtn" class="btn btn--secondary btn--sm">📥 Importar .JSON</button>
+                <a href="../apps.html?tab=builder" class="btn btn--primary btn--sm" style="text-decoration:none;">+ Crear Pre-Caso en Constructor</a>
+              </div>
+            </div>
+
+            <div id="csimCommunityList" class="case-lib-grid"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 4: ALTA DOCENTE DE NUEVO CASO ENCICLOPÉDICO (SOLO MAESTROS) -->
+        <section id="csimTabTeacher" class="csim-panel">
+          <form id="teacherClinicalCaseForm" class="app-stage-card" novalidate>
+            <div>
+              <span class="apps-eyebrow">👨‍⚕️ Panel Exclusivo de Catedrático</span>
+              <h2 style="font-size:1.22rem; font-weight:800;">Incorporar Nuevo Caso Clínico a la Enciclopedia Oficial</h2>
+            </div>
+
+            <div class="builder-two-col">
+              <div class="a-field">
+                <label for="tcTitle">Diagnóstico / Título del caso clínico *</label>
+                <input type="text" id="tcTitle" class="a-input" placeholder="Ej. Taponamiento cardíaco subagudo urémico" required />
+              </div>
+              <div class="a-field">
+                <label for="tcSpecialty">Especialidad médica *</label>
+                <select id="tcSpecialty" class="a-select">
+                  <option value="Cardiología">Cardiología</option>
+                  <option value="Neumología">Neumología</option>
+                  <option value="Neurología">Neurología</option>
+                  <option value="Urgencias y Trauma">Urgencias y Trauma</option>
+                  <option value="Endocrinología">Endocrinología</option>
+                  <option value="Gastroenterología">Gastroenterología</option>
+                  <option value="Nefrología y Medio Interno">Nefrología y Medio Interno</option>
+                  <option value="Infectología">Infectología</option>
+                  <option value="Pediatría">Pediatría</option>
+                  <option value="Ginecología y Obstetricia">Ginecología y Obstetricia</option>
+                  <option value="Hematología y Oncología">Hematología y Oncología</option>
+                  <option value="Medicina Interna y Reumatología">Medicina Interna y Reumatología</option>
+                </select>
+              </div>
+              <div class="a-field">
+                <label for="tcUrgency">Prioridad clínica *</label>
+                <select id="tcUrgency" class="a-select">
+                  <option value="Emergencia Vital (Código Rojo)">Emergencia Vital (Código Rojo)</option>
+                  <option value="Urgencia Alta (Código Naranja)">Urgencia Alta (Código Naranja)</option>
+                  <option value="Hospitalización / Estudio Dirigido">Hospitalización / Estudio Dirigido</option>
+                </select>
+              </div>
+              <div class="a-field">
+                <label for="tcPatientLine">Perfil del paciente y hora de llegada *</label>
+                <input type="text" id="tcPatientLine" class="a-input" value="Masculino, 54 años, 78 kg · Ingreso 03:20 h" required />
+              </div>
+            </div>
+
+            <div class="builder-two-col">
+              <div class="a-field">
+                <label for="tcPresentation">Cuadro clínico y exploración física *</label>
+                <textarea id="tcPresentation" class="a-textarea" rows="2" required></textarea>
+              </div>
+              <div class="a-field">
+                <label for="tcWorkup">Laboratorios, imagen y hallazgos diagnósticos *</label>
+                <textarea id="tcWorkup" class="a-textarea" rows="2" required></textarea>
+              </div>
+              <div class="a-field">
+                <label for="tcFirstLine">Conducta médica óptima (1ª línea) *</label>
+                <textarea id="tcFirstLine" class="a-textarea" rows="2" required></textarea>
+              </div>
+              <div class="a-field">
+                <label for="tcPitfalls">Conducta contraindicada / error crítico *</label>
+                <textarea id="tcPitfalls" class="a-textarea" rows="2" required></textarea>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="submit" class="btn btn--primary">+ Guardar Caso en la Enciclopedia</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../../js/responsive-device.js?v=1.3.0"></script>
+  <script src="../../js/theme.js?v=1.3.0"></script>
+  <script src="../../js/users-mock.js?v=1.3.0"></script>
+  <script src="../../js/academic-store.js?v=1.3.0"></script>
+  <script src="../../js/library-store.js?v=1.3.0"></script>
+  <script src="../../js/app-bridge.js?v=1.3.0"></script>
+  <script src="../../js/case-library-store.js?v=1.3.0"></script>
+  <script src="../../js/clinical-sim-engine.js?v=1.3.0"></script>
+  <script src="../../js/book-overlay.js?v=1.3.0"></script>
+  <script src="../../js/notifications.js?v=1.3.0"></script>
+  <script src="../../js/sidebar.js?v=1.3.0"></script>
+  <script src="casos-data.js?v=1.3.0"></script>
+  <script src="casos.js?v=1.3.0"></script>
+</body>
+</html>
