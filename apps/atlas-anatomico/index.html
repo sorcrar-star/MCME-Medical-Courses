@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Atlas Anatómico Interactivo y Correlación Quirúrgica | MCME Medical Courses</title>
+
+  <link rel="stylesheet" href="../../css/variables.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/base.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/buttons.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/sidebar.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/accordion.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/notifications.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/book-overlay.css?v=1.3.0" />
+  <link rel="stylesheet" href="../apps.css?v=1.3.0" />
+  <link rel="stylesheet" href="atlas.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/responsive.css?v=1.3.0" />
+</head>
+<body data-page="apps" data-root-prefix="../../">
+  <div id="globalSidebarMount"></div>
+
+  <div class="app-shell">
+    <div class="apps-main">
+      <header class="apps-topbar">
+        <div class="apps-topbar__inner">
+          <div class="apps-topbar__left">
+            <a href="../../inicio/inicio.html" data-home-logo class="topbar-logo-home" title="Ir al Inicio">
+              <svg style="width: 92px; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
+                <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
+                <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
+                <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
+              </svg>
+            </a>
+
+            <div id="globalNotificationsMount"></div>
+
+            <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Abrir menú">
+              <span class="sidebar-trigger-btn__bars" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+              <span>Menú</span>
+              <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
+            </button>
+
+            <a href="../apps.html" class="btn btn--secondary btn--sm" style="text-decoration:none;">
+              ← Catálogo Apps
+            </a>
+          </div>
+
+          <div class="apps-topbar__right">
+            <button type="button" id="saveAtlasToNoteBtn" class="btn btn--primary btn--sm">
+              📝 Guardar región / caso en Nota
+            </button>
+            <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
+              <span id="themeIcon" aria-hidden="true">🌙</span>
+              <span id="themeLabel">Modo oscuro</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="apps-content">
+        <div id="atlasToast" class="alert-banner" role="status" aria-live="polite"></div>
+
+        <!-- BANNER SI VIENE VINCULANDO UNA NOTA DE LIBRERÍA -->
+        <div id="activeNoteLinkBanner" class="note-bridge-banner">
+          <div>
+            <strong style="font-size: 0.9rem; color: var(--text-accent);">🔗 Vinculación activa con Nota de Librería</strong>
+            <p id="activeNoteLinkDesc" style="font-size: 0.8rem; color: var(--text-secondary);"></p>
+          </div>
+          <button type="button" id="cancelNoteLinkBridgeBtn" class="btn btn--secondary btn--sm">
+            Cancelar y volver al libro
+          </button>
+        </div>
+
+        <!-- CABECERA Y PESTAÑAS INTERNAS -->
+        <section class="app-stage-card">
+          <div class="apps-hero-header">
+            <div>
+              <span class="apps-eyebrow">🫀 Atlas Anatómico Interactivo · Disección por Planos y Abordajes Quirúrgicos</span>
+              <h1 class="apps-main-title">Mesa Virtual de Anatomía Clínica, Topográfica y Quirúrgica</h1>
+              <p class="apps-subtitle">
+                Explora <strong id="totalStructuresBadge">60</strong> regiones anatómicas y abordajes críticos con disección interactiva por capas (superficial a profundo), irrigación, inervación, referencias de punción segura y simulador cronometrado de procedimientos.
+              </p>
+            </div>
+
+            <div class="apps-mode-tabs" role="tablist">
+              <button type="button" class="apps-tab-pill is-active" data-atlas-tab="dissector">
+                🔪 Mesa de Disección 3D / Capas
+              </button>
+              <button type="button" class="apps-tab-pill" data-atlas-tab="simulator">
+                ⏱ Simulador de Abordaje Quirúrgico
+              </button>
+              <button type="button" class="apps-tab-pill" data-atlas-tab="community">
+                🗂️ Pre-Casos Anatómicos
+              </button>
+              <button type="button" id="teacherAddAnatomyTabBtn" class="apps-tab-pill" data-atlas-tab="teacher" style="display:none;">
+                👨‍⚕️ Alta Docente de Región
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 1: MESA DE DISECCIÓN POR PLANOS + CORRELACIÓN CLÍNICO-QUIRÚRGICA -->
+        <section id="atlasTabDissector" class="atlas-panel is-active">
+          <div class="subapp-split-layout">
+            <!-- CATÁLOGO LATERAL DE SISTEMAS Y REGIONES -->
+            <aside class="app-stage-card atlas-catalog-panel" aria-label="Índice anatómico">
+              <div class="a-field">
+                <label for="atlasSearchInput">Buscar estructura, nervio, arteria, triángulo o abordaje</label>
+                <input
+                  type="search"
+                  id="atlasSearchInput"
+                  class="a-input"
+                  placeholder="Ej. Polígono de Willis, Plexo braquial, Calot, Punción lumbar..."
+                />
+              </div>
+
+              <div class="a-field">
+                <label for="atlasSystemSelect">Sistema / Región topográfica</label>
+                <select id="atlasSystemSelect" class="a-select">
+                  <option value="all">Todos los sistemas (60 regiones clave)</option>
+                  <option value="Cabeza, Cuello y Neuroanatomía">🧠 Cabeza, Cuello y Neuroanatomía (10)</option>
+                  <option value="Tórax, Corazón y Mediastino">🫁 Tórax, Corazón y Mediastino (10)</option>
+                  <option value="Abdomen y Vías Hepatobiliares">🩺 Abdomen y Vías Hepatobiliares (10)</option>
+                  <option value="Retroperitoneo, Pelvis y Periné">💧 Retroperitoneo, Pelvis y Periné (10)</option>
+                  <option value="Miembro Superior y Plexo Braquial">🦾 Miembro Superior y Plexo Braquial (10)</option>
+                  <option value="Miembro Inferior y Plexo Lumbosacro">🦵 Miembro Inferior y Plexo Lumbosacro (10)</option>
+                </select>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; color:var(--text-muted);">
+                <span id="filteredAtlasCountLabel">Mostrando regiones</span>
+                <span>Selecciona para disecar</span>
+              </div>
+
+              <div id="atlasCatalogList" class="atlas-list"></div>
+            </aside>
+
+            <!-- VISOR MULTICAPA 3D Y CORRELACIÓN QUIRÚRGICA -->
+            <div class="atlas-detail-stack">
+              <div class="app-stage-card">
+                <div class="atlas-header-row">
+                  <div>
+                    <span id="atSystemBadge" class="case-chip">Sistema</span>
+                    <h2 id="atStructureName" style="font-size:1.36rem; font-weight:800; margin-top:6px;">Cargando región...</h2>
+                    <p id="atLatinName" style="font-style:italic; font-size:0.9rem; color:var(--text-accent); font-weight:600;"></p>
+                  </div>
+                  <button type="button" id="simulateSurgicalApproachBtn" class="btn btn--primary btn--sm">
+                    ▶ Simular Abordaje / Lesión de esta Región
+                  </button>
+                </div>
+
+                <!-- CONTROLES INTERACTIVOS DE CAPAS DE DISECCIÓN -->
+                <div class="atlas-layer-toggles" role="group" aria-label="Control de planos anatómicos">
+                  <button type="button" class="atlas-layer-chip is-on" data-toggle-layer="superficial">
+                    1. Plano Superficial / Fascial
+                  </button>
+                  <button type="button" class="atlas-layer-chip is-on" data-toggle-layer="muscular">
+                    2. Plano Muscular / Visceral
+                  </button>
+                  <button type="button" class="atlas-layer-chip is-on" data-toggle-layer="neurovascular">
+                    3. Red Arterial, Venosa y Nerviosa
+                  </button>
+                  <button type="button" class="atlas-layer-chip is-on" data-toggle-layer="deep">
+                    4. Plano Óseo / Profundo
+                  </button>
+                  <button type="button" class="atlas-layer-chip is-on" data-toggle-layer="landmarks">
+                    🎯 Puntos de Abordaje Quirúrgico
+                  </button>
+                </div>
+
+                <!-- MESA DE DISECCIÓN 3D INTERACTIVA -->
+                <div id="atlasViewport3D" class="atlas-viewport-3d" title="Arrastra para inclinar y separar los planos anatómicos en 3D">
+                  <div class="atlas-hud-top">
+                    <span id="atDepthHint" class="atlas-hud-pill">Vista Exploded 3D Multicapa Activa</span>
+                    <div style="display:flex; gap:6px;">
+                      <button type="button" id="toggleExplodedViewBtn" class="atlas-hud-btn">📐 Separar capas 3D</button>
+                      <button type="button" id="resetAtlas3DBtn" class="atlas-hud-btn">↺ Centrar</button>
+                    </div>
+                  </div>
+
+                  <div id="atlasRig3D" class="atlas-rig-3d"></div>
+
+                  <div class="atlas-hud-bottom">
+                    <span id="atlasAnglesLabel">Órbita anatómica activa</span>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <label for="atlasZoomSlider" style="font-size:0.72rem;">Escala</label>
+                      <input type="range" id="atlasZoomSlider" min="75" max="145" value="100" style="width:92px;" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- FICHAS DE CORRELACIÓN ANATOMOCLÍNICA Y QUIRÚRGICA -->
+                <div class="atlas-cards-grid">
+                  <div class="atlas-info-box">
+                    <span class="atlas-info-box__label">🔪 Planos de Disección (De Piel a Profundidad)</span>
+                    <p id="atPlanesText"></p>
+                  </div>
+
+                  <div class="atlas-info-box">
+                    <span class="atlas-info-box__label">🩸 Irrigación Arterial, Drenaje Venoso/Linfático e Inervación</span>
+                    <p id="atNeurovascularText"></p>
+                  </div>
+
+                  <div class="atlas-info-box atlas-info-box--ok">
+                    <span class="atlas-info-box__label">🎯 Referencias Anatómicas de Punción / Abordaje Seguro</span>
+                    <p id="atSurgicalLandmarkText"></p>
+                  </div>
+
+                  <div class="atlas-info-box atlas-info-box--danger">
+                    <span class="atlas-info-box__label">⚠ Síndrome Clínico por Lesión o Iatrogenia Quirúrgica</span>
+                    <p id="atClinicalLesionText"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 2: SIMULADOR CRONOMETRADO DE ABORDAJE Y CORRELACIÓN ANATOMOCLÍNICA -->
+        <section id="atlasTabSimulator" class="atlas-panel">
+          <div class="app-stage-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <span class="apps-eyebrow">Entrenamiento Quirúrgico e Invasivo en Tiempo Real</span>
+                <h2 style="font-size:1.22rem; font-weight:800;">Simulador de Abordaje Anatómico y Prevención de Lesión Neurovascular</h2>
+              </div>
+              <button type="button" id="reloadStructureSimBtn" class="btn btn--secondary btn--sm">
+                🔄 Generar escenario de la región activa
+              </button>
+            </div>
+            <div id="atlasSimulatorMount"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 3: PRE-CASOS DE LA COMUNIDAD E IMPORTACIÓN JSON -->
+        <section id="atlasTabCommunity" class="atlas-panel">
+          <div class="app-stage-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <span class="apps-eyebrow">Biblioteca Comunitaria de Casos</span>
+                <h3 style="font-size:1.12rem; font-weight:800;">Escenarios Anatómicos y Quirúrgicos Compartidos</h3>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input type="file" id="atlasImportJsonInput" accept=".json,application/json" style="display:none;" />
+                <button type="button" id="atlasImportJsonBtn" class="btn btn--secondary btn--sm">📥 Importar .JSON</button>
+                <a href="../apps.html?tab=builder" class="btn btn--primary btn--sm" style="text-decoration:none;">+ Crear Pre-Caso</a>
+              </div>
+            </div>
+            <div id="atlasCommunityGrid" class="case-lib-grid"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 4: ALTA DOCENTE DE NUEVA REGIÓN ANATÓMICA (SOLO MAESTROS) -->
+        <section id="atlasTabTeacher" class="atlas-panel">
+          <form id="teacherAnatomyForm" class="app-stage-card" novalidate>
+            <div>
+              <span class="apps-eyebrow">👨‍⚕️ Panel Exclusivo de Catedrático</span>
+              <h2 style="font-size:1.22rem; font-weight:800;">Incorporar Nueva Región o Abordaje Quirúrgico al Atlas</h2>
+            </div>
+
+            <div class="builder-two-col">
+              <div class="a-field">
+                <label for="tanName">Nombre de la región / estructura *</label>
+                <input type="text" id="tanName" class="a-input" placeholder="Ej. Fosa pterigopalatina y ganglio esfenopalatino" required />
+              </div>
+              <div class="a-field">
+                <label for="tanLatin">Terminología Anatómica Internacional (Latín/Epónimo) *</label>
+                <input type="text" id="tanLatin" class="a-input" placeholder="Ej. Fossa pterygopalatina" required />
+              </div>
+              <div class="a-field">
+                <label for="tanSystem">Sistema / Región *</label>
+                <select id="tanSystem" class="a-select">
+                  <option value="Cabeza, Cuello y Neuroanatomía">Cabeza, Cuello y Neuroanatomía</option>
+                  <option value="Tórax, Corazón y Mediastino">Tórax, Corazón y Mediastino</option>
+                  <option value="Abdomen y Vías Hepatobiliares">Abdomen y Vías Hepatobiliares</option>
+                  <option value="Retroperitoneo, Pelvis y Periné">Retroperitoneo, Pelvis y Periné</option>
+                  <option value="Miembro Superior y Plexo Braquial">Miembro Superior y Plexo Braquial</option>
+                  <option value="Miembro Inferior y Plexo Lumbosacro">Miembro Inferior y Plexo Lumbosacro</option>
+                </select>
+              </div>
+              <div class="a-field">
+                <label for="tanVisualModel">Esquema multicapa 3D *</label>
+                <select id="tanVisualModel" class="a-select">
+                  <option value="neuro_neck">Neuroanatomía / Cuello</option>
+                  <option value="thorax_heart">Tórax / Corazón / Pleura</option>
+                  <option value="abdomen_biliary">Abdomen / Hepatobiliar</option>
+                  <option value="pelvis_renal">Retroperitoneo / Columna / Pelvis</option>
+                  <option value="upper_limb">Miembro Superior / Plexo Braquial</option>
+                  <option value="lower_limb">Miembro Inferior / Triángulo Femoral</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="builder-two-col">
+              <div class="a-field">
+                <label for="tanPlanes">Planos anatómicos de piel a profundidad *</label>
+                <textarea id="tanPlanes" class="a-textarea" rows="2" required></textarea>
+              </div>
+              <div class="a-field">
+                <label for="tanNeurovasc">Irrigación, retorno venoso e inervación *</label>
+                <textarea id="tanNeurovasc" class="a-textarea" rows="2" required></textarea>
+              </div>
+              <div class="a-field">
+                <label for="tanLandmark">Referencia exacta de abordaje quirúrgico seguro *</label>
+                <textarea id="tanLandmark" class="a-textarea" rows="2" required></textarea>
+              </div>
+              <div class="a-field">
+                <label for="tanLesion">Déficit clínico o complicación por lesión iatrogénica *</label>
+                <textarea id="tanLesion" class="a-textarea" rows="2" required></textarea>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="submit" class="btn btn--primary">+ Guardar Región en el Atlas Anatómico</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../../js/responsive-device.js?v=1.3.0"></script>
+  <script src="../../js/theme.js?v=1.3.0"></script>
+  <script src="../../js/users-mock.js?v=1.3.0"></script>
+  <script src="../../js/academic-store.js?v=1.3.0"></script>
+  <script src="../../js/library-store.js?v=1.3.0"></script>
+  <script src="../../js/app-bridge.js?v=1.3.0"></script>
+  <script src="../../js/case-library-store.js?v=1.3.0"></script>
+  <script src="../../js/clinical-sim-engine.js?v=1.3.0"></script>
+  <script src="../../js/book-overlay.js?v=1.3.0"></script>
+  <script src="../../js/notifications.js?v=1.3.0"></script>
+  <script src="../../js/sidebar.js?v=1.3.0"></script>
+  <script src="atlas-data.js?v=1.3.0"></script>
+  <script src="atlas.js?v=1.3.0"></script>
+</body>
+</html>

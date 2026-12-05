@@ -1,0 +1,275 @@
+/* ==========================================================================
+   MCME Medical Courses - Estilos del Atlas Anatómico Interactivo 3D/Capas
+   Archivo: apps/atlas-anatomico/atlas.css
+   Versión: v1.3.0
+   ========================================================================== */
+
+.atlas-panel {
+  display: none;
+}
+
+.atlas-panel.is-active {
+  display: block;
+  animation: fadeAppsPanel 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.subapp-split-layout {
+  display: grid;
+  grid-template-columns: 355px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.atlas-catalog-panel {
+  position: sticky;
+  top: 82px;
+  max-height: calc(100vh - 106px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.atlas-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-right: 4px;
+  flex: 1;
+  max-height: 540px;
+}
+
+.atlas-item-btn {
+  width: 100%;
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.atlas-item-btn:hover {
+  transform: translateX(3px);
+  border-color: var(--border-strong);
+}
+
+.atlas-item-btn.is-selected {
+  background: var(--brand-gradient-soft);
+  border-color: var(--text-accent);
+  box-shadow: 0 8px 20px -8px rgba(14, 165, 233, 0.35);
+}
+
+.atlas-detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.atlas-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.atlas-layer-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.atlas-layer-chip {
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: var(--bg-input);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  transition: all 160ms ease;
+}
+
+.atlas-layer-chip.is-on {
+  background: var(--brand-gradient-soft);
+  color: var(--text-accent);
+  border-color: var(--border-strong);
+}
+
+/* ==========================================================================
+   MESA VIRTUAL DE DISECCIÓN 3D CON PLANOS APILADOS EN Z
+   ========================================================================== */
+.atlas-viewport-3d {
+  height: 390px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(14, 165, 233, 0.22), transparent 62%),
+    linear-gradient(180deg, #061222 0%, #030913 100%);
+  border: 1px solid var(--border-strong);
+  perspective: 1200px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.atlas-viewport-3d:active {
+  cursor: grabbing;
+}
+
+.atlas-hud-top,
+.atlas-hud-bottom {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  z-index: 5;
+  color: #e2e8f0;
+  font-size: 0.75rem;
+}
+
+.atlas-hud-top {
+  top: 12px;
+}
+
+.atlas-hud-bottom {
+  bottom: 12px;
+}
+
+.atlas-hud-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.71rem;
+  font-weight: 800;
+  background: rgba(14, 165, 233, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+}
+
+.atlas-hud-btn {
+  padding: 6px 11px;
+  border-radius: 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  background: rgba(15, 23, 42, 0.76);
+  border: 1px solid rgba(125, 211, 252, 0.3);
+}
+
+.atlas-hud-btn:hover {
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
+.atlas-rig-3d {
+  width: 310px;
+  height: 250px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 110ms ease-out;
+}
+
+.atlas-plane {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  background: rgba(15, 29, 48, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  pointer-events: none;
+}
+
+.atlas-plane__tag {
+  position: absolute;
+  top: 7px;
+  left: 10px;
+  font-size: 0.63rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.atlas-landmark-pin {
+  position: absolute;
+  bottom: 14px;
+  right: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.92);
+  color: #ffffff;
+  font-size: 0.69rem;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.45);
+}
+
+.atlas-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.atlas-info-box {
+  padding: 15px 16px;
+  border-radius: 16px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.atlas-info-box--ok {
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.atlas-info-box--danger {
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.atlas-info-box__label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-accent);
+}
+
+.atlas-info-box--ok .atlas-info-box__label {
+  color: #10b981;
+}
+
+.atlas-info-box--danger .atlas-info-box__label {
+  color: #ef4444;
+}
+
+@media (max-width: 1020px) {
+  .subapp-split-layout,
+  .atlas-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .atlas-catalog-panel {
+    position: static;
+    max-height: none;
+  }
+  .atlas-list {
+    max-height: 260px;
+  }
+}
