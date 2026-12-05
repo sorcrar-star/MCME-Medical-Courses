@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BioTox 3D — Atlas y Simulador de Toxinología | MCME Medical Courses</title>
+
+  <link rel="stylesheet" href="../../css/variables.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/base.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/buttons.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/sidebar.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/accordion.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/notifications.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/book-overlay.css?v=1.3.0" />
+  <link rel="stylesheet" href="../apps.css?v=1.3.0" />
+  <link rel="stylesheet" href="biotox.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../css/responsive.css?v=1.3.0" />
+</head>
+<body data-page="apps" data-root-prefix="../../">
+  <div id="globalSidebarMount"></div>
+
+  <div class="app-shell">
+    <div class="apps-main">
+      <header class="apps-topbar">
+        <div class="apps-topbar__inner">
+          <div class="apps-topbar__left">
+            <a href="../../inicio/inicio.html" data-home-logo class="topbar-logo-home" title="Ir al Inicio">
+              <svg style="width: 92px; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" fill="none" aria-hidden="true">
+                <text x="22" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">MC</text>
+                <path d="M 102 44 L 116 44 L 122 28 L 130 62 L 138 18 L 146 54 L 152 38 L 158 44 L 172 44" stroke="#0ea5e9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="172" cy="44" r="3.2" fill="#0ea5e9" />
+                <text x="184" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5" fill="currentColor">ME</text>
+              </svg>
+            </a>
+
+            <div id="globalNotificationsMount"></div>
+
+            <button type="button" id="sidebarToggleBtn" class="sidebar-trigger-btn" aria-label="Abrir menú">
+              <span class="sidebar-trigger-btn__bars" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+              <span>Menú</span>
+              <kbd class="sidebar-trigger-btn__kbd" aria-hidden="true">Ctrl+B</kbd>
+            </button>
+
+            <a href="../apps.html" class="btn btn--secondary btn--sm" style="text-decoration:none;">
+              ← Catálogo Apps
+            </a>
+          </div>
+
+          <div class="apps-topbar__right">
+            <button type="button" id="saveBiotoxToNoteBtn" class="btn btn--primary btn--sm">
+              📝 Guardar caso en Nota
+            </button>
+            <button type="button" id="themeToggleBtn" class="btn--theme" aria-label="Cambiar tema">
+              <span id="themeIcon" aria-hidden="true">🌙</span>
+              <span id="themeLabel">Modo oscuro</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="apps-content">
+        <div id="biotoxToast" class="alert-banner" role="status" aria-live="polite"></div>
+
+        <!-- BANNER SI VIENE VINCULANDO UNA NOTA DE LIBRERÍA -->
+        <div id="activeNoteLinkBanner" class="note-bridge-banner">
+          <div>
+            <strong style="font-size: 0.9rem; color: var(--text-accent);">🔗 Vinculación activa con Nota de Librería</strong>
+            <p id="activeNoteLinkDesc" style="font-size: 0.8rem; color: var(--text-secondary);"></p>
+          </div>
+          <button type="button" id="cancelNoteLinkBridgeBtn" class="btn btn--secondary btn--sm">
+            Cancelar y volver al libro
+          </button>
+        </div>
+
+        <!-- CABECERA Y PESTAÑAS INTERNAS DE BIOTOX 3D -->
+        <section class="app-stage-card">
+          <div class="apps-hero-header">
+            <div>
+              <span class="apps-eyebrow">🕷️ BioTox 3D · Toxinología Clínica y Urgencias</span>
+              <h1 class="apps-main-title">Atlas 3D de Especies Venenosas y Simulador de Envenenamiento</h1>
+              <p class="apps-subtitle">
+                Inspecciona en 3D más de <strong id="totalSpeciesCountLabel">102</strong> especies de importancia médica, revisa origen geográfico, sitios frecuentes de inoculación, fisiopatología del veneno, cálculo de faboterápicos y simula escenarios clínicos cronometrados.
+              </p>
+            </div>
+
+            <div class="apps-mode-tabs" role="tablist">
+              <button type="button" class="apps-tab-pill is-active" data-biotox-tab="atlas">
+                🧊 Visor 3D y Ficha Médica
+              </button>
+              <button type="button" class="apps-tab-pill" data-biotox-tab="simulator">
+                ⏱ Simulador de Caso en Vivo
+              </button>
+              <button type="button" class="apps-tab-pill" data-biotox-tab="precase">
+                📂 Cargar / Crear Caso
+              </button>
+              <button type="button" id="teacherAddSpeciesTabBtn" class="apps-tab-pill" data-biotox-tab="teacher" style="display:none;">
+                👨‍⚕️ Alta Docente de Especie
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 1: ATLAS 3D + BUSCADOR DE 100+ ESPECIES + CALCULADORA CLÍNICA -->
+        <section id="biotoxTabAtlas" class="biotox-panel is-active">
+          <div class="subapp-split-layout">
+            <!-- COLUMNA IZQUIERDA: FILTROS + LISTADO DE ESPECIES -->
+            <aside class="app-stage-card biotox-catalog-panel" aria-label="Catálogo de especies">
+              <div class="a-field">
+                <label for="speciesSearchInput">Buscar especie (científico, común, país o toxina)</label>
+                <input
+                  type="search"
+                  id="speciesSearchInput"
+                  class="a-input"
+                  placeholder="Ej. Bothrops, Loxosceles, Centruroides, Cobra, Avispa de mar..."
+                />
+              </div>
+
+              <div class="a-field">
+                <label for="speciesGroupSelect">Grupo taxonómico médico</label>
+                <select id="speciesGroupSelect" class="a-select">
+                  <option value="all">Todos los grupos (100+ especies)</option>
+                  <option value="Serpientes Vipéridas">🐍 Serpientes Vipéridas (Hemotóxicas/Miotóxicas)</option>
+                  <option value="Serpientes Elápidas y Marinas">🐍 Serpientes Elápidas y Marinas (Neurotóxicas)</option>
+                  <option value="Arañas de Importancia Médica">🕷️ Arañas de Importancia Médica</option>
+                  <option value="Escorpiones / Alacranes">🦂 Escorpiones / Alacranes</option>
+                  <option value="Fauna Marina Venenosa">🪼 Fauna Marina Venenosa</option>
+                  <option value="Himenópteros, Miriápodos y Lepidópteros">🐝 Himenópteros, Miriápodos y Orugas</option>
+                  <option value="Anfibios, Saurios y Mamíferos">🐸 Anfibios, Saurios y Mamíferos Venenosos</option>
+                </select>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.76rem; color:var(--text-muted);">
+                <span id="filteredSpeciesCountLabel">Mostrando especies</span>
+                <span>Clic para cargar en 3D</span>
+              </div>
+
+              <div id="speciesCatalogList" class="biotox-species-list"></div>
+            </aside>
+
+            <!-- COLUMNA DERECHA: VISOR 3D INTERACTIVO + FICHA CLÍNICA COMPLETA + CÁLCULOS -->
+            <div class="biotox-detail-stack">
+              <div class="app-stage-card">
+                <div class="biotox-species-header">
+                  <div>
+                    <span id="spBadgeGroup" class="case-chip">Grupo</span>
+                    <h2 id="spCommonName" style="font-size:1.35rem; font-weight:800; margin-top:6px;">Cargando especie...</h2>
+                    <p id="spScientificName" style="font-style:italic; font-size:0.92rem; color:var(--text-accent); font-weight:600;"></p>
+                  </div>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" id="launchQuickSimFromSpeciesBtn" class="btn btn--primary btn--sm">
+                      ▶ Simular Envenenamiento por esta Especie
+                    </button>
+                  </div>
+                </div>
+
+                <!-- ESCENARIO 3D INTERACTIVO -->
+                <div id="biotoxViewport3D" class="biotox-viewport-3d" title="Arrastra con ratón o dedo para rotar el modelo 3D">
+                  <div class="biotox-3d-top-hud">
+                    <span id="spDangerBadge" class="biotox-hud-pill">Riesgo Médico Alto</span>
+                    <div style="display:flex; gap:6px;">
+                      <button type="button" class="biotox-hud-btn" id="toggleAnatomyHotspotsBtn">🔍 Aparato inoculador</button>
+                      <button type="button" class="biotox-hud-btn" id="reset3DViewBtn">↺ Centrar 3D</button>
+                    </div>
+                  </div>
+
+                  <div id="biotoxModelRig" class="biotox-model-rig"></div>
+
+                  <div class="biotox-3d-bottom-hud">
+                    <span id="biotoxAnglesReadout">Rotación 3D activa · Arrastra para orbitar</span>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <label for="biotoxZoomRange" style="font-size:0.72rem;">Zoom</label>
+                      <input type="range" id="biotoxZoomRange" min="75" max="145" value="100" style="width:90px;" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- MATRIZ MÉDICA DE LA ESPECIE -->
+                <div class="biotox-info-grid">
+                  <div class="biotox-info-card">
+                    <span class="biotox-info-card__label">🌍 Origen y Zonas Geográficas</span>
+                    <p id="spOriginZones"></p>
+                  </div>
+                  <div class="biotox-info-card">
+                    <span class="biotox-info-card__label">📍 Hábitat y Sitios Frecuentes de Mordedura/Picadura</span>
+                    <p id="spBiteSites"></p>
+                  </div>
+                  <div class="biotox-info-card">
+                    <span class="biotox-info-card__label">🧬 Toxina Principal y Mecanismo Fisiopatológico</span>
+                    <p id="spMechanism"></p>
+                  </div>
+                  <div class="biotox-info-card">
+                    <span class="biotox-info-card__label">⏱ Evolución Clínica por Tiempos</span>
+                    <p id="spTimeline"></p>
+                  </div>
+                </div>
+
+                <div class="clinical-result-box">
+                  <strong style="color:var(--text-accent);">🧪 Antídoto / Faboterápico Específico y Conducta Médica en Urgencias:</strong>
+                  <p id="spAntidoteAndAction" style="margin-top:6px;"></p>
+                  <p id="spContraindications" style="margin-top:6px; font-size:0.82rem; color:#ef4444; font-weight:600;"></p>
+                </div>
+              </div>
+
+              <!-- CALCULADORA DE SEVERIDAD, HIDRATACIÓN Y VIALES DE ANTIVENENO -->
+              <div class="app-stage-card">
+                <div>
+                  <span class="apps-eyebrow">Calculadora Clínica de Sala de Choque</span>
+                  <h3 style="font-size:1.12rem; font-weight:800;">Estadificación de Severidad, Faboterapia y Reposición Hídrica</h3>
+                </div>
+
+                <div class="builder-four-col">
+                  <div class="a-field">
+                    <label for="calcWeightKg">Peso del paciente (kg)</label>
+                    <input type="number" id="calcWeightKg" class="a-input" min="3" max="220" value="70" />
+                  </div>
+                  <div class="a-field">
+                    <label for="calcAgeYears">Edad (años)</label>
+                    <input type="number" id="calcAgeYears" class="a-input" min="0" max="110" value="32" />
+                  </div>
+                  <div class="a-field">
+                    <label for="calcHoursElapsed">Horas desde la picadura/mordedura</label>
+                    <input type="number" id="calcHoursElapsed" class="a-input" min="0.2" max="96" step="0.5" value="2" />
+                  </div>
+                  <div class="a-field">
+                    <label for="calcSeverityGrade">Grado clínico de envenenamiento</label>
+                    <select id="calcSeverityGrade" class="a-select">
+                      <option value="1">Grado I — Leve (signos locales aislados)</option>
+                      <option value="2" selected>Grado II — Moderado (progresión regional / sistémico inicial)</option>
+                      <option value="3">Grado III — Grave / Crítico (neurotoxicidad, coagulopatía o choque)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="biotoxCalcOutput" class="clinical-result-box"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 2: SIMULADOR CRONOMETRADO EN VIVO -->
+        <section id="biotoxTabSimulator" class="biotox-panel">
+          <div class="app-stage-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <span class="apps-eyebrow">Motor Cronometrado con Signos Vitales y Ramas</span>
+                <h2 style="font-size:1.22rem; font-weight:800;">Escenario de Urgencia Toxinológica en Tiempo Real</h2>
+              </div>
+              <button type="button" id="regenerateSpeciesScenarioBtn" class="btn btn--secondary btn--sm">
+                🔄 Generar caso de la especie seleccionada
+              </button>
+            </div>
+
+            <div id="biotoxSimulatorMount"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 3: CARGAR PRE-CASO DE LA BIBLIOTECA O CREAR CASO PROPIO DE TOXINOLOGÍA -->
+        <section id="biotoxTabPrecase" class="biotox-panel">
+          <div class="builder-two-col">
+            <div class="app-stage-card">
+              <span class="apps-eyebrow">Biblioteca Comunitaria de Casos</span>
+              <h3 style="font-size:1.1rem; font-weight:800;">Pre-casos de Toxinología listos para simular</h3>
+              <p style="font-size:0.83rem; color:var(--text-secondary);">
+                Carga un caso creado por catedráticos o compañeros, o importa un archivo <code>.json</code> descargado previamente.
+              </p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input type="file" id="biotoxImportJsonInput" accept=".json,application/json" style="display:none;" />
+                <button type="button" id="biotoxImportJsonBtn" class="btn btn--secondary btn--sm">📥 Cargar archivo .JSON</button>
+                <a href="../apps.html?tab=builder" class="btn btn--secondary btn--sm" style="text-decoration:none;">✨ Constructor avanzado</a>
+              </div>
+              <div id="biotoxCommunityCasesList" style="display:flex; flex-direction:column; gap:10px;"></div>
+            </div>
+
+            <form id="biotoxQuickCaseForm" class="app-stage-card" novalidate>
+              <span class="apps-eyebrow">Generador Rápido de Escenario Realista</span>
+              <h3 style="font-size:1.1rem; font-weight:800;">Configurar nuevo caso de picadura / mordedura</h3>
+
+              <div class="a-field">
+                <label for="qcSpeciesSelect">Especie involucrada</label>
+                <select id="qcSpeciesSelect" class="a-select"></select>
+              </div>
+
+              <div class="builder-two-col">
+                <div class="a-field">
+                  <label for="qcPatientData">Datos del paciente</label>
+                  <input type="text" id="qcPatientData" class="a-input" value="Masculino, 26 años, 74 kg, jornalero agrícola" required />
+                </div>
+                <div class="a-field">
+                  <label for="qcSiteAndTime">Sitio anatómico y hora de llegada</label>
+                  <input type="text" id="qcSiteAndTime" class="a-input" value="Maléolo externo derecho · Llegada 19:20 h (90 min post-exposición)" required />
+                </div>
+              </div>
+
+              <div class="a-field">
+                <label for="qcPresentation">Cómo luce el paciente al ingreso y evolución actual</label>
+                <textarea id="qcPresentation" class="a-textarea" rows="3" placeholder="Edema progresivo, huellas de colmillos, parestesias peribucales, gingivorragia o placa necrótica..." required>Ingresa diaforético, dolor intenso 9/10 en extremidad inferior derecha con edema tenso ascendente a pantorrilla, equimosis perilesional y sangrado gingival leve.</textarea>
+              </div>
+
+              <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn--primary btn--sm">
+                  ▶ Crear, Guardar en Biblioteca y Simular
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- VISTA 4: ALTA DOCENTE DE NUEVAS ESPECIES VENENOSAS (EXCLUSIVO MAESTROS) -->
+        <section id="biotoxTabTeacher" class="biotox-panel">
+          <form id="teacherSpeciesForm" class="app-stage-card" novalidate>
+            <div>
+              <span class="apps-eyebrow">👨‍⚕️ Panel Exclusivo de Catedrático</span>
+              <h2 style="font-size:1.22rem; font-weight:800;">Incorporar Nueva Especie Venenosa al Catálogo BioTox 3D</h2>
+              <p style="font-size:0.84rem; color:var(--text-secondary);">
+                Toda especie registrada aquí queda integrada con modelo 3D parametrizado, calculadora de viales y generador automático de casos clínicos.
+              </p>
+            </div>
+
+            <div class="builder-two-col">
+              <div class="a-field">
+                <label for="tsCommonName">Nombre común médico *</label>
+                <input type="text" id="tsCommonName" class="a-input" placeholder="Ej. Nauyaca real / Terciopelo" required />
+              </div>
+              <div class="a-field">
+                <label for="tsScientificName">Nombre científico *</label>
+                <input type="text" id="tsScientificName" class="a-input" placeholder="Ej. Bothrops atrox" required />
+              </div>
+              <div class="a-field">
+                <label for="tsGroup">Grupo taxonómico *</label>
+                <select id="tsGroup" class="a-select">
+                  <option value="Serpientes Vipéridas">Serpientes Vipéridas</option>
+                  <option value="Serpientes Elápidas y Marinas">Serpientes Elápidas y Marinas</option>
+                  <option value="Arañas de Importancia Médica">Arañas de Importancia Médica</option>
+                  <option value="Escorpiones / Alacranes">Escorpiones / Alacranes</option>
+                  <option value="Fauna Marina Venenosa">Fauna Marina Venenosa</option>
+                  <option value="Himenópteros, Miriápodos y Lepidópteros">Himenópteros, Miriápodos y Lepidópteros</option>
+                  <option value="Anfibios, Saurios y Mamíferos">Anfibios, Saurios y Mamíferos</option>
+                </select>
+              </div>
+              <div class="a-field">
+                <label for="tsModelArchetype">Morfología 3D en el visor *</label>
+                <select id="tsModelArchetype" class="a-select">
+                  <option value="viper">Serpiente Vipérida (solenoglifa)</option>
+                  <option value="elapid">Serpiente Elápida / Coral / Cobra (proteroglifa)</option>
+                  <option value="spider">Arácnido (quelíceros inoculadores)</option>
+                  <option value="scorpion">Escorpión / Alacrán (metasoma y telson)</option>
+                  <option value="jellyfish">Cnidario / Medusa (cnidocitos)</option>
+                  <option value="fish">Pez venenoso (espinas dorsales)</option>
+                  <option value="insect">Himenóptero / Miriápodo / Oruga</option>
+                  <option value="amphibian">Anfibio / Saurio venenoso</option>
+                </select>
+              </div>
+              <div class="a-field">
+                <label for="tsOrigin">Origen y zonas donde habita *</label>
+                <input type="text" id="tsOrigin" class="a-input" placeholder="Ej. Cuenca amazónica, selvas húmedas de Sudamérica" required />
+              </div>
+              <div class="a-field">
+                <label for="tsBiteSites">Sitios frecuentes de mordedura/picadura *</label>
+                <input type="text" id="tsBiteSites" class="a-input" placeholder="Ej. Tobillo, tercio distal de pierna (80%) y mano" required />
+              </div>
+            </div>
+
+            <div class="builder-two-col">
+              <div class="a-field">
+                <label for="tsMechanism">Fisiopatología y toxinas principales *</label>
+                <textarea id="tsMechanism" class="a-textarea" rows="2" placeholder="Ej. Metaloproteinasas hemorrágicas SVMP, fosfolipasa A2 miotóxica y enzimas tipo trombina..." required></textarea>
+              </div>
+              <div class="a-field">
+                <label for="tsAntidote">Antídoto / Faboterápico y dosis orientativa *</label>
+                <textarea id="tsAntidote" class="a-textarea" rows="2" placeholder="Ej. Antiveneno polivalente antibothrópico IV (4 a 12 viales según grado de coagulopatía)..." required></textarea>
+              </div>
+            </div>
+
+            <div class="a-field">
+              <label for="tsMedicalAction">Protocolo de actuación médica y contraindicaciones *</label>
+              <textarea id="tsMedicalAction" class="a-textarea" rows="2" placeholder="Inmovilización funcional, tiempos de coagulación/fibrinógeno seriados c/6h; prohibido torniquete o fasciotomía profiláctica..." required></textarea>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="submit" class="btn btn--primary">
+                + Guardar Nueva Especie en Catálogo BioTox 3D
+              </button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../../js/responsive-device.js?v=1.3.0"></script>
+  <script src="../../js/theme.js?v=1.3.0"></script>
+  <script src="../../js/users-mock.js?v=1.3.0"></script>
+  <script src="../../js/academic-store.js?v=1.3.0"></script>
+  <script src="../../js/library-store.js?v=1.3.0"></script>
+  <script src="../../js/app-bridge.js?v=1.3.0"></script>
+  <script src="../../js/case-library-store.js?v=1.3.0"></script>
+  <script src="../../js/clinical-sim-engine.js?v=1.3.0"></script>
+  <script src="../../js/book-overlay.js?v=1.3.0"></script>
+  <script src="../../js/notifications.js?v=1.3.0"></script>
+  <script src="../../js/sidebar.js?v=1.3.0"></script>
+  <script src="biotox-data.js?v=1.3.0"></script>
+  <script src="biotox.js?v=1.3.0"></script>
+</body>
+</html>

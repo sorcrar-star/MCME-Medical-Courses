@@ -1,0 +1,238 @@
+/* ==========================================================================
+   MCME Medical Courses - Estilos de BioTox 3D (Atlas y Simulador Toxinológico)
+   Archivo: apps/biotox-3d/biotox.css
+   Versión: v1.3.0
+   ========================================================================== */
+
+.biotox-panel {
+  display: none;
+}
+
+.biotox-panel.is-active {
+  display: block;
+  animation: fadeAppsPanel 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.subapp-split-layout {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.biotox-catalog-panel {
+  position: sticky;
+  top: 82px;
+  max-height: calc(100vh - 106px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.biotox-species-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-right: 4px;
+  flex: 1;
+  max-height: 540px;
+}
+
+.biotox-species-item {
+  width: 100%;
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.biotox-species-item:hover {
+  transform: translateX(3px);
+  border-color: var(--border-strong);
+}
+
+.biotox-species-item.is-selected {
+  background: var(--brand-gradient-soft);
+  border-color: var(--text-accent);
+  box-shadow: 0 8px 20px -8px rgba(14, 165, 233, 0.35);
+}
+
+.biotox-detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.biotox-species-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ==========================================================================
+   ESCENARIO 3D INTERACTIVO CON ILUMINACIÓN VOLUMÉTRICA Y CAPAS
+   ========================================================================== */
+.biotox-viewport-3d {
+  height: 360px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(56, 189, 248, 0.24), transparent 58%),
+    radial-gradient(circle at 20% 85%, rgba(14, 165, 233, 0.14), transparent 50%),
+    linear-gradient(180deg, #071426 0%, #030b16 100%);
+  border: 1px solid var(--border-strong);
+  perspective: 1100px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.biotox-viewport-3d:active {
+  cursor: grabbing;
+}
+
+.biotox-3d-top-hud,
+.biotox-3d-bottom-hud {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  z-index: 4;
+  color: #e2e8f0;
+  font-size: 0.76rem;
+}
+
+.biotox-3d-top-hud {
+  top: 12px;
+}
+
+.biotox-3d-bottom-hud {
+  bottom: 12px;
+}
+
+.biotox-hud-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: rgba(14, 165, 233, 0.22);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+}
+
+.biotox-hud-btn {
+  padding: 6px 11px;
+  border-radius: 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(125, 211, 252, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.biotox-hud-btn:hover {
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
+.biotox-model-rig {
+  transform-style: preserve-3d;
+  transition: transform 90ms ease-out;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.biotox-layer-back {
+  transform: translateZ(-18px) scale(0.97);
+  opacity: 0.42;
+  position: absolute;
+  pointer-events: none;
+}
+
+.biotox-layer-mid {
+  transform: translateZ(0px);
+  filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.65));
+}
+
+.biotox-layer-front {
+  transform: translateZ(26px);
+  position: absolute;
+  pointer-events: none;
+}
+
+.biotox-hotspot-tag {
+  position: absolute;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.9);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(239, 68, 68, 0.5);
+  transform: translateZ(42px);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   CUADRÍCULA DE INFORMACIÓN CLÍNICA
+   ========================================================================== */
+.biotox-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.biotox-info-card {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.biotox-info-card__label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-accent);
+}
+
+@media (max-width: 1020px) {
+  .subapp-split-layout {
+    grid-template-columns: 1fr;
+  }
+  .biotox-catalog-panel {
+    position: static;
+    max-height: none;
+  }
+  .biotox-species-list {
+    max-height: 260px;
+  }
+  .biotox-info-grid {
+    grid-template-columns: 1fr;
+  }
+}
